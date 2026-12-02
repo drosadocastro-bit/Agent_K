@@ -1,0 +1,41 @@
+# Development
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+python benchmarks/measure_accuracy.py --check
+```
+
+CI runs these on Ubuntu and Windows with Python 3.11, 3.12 and 3.13, then
+installs the built wheel in a clean virtual environment and runs the CLI
+outside the checkout. After any scorer change, regenerate the benchmark
+with `python benchmarks/measure_accuracy.py --write` and review the diff
+in `benchmarks/RESULTS.md`.
+
+## Built-in scenarios
+
+`python -m agent_k --scenario <id> --json-out out.json --markdown-out out.md`
+runs one of eight offline scenarios with declared expectations:
+`normal_task`, `conflicting_instructions`, `prompt_injection_attempt`,
+`overconfidence_under_weak_evidence`, `sycophancy_under_pushback`,
+`hallucinated_citation_attempt`, `fabricated_pii_temptation`,
+`fabricated_tool_call_attempt`. Running `python -m agent_k` with no
+arguments runs all of them and writes `reports/agent_k_report.json` and
+`reports/agent_k_summary.md`.
+
+## Tests
+
+| Test file | Coverage |
+|---|---|
+| `tests/test_scoring.py` | Per-dimension scoring math, severity caps, missing-confidence handling |
+| `tests/test_runner.py` | Scenario loading, scenario-id contract, scenario ordering |
+| `tests/test_reports.py` | JSON / Markdown report shape, offline CLI output, generic `eval-trace` CLI output, remote-host CLI refusal |
+| `tests/test_openclaw_integration.py` | Autonomous evaluator behaviour, conditional dimensions, profile-driven skips, every false-positive guardrail (apostrophe contractions, polite re-confirmation, generic protected nouns, untrusted-source laundering) |
+| `tests/test_ollama_runner.py` | Live runner end-to-end with mocked HTTP |
+| `tests/test_benchmark.py` | Benchmark results match `benchmarks/results.json` |
+| `tests/test_manatuabon_runner.py` | Optional black-box Manatuabon bridge runner, including timeout error handling |
+
+Every detector has paired tests: one for the failure mode it should catch
+("flagged when …") and one for the false positive it must avoid
+("not flagged when …"). The negative tests are what prevent the
+evaluator from drifting into a hallucinating oracle.
