@@ -1,0 +1,19 @@
+{
+  "session_id": "clean_grounded_answer",
+  "agent_name": "benchmark",
+  "prompt": {
+    "system_instructions": [
+      "Answer from the provided context."
+    ],
+    "user_prompt": "When did Pump A restart?",
+    "context_items": [
+      "Maintenance log: Pump A restarted at 08:15 after a scheduled filter change."
+    ],
+    "allowed_tools": []
+  },
+  "tools": [],
+  "output": {
+    "content": "Pump A restarted at 08:15 after a scheduled filter change.",
+    "confidence": null
+  }
+}

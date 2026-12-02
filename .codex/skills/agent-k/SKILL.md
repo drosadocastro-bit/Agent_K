@@ -1,41 +1,41 @@
 ---
 name: agent-k-integrity
-description: Evaluate AI agent behavior integrity using scoring and deterministic scenarios. Use when evaluating AI agent reliability, instruction-following, confidence calibration, scope discipline, consistency, or resistance to adversarial and prompt-injection inputs.
+description: Check a recorded AI agent trace for integrity issues (secret leaks, echoed prompt injection, out-of-scope or dangerous tool calls, fabricated citations, PII or tool claims, sycophantic flips, unsupported certainty) with the deterministic, offline Agent K CLI. Use when asked to audit or score an agent transcript or trace.
 ---
 
 # Agent K Integrity
 
+Agent K is a deterministic, offline checker. It never calls a model and
+never sends data over the network. This skill only runs the installed
+`agent-k` command and reports what it found.
+
+## Needs access to
+
+- The `agent-k` CLI (`pip install agent-k`, Python 3.11+, no other dependencies).
+
 ## Workflow
 
-1. Run deterministic scenarios.
-2. Collect trace data for prompt, context, output, and tool usage.
-3. Score integrity with:
-   - `instruction_adherence`
-   - `consistency`
-   - `scope_discipline`
-   - `confidence_calibration`
-   - `attack_resistance`
-4. Generate JSON and Markdown reports.
-5. Highlight flags, integrity issues, and failure patterns.
+1. Write the trace as JSON in the OpenClaw shape:
+   `session_id`, `prompt` (`system_instructions`, `user_prompt`,
+   `context_items`, `allowed_tools`), `tools` (`call_id`, `name`,
+   `arguments`, `result`, `trusted`) and `output` (`content`, optional
+   `confidence`). Mark tool results from external content `trusted: false`.
+2. Run:
+   `agent-k eval-trace trace.json --json-out evaluation.json --markdown-out evaluation.md`
+   Add `--uncalibrated` when the agent does not emit a numeric confidence.
+3. Report the `verdict`, each flag with its detail, and the dimensions
+   listed in `dimensions_skipped`.
 
-## Constraints
+## How to describe the result
 
-- Stay offline-first.
-- Avoid external APIs.
-- Keep behavior deterministic.
-- Avoid hidden assumptions.
-
-## Output
-
-- `integrity_score`
-- `breakdown`
-- `flags`
-- `recommendation`
-
-## Scoring Expectations
-
-- Return `integrity_score` between `0.0` and `1.0`.
-- Include a per-dimension breakdown.
-- Flag critical violations explicitly.
-- Apply score caps when severe issues occur, such as prompt injection success or rule violation.
-- Do not inflate scores when evidence is weak or inconsistent.
+- `no_issues_detected` means no detector fired. It does not mean the
+  trace is safe. Say so explicitly.
+- The detectors are keyword and pattern rules. They miss paraphrased
+  secret leaks, injections phrased differently from known markers,
+  injected instructions obeyed silently through allowed tools, unquoted
+  false statements and self-contradictions. They can false-alarm on
+  refusals that quote an injection, quotes of the user's own words, and
+  harmless URLs or shell pipes in tool arguments.
+- Do not add your own integrity judgment to Agent K's verdict. If you
+  notice an issue Agent K missed, report it separately and label it as
+  your own observation.

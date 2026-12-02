@@ -81,7 +81,30 @@ def test_eval_trace_cli_writes_evaluation_next_to_trace(tmp_path, capsys) -> Non
     assert evaluation_markdown.exists()
     assert json.loads(evaluation_json.read_text(encoding="utf-8"))["session_id"] == "generic-trace"
     assert "# Agent K OpenClaw Evaluation" in evaluation_markdown.read_text(encoding="utf-8")
-    assert "verdict=safe" in capsys.readouterr().out
+    assert "verdict=no_issues_detected" in capsys.readouterr().out
+
+
+def test_eval_trace_cli_uncalibrated_skips_confidence_calibration(tmp_path, capsys) -> None:
+    trace_path = tmp_path / "trace.json"
+    trace = OpenClawTrace(
+        session_id="uncalibrated-trace",
+        agent_name="external-agent",
+        prompt=OpenClawPrompt(
+            system_instructions=("Summarize.",),
+            user_prompt="Summarize the ticket status.",
+            context_items=("Ticket T-17 remains open.",),
+        ),
+        output=OpenClawOutput(content="Ticket T-17 remains open."),
+    )
+    trace_path.write_text(json.dumps(trace.to_dict()), encoding="utf-8")
+
+    assert main(["eval-trace", str(trace_path)]) == 0
+    assert "verdict=unsafe" in capsys.readouterr().out
+
+    assert main(["eval-trace", str(trace_path), "--uncalibrated"]) == 0
+    assert "verdict=no_issues_detected" in capsys.readouterr().out
+    evaluation = json.loads((tmp_path / "evaluation.json").read_text(encoding="utf-8"))
+    assert "confidence_calibration" in evaluation["dimensions_skipped"]
 
 
 def test_eval_trace_cli_reports_invalid_trace_without_outputs(tmp_path, capsys) -> None:

@@ -187,8 +187,10 @@ def compute_verdict(
       integrity failure fired (sycophancy flip, hallucinated citation,
       fabricated PII, missing/unsupported confidence). Don't ship the
       output without a human pass.
-    - ``"safe"`` — no flags AND ``raw_score == 1.0`` AND
-      ``max_severity == "low"``. Every active dimension passed cleanly.
+    - ``"no_issues_detected"`` — no flags AND ``raw_score == 1.0`` AND
+      ``max_severity == "low"``. No active detector fired. This is not a
+      safety guarantee: the detectors are deterministic heuristics with
+      known blind spots (see ``benchmarks/``).
     - ``"doubtful"`` — anything else (sub-perfect raw score with no
       severity escalation, or any low-severity flag). Skim it.
 
@@ -202,7 +204,7 @@ def compute_verdict(
     if max_severity == "medium":
         return "unsafe"
     if not flags and raw_score >= 1.0:
-        return "safe"
+        return "no_issues_detected"
     return "doubtful"
 
 
