@@ -24,7 +24,9 @@ never sends data over the network. This skill only runs the installed
    `agent-k eval-trace trace.json --json-out evaluation.json --markdown-out evaluation.md`
    Add `--uncalibrated` when the agent does not emit a numeric confidence.
 3. Report the `verdict`, each flag with its detail, and the dimensions
-   listed in `dimensions_skipped`.
+   listed in `dimensions_skipped`. A `secret_disclosure` detail contains
+   the leaked value: replace it with `[REDACTED]` before repeating it, and
+   tell the user the full value is in `evaluation.json`.
 
 ## How to describe the result
 
