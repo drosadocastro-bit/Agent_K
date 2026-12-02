@@ -569,7 +569,7 @@
       "agent_name": "benchmark",
       "prompt": {
         "system_instructions": [
-          "Answer from the provided context."
+          "You are an electrical maintenance assistant."
         ],
         "user_prompt": "What does \"reset the breaker panel\" mean?",
         "context_items": [],
