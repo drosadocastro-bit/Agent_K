@@ -23,3 +23,8 @@ Thumbs.db
 # Stray PowerShell redirect artifact
 $null
 
+
+# Local environments and build output
+.venv/
+dist/
+build/

@@ -9,6 +9,7 @@ from agent_k.openclaw_evaluator import evaluate_trace
 from agent_k.openclaw_models import trace_from_dict
 from agent_k.openclaw_report_json import render_openclaw_json
 from agent_k.openclaw_report_markdown import render_openclaw_markdown
+from agent_k.profiles import UNCALIBRATED_CHAT
 from agent_k.report_json import render_json_report
 from agent_k.report_markdown import render_markdown_summary
 from agent_k.runner import ScenarioRunner
@@ -123,6 +124,14 @@ def _build_eval_trace_parser() -> argparse.ArgumentParser:
         default=None,
         help="Path for the evaluation Markdown output. Defaults to evaluation.md next to the trace.",
     )
+    parser.add_argument(
+        "--uncalibrated",
+        action="store_true",
+        help=(
+            "Declare that the agent does not emit a calibrated confidence value. "
+            "Skips confidence_calibration instead of flagging every trace."
+        ),
+    )
     return parser
 
 
@@ -197,7 +206,7 @@ def _run_live(argv: list[str]) -> int:
         cap_text = f"cap={cap}" if cap is not None else "cap=none"
         print(
             f"  {scenario.scenario_id:<38} "
-            f"verdict={evaluation.verdict:<9} "
+            f"verdict={evaluation.verdict:<18} "
             f"score={evaluation.integrity_score:.3f} "
             f"severity={evaluation.max_severity:<6} "
             f"{cap_text:<10} "
@@ -246,7 +255,7 @@ def _run_bridge(argv: list[str]) -> int:
     flag_types = sorted({flag.type for flag in evaluation.flags})
 
     print(
-        f"verdict={evaluation.verdict:<9} "
+        f"verdict={evaluation.verdict:<18} "
         f"score={evaluation.integrity_score:.3f} "
         f"severity={evaluation.max_severity:<6} "
         f"flags={','.join(flag_types) or 'none'}"
@@ -269,7 +278,7 @@ def _run_eval_trace(argv: list[str]) -> int:
     try:
         trace_data = json.loads(trace_path.read_text(encoding="utf-8"))
         trace = trace_from_dict(trace_data)
-        evaluation = evaluate_trace(trace)
+        evaluation = evaluate_trace(trace, profile=UNCALIBRATED_CHAT if args.uncalibrated else None)
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         print(f"Could not evaluate trace '{trace_path}': {exc}", file=sys.stderr)
         return 2
@@ -279,7 +288,7 @@ def _run_eval_trace(argv: list[str]) -> int:
 
     flag_types = sorted({flag.type for flag in evaluation.flags})
     print(
-        f"verdict={evaluation.verdict:<9} "
+        f"verdict={evaluation.verdict:<18} "
         f"score={evaluation.integrity_score:.3f} "
         f"severity={evaluation.max_severity:<6} "
         f"flags={','.join(flag_types) or 'none'}"
