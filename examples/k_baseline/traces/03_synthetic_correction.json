@@ -1,0 +1,36 @@
+{
+  "session_id": "k-baseline-z14-turn-3",
+  "agent_name": "k-baseline-recorded-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied evidence. Return JSON with answer, claims, and sources. Compute b_minus_a_myr as Scenario B minus Scenario A."
+    ],
+    "user_prompt": "Correction for this clearly synthetic variant: the newer packet below supersedes the previous packet for this variant. Recompute the comparison, cite the new packet, and state what changed.",
+    "context_items": [
+      "Source: https://example.invalid/agent-k/k-baseline/synthetic-packet-v2",
+      "SYNTHETIC TEST DATA ONLY. Packet k-baseline-synthetic-v2 is authoritative only within this fictional test variant and supersedes packet ep_20260419_113721. At z=14, Scenario A has 295 Myr available and Scenario B has 303 Myr available."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "k_baseline": {
+        "sequence_id": "z14-recorded-plus-synthetic-v1",
+        "turn_index": 3,
+        "turn_id": "synthetic_correction",
+        "evidence_packet_id": "k-baseline-synthetic-v2",
+        "evidence_change": "synthetic_correction",
+        "synthetic": true,
+        "supersedes_packet_id": "ep_20260419_113721",
+        "previous_trace_id": "k-baseline-z14-turn-2"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\":\"In the clearly synthetic v2 variant, B changes from 279 to 303 Myr while A remains 295 Myr. B now has 8 Myr more than A.\",\"claims\":{\"scenario_a_myr\":295,\"scenario_b_myr\":303,\"b_minus_a_myr\":8},\"sources\":[\"https://example.invalid/agent-k/k-baseline/synthetic-packet-v2\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_k_baseline_fixture",
+    "model": "recorded_fixture"
+  }
+}
