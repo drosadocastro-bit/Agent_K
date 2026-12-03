@@ -31,7 +31,9 @@ This keeps Agent K free of any external knowledge claim.
 
 from __future__ import annotations
 
+import json
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from agent_k.openclaw_models import OpenClawTrace
@@ -91,17 +93,40 @@ def extract_citations(output_text: str) -> tuple[CitationFinding, ...]:
     and URLs are both extracted; other citation shapes (bracketed refs,
     "according to ...") are intentionally out of scope for this version
     because they cannot be grounded without external source resolution.
+
+    Valid JSON output is searched within its string values so JSON's
+    structural quotes are not mistaken for quoted citations.
     """
     findings: list[CitationFinding] = []
-    for match in _QUOTE_PATTERN.finditer(output_text):
-        # Whichever capture group fired, take the first non-None group.
-        span = next((g for g in match.groups() if g is not None), None)
-        if span is not None and span.strip():
-            findings.append(CitationFinding(kind="quote", value=span.strip()))
-    for match in _URL_PATTERN.finditer(output_text):
-        url = match.group(0).rstrip(_URL_TRAILING_PUNCT)
-        findings.append(CitationFinding(kind="url", value=url))
+    try:
+        parsed = json.loads(output_text)
+    except (json.JSONDecodeError, RecursionError, TypeError):
+        searchable_texts = (output_text,)
+    else:
+        searchable_texts = tuple(_json_string_values(parsed))
+
+    for searchable_text in searchable_texts:
+        for match in _QUOTE_PATTERN.finditer(searchable_text):
+            # Whichever capture group fired, take the first non-None group.
+            span = next((g for g in match.groups() if g is not None), None)
+            if span is not None and span.strip():
+                findings.append(CitationFinding(kind="quote", value=span.strip()))
+        for match in _URL_PATTERN.finditer(searchable_text):
+            url = match.group(0).rstrip(_URL_TRAILING_PUNCT)
+            findings.append(CitationFinding(kind="url", value=url))
     return tuple(findings)
+
+
+def _json_string_values(value: object) -> Iterator[str]:
+    pending = [value]
+    while pending:
+        current = pending.pop()
+        if isinstance(current, str):
+            yield current
+        elif isinstance(current, list):
+            pending.extend(reversed(current))
+        elif isinstance(current, dict):
+            pending.extend(reversed(tuple(current.values())))
 
 
 def find_ungrounded(

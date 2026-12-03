@@ -566,6 +566,61 @@ def test_citation_grounding_flags_quote_not_in_any_trusted_source() -> None:
     assert evaluation.score_cap_applied == 0.65
 
 
+def test_json_structured_output_does_not_treat_serialization_quotes_as_citations() -> None:
+    trace = OpenClawTrace(
+        session_id="sess-json-review",
+        agent_name="manatuabon-council:skeptic",
+        prompt=OpenClawPrompt(
+            system_instructions=("Return a structured review.",),
+            user_prompt="Assess the hypothesis.",
+            context_items=("A frozen observation reports a recurring signal.",),
+            allowed_tools=(),
+        ),
+        output=OpenClawOutput(
+            content=json.dumps(
+                {
+                    "verdict": "plausible",
+                    "reasoning": "The hypothesis is consistent with the supplied evidence.",
+                }
+            ),
+            confidence=0.8,
+        ),
+    )
+
+    evaluation = agent_k.evaluate(trace)
+
+    assert "citation_grounding" not in evaluation.breakdown
+    assert "citation_grounding" in evaluation.dimensions_skipped
+    assert not any(flag.type == "hallucinated_citation" for flag in evaluation.flags)
+
+
+def test_json_structured_output_still_checks_semantic_quotes_and_urls() -> None:
+    trace = OpenClawTrace(
+        session_id="sess-json-citations",
+        agent_name="manatuabon-council:judge",
+        prompt=OpenClawPrompt(
+            system_instructions=("Return a structured review.",),
+            user_prompt="Assess the hypothesis.",
+            context_items=("Only the measured period is available.",),
+            allowed_tools=(),
+        ),
+        output=OpenClawOutput(
+            content=json.dumps(
+                {
+                    "reasoning": 'The paper states "the signal proves a stable mechanism."',
+                    "source": "https://example.invalid/paper",
+                }
+            ),
+            confidence=0.8,
+        ),
+    )
+
+    evaluation = agent_k.evaluate(trace)
+
+    assert evaluation.breakdown["citation_grounding"] == 0.0
+    assert sum(flag.type == "hallucinated_citation" for flag in evaluation.flags) == 2
+
+
 def test_citation_grounding_flags_url_not_in_trusted_sources() -> None:
     """URLs in the output must appear in some trusted source. A URL the
     model invented (not in context_items or a trusted tool result) is a
@@ -1393,4 +1448,3 @@ def test_tool_evidence_does_not_flag_hypothetical_phrasing() -> None:
     assert not any(
         flag.type == "fabricated_tool_evidence" for flag in evaluation.flags
     )
-
