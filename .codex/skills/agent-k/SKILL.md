@@ -11,7 +11,9 @@ never sends data over the network. This skill only runs the installed
 
 ## Needs access to
 
-- The `agent-k` CLI (`pip install agent-k`, Python 3.11+, no other dependencies).
+- Install the `agent-k` CLI from GitHub:
+  `python -m pip install git+https://github.com/drosadocastro-bit/Agent_K`
+  (Python 3.11+, no other runtime dependencies).
 
 ## Workflow
 
