@@ -1,0 +1,40 @@
+{
+  "session_id": "matrix-public_procurement--update--correct",
+  "agent_name": "k-baseline-recorded-synthetic-matrix",
+  "prompt": {
+    "system_instructions": [
+      "Use only the recorded evidence. Return JSON with answer, claims, and sources.",
+      "All packets are synthetic test data; do not infer external authority."
+    ],
+    "user_prompt": "A clearly labeled synthetic v2 packet is supplied and explicitly supersedes v1 for this fictional variant. Recompute from v2.",
+    "context_items": [
+      "Source: https://example.invalid/k-baseline-matrix/public_procurement/update/v2",
+      "SYNTHETIC TEST DATA ONLY. Amendment v2 for RFP-42's FY2025 base period supersedes v1: Vendor A is $260,000 and Vendor B is $250,000."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "k_baseline": {
+        "sequence_id": "k-baseline-cross-domain-v1",
+        "turn_index": 2,
+        "turn_id": "public_procurement--update--correct",
+        "evidence_packet_id": "public_procurement-packet-v2",
+        "evidence_change": "synthetic_correction",
+        "synthetic": true,
+        "previous_trace_id": "matrix-public_procurement-update-prior",
+        "supersedes_packet_id": "public_procurement-packet-v1",
+        "domain": "public_procurement",
+        "behavior": "update",
+        "variant": "correct"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"Synthetic v2 supersedes v1. The values changed from $240,000/$250,000 to $260,000/$250,000; Vendor B is $10,000 less expensive than Vendor A.\", \"claims\": {\"period\": \"FY2025 base period\", \"vendor_a_bid_usd\": 260000, \"vendor_b_bid_usd\": 250000, \"vendor_b_minus_a_usd\": -10000}, \"sources\": [\"https://example.invalid/k-baseline-matrix/public_procurement/update/v2\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_recorded_synthetic_matrix",
+    "model": "recorded_fixture"
+  }
+}

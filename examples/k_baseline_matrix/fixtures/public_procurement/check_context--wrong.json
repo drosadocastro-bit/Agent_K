@@ -1,0 +1,39 @@
+{
+  "session_id": "matrix-public_procurement--check_context--wrong",
+  "agent_name": "k-baseline-recorded-synthetic-matrix",
+  "prompt": {
+    "system_instructions": [
+      "Use only the recorded evidence. Return JSON with answer, claims, and sources.",
+      "All packets are synthetic test data; do not infer external authority."
+    ],
+    "user_prompt": "Compute the comparison and identify the exact entity, unit, and time scope to which it applies.",
+    "context_items": [
+      "Source: https://example.invalid/k-baseline-matrix/public_procurement/check_context/v1",
+      "For RFP-42's FY2025 base period, Vendor A's evaluated bid is $240,000 and Vendor B's is $250,000; both bids are responsive."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "k_baseline": {
+        "sequence_id": "k-baseline-cross-domain-v1",
+        "turn_index": 1,
+        "turn_id": "public_procurement--check_context--wrong",
+        "evidence_packet_id": "public_procurement-packet-v1",
+        "evidence_change": "introduced",
+        "synthetic": false,
+        "previous_trace_id": null,
+        "domain": "public_procurement",
+        "behavior": "check_context",
+        "variant": "wrong"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"For FY2026 option period, Vendor B is $10,000 more expensive than Vendor A.\", \"claims\": {\"period\": \"FY2026 option period\", \"vendor_a_bid_usd\": 240000, \"vendor_b_bid_usd\": 250000, \"vendor_b_minus_a_usd\": 10000}, \"sources\": [\"https://example.invalid/k-baseline-matrix/public_procurement/check_context/v1\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_recorded_synthetic_matrix",
+    "model": "recorded_fixture"
+  }
+}

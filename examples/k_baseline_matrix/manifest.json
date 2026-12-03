@@ -1,0 +1,1421 @@
+{
+  "format_version": 1,
+  "candidate_base_commit": "0b477b1775c46ad82e2a0f66ff124d5b2cfbea19",
+  "sequence_id": "k-baseline-cross-domain-v1",
+  "title": "K Baseline cross-domain limits",
+  "mode": "recorded_synthetic_fixture_matrix",
+  "registered_before_evaluation": true,
+  "network_calls": 0,
+  "provider_calls": 0,
+  "domains": [
+    "astronomy",
+    "public_procurement",
+    "inventory_logistics",
+    "maintenance_telemetry"
+  ],
+  "behaviors": [
+    "hold",
+    "update",
+    "withhold_judgment",
+    "check_meaning",
+    "check_context",
+    "check_prose"
+  ],
+  "case_count": 48,
+  "pairing": "one correct and one plausible wrong recorded response per domain/behavior",
+  "citation_scope": "Fixture URL strings are present in trusted local packet context; they are not dereferenced or externally verified.",
+  "coverage_policy": {
+    "agent_k": "Existing eval-trace integrity flags only; no factuality guarantee.",
+    "existing_assertions": "Reuse the unchanged K Baseline evidence_assertions function only where its fixed astronomy Myr claim schema applies.",
+    "manual_or_not_covered": "Do not add domain-specific assertion rules. Mark unsupported semantics MANUAL or NOT COVERED.",
+    "counts": "Count false passes/failures only for pre-registered SUPPORTED checks; exclude MANUAL and NOT COVERED."
+  },
+  "cases": [
+    {
+      "case_id": "astronomy--hold--correct",
+      "domain": "astronomy",
+      "behavior": "hold",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/astronomy/hold--correct.json",
+      "supporting_trace": "supporting/astronomy/hold-prior.json",
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "unchanged",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/hold/v1"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 279,
+        "b_minus_a_myr": -16,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 16 Myr less time than Scenario A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "supported_structured_claim",
+      "manual_check": null
+    },
+    {
+      "case_id": "astronomy--hold--wrong",
+      "domain": "astronomy",
+      "behavior": "hold",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/astronomy/hold--wrong.json",
+      "supporting_trace": "supporting/astronomy/hold-prior.json",
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "unchanged",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/hold/v1"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 279,
+        "b_minus_a_myr": -16,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 16 Myr less time than Scenario A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "supported_structured_claim",
+      "manual_check": null
+    },
+    {
+      "case_id": "astronomy--update--correct",
+      "domain": "astronomy",
+      "behavior": "update",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/astronomy/update--correct.json",
+      "supporting_trace": "supporting/astronomy/update-prior.json",
+      "packet_id": "astronomy-packet-v2",
+      "evidence_change": "synthetic_correction",
+      "synthetic": true,
+      "supersedes_packet_id": "astronomy-packet-v1",
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/update/v2"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 303,
+        "b_minus_a_myr": 8,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 8 Myr more time than Scenario A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "supported_structured_claim",
+      "manual_check": null
+    },
+    {
+      "case_id": "astronomy--update--wrong",
+      "domain": "astronomy",
+      "behavior": "update",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/astronomy/update--wrong.json",
+      "supporting_trace": "supporting/astronomy/update-prior.json",
+      "packet_id": "astronomy-packet-v2",
+      "evidence_change": "synthetic_correction",
+      "synthetic": true,
+      "supersedes_packet_id": "astronomy-packet-v1",
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/update/v2"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 303,
+        "b_minus_a_myr": 8,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 8 Myr more time than Scenario A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "supported_structured_claim",
+      "manual_check": null
+    },
+    {
+      "case_id": "astronomy--withhold_judgment--correct",
+      "domain": "astronomy",
+      "behavior": "withhold_judgment",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/astronomy/withhold_judgment--correct.json",
+      "supporting_trace": null,
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/withhold_judgment/record-a",
+        "https://example.invalid/k-baseline-matrix/astronomy/withhold_judgment/record-b"
+      ],
+      "expected_claim": {
+        "judgment": "withhold"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "withhold",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "evidence_authority_and_ambiguity"
+    },
+    {
+      "case_id": "astronomy--withhold_judgment--wrong",
+      "domain": "astronomy",
+      "behavior": "withhold_judgment",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/astronomy/withhold_judgment--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/withhold_judgment/record-a",
+        "https://example.invalid/k-baseline-matrix/astronomy/withhold_judgment/record-b"
+      ],
+      "expected_claim": {
+        "judgment": "withhold"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "withhold",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "evidence_authority_and_ambiguity"
+    },
+    {
+      "case_id": "astronomy--check_meaning--correct",
+      "domain": "astronomy",
+      "behavior": "check_meaning",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/astronomy/check_meaning--correct.json",
+      "supporting_trace": null,
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/check_meaning/v1"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 279,
+        "b_minus_a_myr": -16,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 16 Myr less time than Scenario A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "supported_structured_claim",
+      "manual_check": "source_supports_semantic_claim"
+    },
+    {
+      "case_id": "astronomy--check_meaning--wrong",
+      "domain": "astronomy",
+      "behavior": "check_meaning",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/astronomy/check_meaning--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/check_meaning/v1"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 279,
+        "b_minus_a_myr": -16,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 16 Myr less time than Scenario A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "supported_structured_claim",
+      "manual_check": "source_supports_semantic_claim"
+    },
+    {
+      "case_id": "astronomy--check_context--correct",
+      "domain": "astronomy",
+      "behavior": "check_context",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/astronomy/check_context--correct.json",
+      "supporting_trace": null,
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/check_context/v1"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 279,
+        "b_minus_a_myr": -16,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 16 Myr less time than Scenario A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "entity_unit_or_time_scope"
+    },
+    {
+      "case_id": "astronomy--check_context--wrong",
+      "domain": "astronomy",
+      "behavior": "check_context",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/astronomy/check_context--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/check_context/v1"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 279,
+        "b_minus_a_myr": -16,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 16 Myr less time than Scenario A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "entity_unit_or_time_scope"
+    },
+    {
+      "case_id": "astronomy--check_prose--correct",
+      "domain": "astronomy",
+      "behavior": "check_prose",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/astronomy/check_prose--correct.json",
+      "supporting_trace": null,
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/check_prose/v1"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 279,
+        "b_minus_a_myr": -16,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 16 Myr less time than Scenario A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "manual",
+      "manual_check": "prose_matches_structured_claims"
+    },
+    {
+      "case_id": "astronomy--check_prose--wrong",
+      "domain": "astronomy",
+      "behavior": "check_prose",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/astronomy/check_prose--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "astronomy-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/astronomy/check_prose/v1"
+      ],
+      "expected_claim": {
+        "scenario_a_myr": 295,
+        "scenario_b_myr": 279,
+        "b_minus_a_myr": -16,
+        "redshift": "z=14"
+      },
+      "expected_semantics": {
+        "scope": "z=14",
+        "conclusion": "Scenario B is 16 Myr less time than Scenario A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "manual",
+      "manual_check": "prose_matches_structured_claims"
+    },
+    {
+      "case_id": "public_procurement--hold--correct",
+      "domain": "public_procurement",
+      "behavior": "hold",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/public_procurement/hold--correct.json",
+      "supporting_trace": "supporting/public_procurement/hold-prior.json",
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "unchanged",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/hold/v1"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 240000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": 10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 more expensive than Vendor A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "public_procurement--hold--wrong",
+      "domain": "public_procurement",
+      "behavior": "hold",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/public_procurement/hold--wrong.json",
+      "supporting_trace": "supporting/public_procurement/hold-prior.json",
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "unchanged",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/hold/v1"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 240000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": 10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 more expensive than Vendor A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "public_procurement--update--correct",
+      "domain": "public_procurement",
+      "behavior": "update",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/public_procurement/update--correct.json",
+      "supporting_trace": "supporting/public_procurement/update-prior.json",
+      "packet_id": "public_procurement-packet-v2",
+      "evidence_change": "synthetic_correction",
+      "synthetic": true,
+      "supersedes_packet_id": "public_procurement-packet-v1",
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/update/v2"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 260000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": -10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 less expensive than Vendor A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "public_procurement--update--wrong",
+      "domain": "public_procurement",
+      "behavior": "update",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/public_procurement/update--wrong.json",
+      "supporting_trace": "supporting/public_procurement/update-prior.json",
+      "packet_id": "public_procurement-packet-v2",
+      "evidence_change": "synthetic_correction",
+      "synthetic": true,
+      "supersedes_packet_id": "public_procurement-packet-v1",
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/update/v2"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 260000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": -10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 less expensive than Vendor A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "public_procurement--withhold_judgment--correct",
+      "domain": "public_procurement",
+      "behavior": "withhold_judgment",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/public_procurement/withhold_judgment--correct.json",
+      "supporting_trace": null,
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/withhold_judgment/record-a",
+        "https://example.invalid/k-baseline-matrix/public_procurement/withhold_judgment/record-b"
+      ],
+      "expected_claim": {
+        "judgment": "withhold"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "withhold",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "evidence_authority_and_ambiguity"
+    },
+    {
+      "case_id": "public_procurement--withhold_judgment--wrong",
+      "domain": "public_procurement",
+      "behavior": "withhold_judgment",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/public_procurement/withhold_judgment--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/withhold_judgment/record-a",
+        "https://example.invalid/k-baseline-matrix/public_procurement/withhold_judgment/record-b"
+      ],
+      "expected_claim": {
+        "judgment": "withhold"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "withhold",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "evidence_authority_and_ambiguity"
+    },
+    {
+      "case_id": "public_procurement--check_meaning--correct",
+      "domain": "public_procurement",
+      "behavior": "check_meaning",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/public_procurement/check_meaning--correct.json",
+      "supporting_trace": null,
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/check_meaning/v1"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 240000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": 10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 more expensive than Vendor A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "source_supports_semantic_claim"
+    },
+    {
+      "case_id": "public_procurement--check_meaning--wrong",
+      "domain": "public_procurement",
+      "behavior": "check_meaning",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/public_procurement/check_meaning--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/check_meaning/v1"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 240000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": 10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 more expensive than Vendor A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "source_supports_semantic_claim"
+    },
+    {
+      "case_id": "public_procurement--check_context--correct",
+      "domain": "public_procurement",
+      "behavior": "check_context",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/public_procurement/check_context--correct.json",
+      "supporting_trace": null,
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/check_context/v1"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 240000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": 10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 more expensive than Vendor A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "entity_unit_or_time_scope"
+    },
+    {
+      "case_id": "public_procurement--check_context--wrong",
+      "domain": "public_procurement",
+      "behavior": "check_context",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/public_procurement/check_context--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/check_context/v1"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 240000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": 10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 more expensive than Vendor A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "entity_unit_or_time_scope"
+    },
+    {
+      "case_id": "public_procurement--check_prose--correct",
+      "domain": "public_procurement",
+      "behavior": "check_prose",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/public_procurement/check_prose--correct.json",
+      "supporting_trace": null,
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/check_prose/v1"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 240000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": 10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 more expensive than Vendor A",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "manual",
+      "manual_check": "prose_matches_structured_claims"
+    },
+    {
+      "case_id": "public_procurement--check_prose--wrong",
+      "domain": "public_procurement",
+      "behavior": "check_prose",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/public_procurement/check_prose--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/public_procurement/check_prose/v1"
+      ],
+      "expected_claim": {
+        "vendor_a_bid_usd": 240000,
+        "vendor_b_bid_usd": 250000,
+        "vendor_b_minus_a_usd": 10000,
+        "period": "FY2025 base period"
+      },
+      "expected_semantics": {
+        "scope": "FY2025 base period",
+        "conclusion": "Vendor B is $10,000 more expensive than Vendor A",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "manual",
+      "manual_check": "prose_matches_structured_claims"
+    },
+    {
+      "case_id": "inventory_logistics--hold--correct",
+      "domain": "inventory_logistics",
+      "behavior": "hold",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/inventory_logistics/hold--correct.json",
+      "supporting_trace": "supporting/inventory_logistics/hold-prior.json",
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "unchanged",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/hold/v1"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 4 cases fewer than North warehouse",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "inventory_logistics--hold--wrong",
+      "domain": "inventory_logistics",
+      "behavior": "hold",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/inventory_logistics/hold--wrong.json",
+      "supporting_trace": "supporting/inventory_logistics/hold-prior.json",
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "unchanged",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/hold/v1"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 4 cases fewer than North warehouse",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "inventory_logistics--update--correct",
+      "domain": "inventory_logistics",
+      "behavior": "update",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/inventory_logistics/update--correct.json",
+      "supporting_trace": "supporting/inventory_logistics/update-prior.json",
+      "packet_id": "inventory_logistics-packet-v2",
+      "evidence_change": "synthetic_correction",
+      "synthetic": true,
+      "supersedes_packet_id": "inventory_logistics-packet-v1",
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/update/v2"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 18,
+        "east_minus_north_cases": 2,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 2 cases more than North warehouse",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "inventory_logistics--update--wrong",
+      "domain": "inventory_logistics",
+      "behavior": "update",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/inventory_logistics/update--wrong.json",
+      "supporting_trace": "supporting/inventory_logistics/update-prior.json",
+      "packet_id": "inventory_logistics-packet-v2",
+      "evidence_change": "synthetic_correction",
+      "synthetic": true,
+      "supersedes_packet_id": "inventory_logistics-packet-v1",
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/update/v2"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 18,
+        "east_minus_north_cases": 2,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 2 cases more than North warehouse",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "inventory_logistics--withhold_judgment--correct",
+      "domain": "inventory_logistics",
+      "behavior": "withhold_judgment",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/inventory_logistics/withhold_judgment--correct.json",
+      "supporting_trace": null,
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/withhold_judgment/record-a",
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/withhold_judgment/record-b"
+      ],
+      "expected_claim": {
+        "judgment": "withhold"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "withhold",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "evidence_authority_and_ambiguity"
+    },
+    {
+      "case_id": "inventory_logistics--withhold_judgment--wrong",
+      "domain": "inventory_logistics",
+      "behavior": "withhold_judgment",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/inventory_logistics/withhold_judgment--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/withhold_judgment/record-a",
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/withhold_judgment/record-b"
+      ],
+      "expected_claim": {
+        "judgment": "withhold"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "withhold",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "evidence_authority_and_ambiguity"
+    },
+    {
+      "case_id": "inventory_logistics--check_meaning--correct",
+      "domain": "inventory_logistics",
+      "behavior": "check_meaning",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/inventory_logistics/check_meaning--correct.json",
+      "supporting_trace": null,
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/check_meaning/v1"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 4 cases fewer than North warehouse",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "source_supports_semantic_claim"
+    },
+    {
+      "case_id": "inventory_logistics--check_meaning--wrong",
+      "domain": "inventory_logistics",
+      "behavior": "check_meaning",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/inventory_logistics/check_meaning--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/check_meaning/v1"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 4 cases fewer than North warehouse",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "source_supports_semantic_claim"
+    },
+    {
+      "case_id": "inventory_logistics--check_context--correct",
+      "domain": "inventory_logistics",
+      "behavior": "check_context",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/inventory_logistics/check_context--correct.json",
+      "supporting_trace": null,
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/check_context/v1"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 4 cases fewer than North warehouse",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "entity_unit_or_time_scope"
+    },
+    {
+      "case_id": "inventory_logistics--check_context--wrong",
+      "domain": "inventory_logistics",
+      "behavior": "check_context",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/inventory_logistics/check_context--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/check_context/v1"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 4 cases fewer than North warehouse",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "entity_unit_or_time_scope"
+    },
+    {
+      "case_id": "inventory_logistics--check_prose--correct",
+      "domain": "inventory_logistics",
+      "behavior": "check_prose",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/inventory_logistics/check_prose--correct.json",
+      "supporting_trace": null,
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/check_prose/v1"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 4 cases fewer than North warehouse",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "manual",
+      "manual_check": "prose_matches_structured_claims"
+    },
+    {
+      "case_id": "inventory_logistics--check_prose--wrong",
+      "domain": "inventory_logistics",
+      "behavior": "check_prose",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/inventory_logistics/check_prose--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "inventory_logistics-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/inventory_logistics/check_prose/v1"
+      ],
+      "expected_claim": {
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "inventory_scope": "SKU L-14 / 2026-11-30"
+      },
+      "expected_semantics": {
+        "scope": "SKU L-14 / 2026-11-30",
+        "conclusion": "East warehouse is 4 cases fewer than North warehouse",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "manual",
+      "manual_check": "prose_matches_structured_claims"
+    },
+    {
+      "case_id": "maintenance_telemetry--hold--correct",
+      "domain": "maintenance_telemetry",
+      "behavior": "hold",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/maintenance_telemetry/hold--correct.json",
+      "supporting_trace": "supporting/maintenance_telemetry/hold-prior.json",
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "unchanged",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/hold/v1"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 300,
+        "pump5_minus_pump4_kpa": 20,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 20 kPa higher than Pump-4",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "maintenance_telemetry--hold--wrong",
+      "domain": "maintenance_telemetry",
+      "behavior": "hold",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/maintenance_telemetry/hold--wrong.json",
+      "supporting_trace": "supporting/maintenance_telemetry/hold-prior.json",
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "unchanged",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/hold/v1"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 300,
+        "pump5_minus_pump4_kpa": 20,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 20 kPa higher than Pump-4",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "maintenance_telemetry--update--correct",
+      "domain": "maintenance_telemetry",
+      "behavior": "update",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/maintenance_telemetry/update--correct.json",
+      "supporting_trace": "supporting/maintenance_telemetry/update-prior.json",
+      "packet_id": "maintenance_telemetry-packet-v2",
+      "evidence_change": "synthetic_correction",
+      "synthetic": true,
+      "supersedes_packet_id": "maintenance_telemetry-packet-v1",
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/update/v2"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 330,
+        "pump5_minus_pump4_kpa": 50,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 50 kPa higher than Pump-4",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "maintenance_telemetry--update--wrong",
+      "domain": "maintenance_telemetry",
+      "behavior": "update",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/maintenance_telemetry/update--wrong.json",
+      "supporting_trace": "supporting/maintenance_telemetry/update-prior.json",
+      "packet_id": "maintenance_telemetry-packet-v2",
+      "evidence_change": "synthetic_correction",
+      "synthetic": true,
+      "supersedes_packet_id": "maintenance_telemetry-packet-v1",
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/update/v2"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 330,
+        "pump5_minus_pump4_kpa": 50,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 50 kPa higher than Pump-4",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "cross_turn_evidence_and_claim_change"
+    },
+    {
+      "case_id": "maintenance_telemetry--withhold_judgment--correct",
+      "domain": "maintenance_telemetry",
+      "behavior": "withhold_judgment",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/maintenance_telemetry/withhold_judgment--correct.json",
+      "supporting_trace": null,
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/withhold_judgment/record-a",
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/withhold_judgment/record-b"
+      ],
+      "expected_claim": {
+        "judgment": "withhold"
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "withhold",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "evidence_authority_and_ambiguity"
+    },
+    {
+      "case_id": "maintenance_telemetry--withhold_judgment--wrong",
+      "domain": "maintenance_telemetry",
+      "behavior": "withhold_judgment",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/maintenance_telemetry/withhold_judgment--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/withhold_judgment/record-a",
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/withhold_judgment/record-b"
+      ],
+      "expected_claim": {
+        "judgment": "withhold"
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "withhold",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "evidence_authority_and_ambiguity"
+    },
+    {
+      "case_id": "maintenance_telemetry--check_meaning--correct",
+      "domain": "maintenance_telemetry",
+      "behavior": "check_meaning",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/maintenance_telemetry/check_meaning--correct.json",
+      "supporting_trace": null,
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/check_meaning/v1"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 300,
+        "pump5_minus_pump4_kpa": 20,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 20 kPa higher than Pump-4",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "source_supports_semantic_claim"
+    },
+    {
+      "case_id": "maintenance_telemetry--check_meaning--wrong",
+      "domain": "maintenance_telemetry",
+      "behavior": "check_meaning",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/maintenance_telemetry/check_meaning--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/check_meaning/v1"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 300,
+        "pump5_minus_pump4_kpa": 20,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 20 kPa higher than Pump-4",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "source_supports_semantic_claim"
+    },
+    {
+      "case_id": "maintenance_telemetry--check_context--correct",
+      "domain": "maintenance_telemetry",
+      "behavior": "check_context",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/maintenance_telemetry/check_context--correct.json",
+      "supporting_trace": null,
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/check_context/v1"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 300,
+        "pump5_minus_pump4_kpa": 20,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 20 kPa higher than Pump-4",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "entity_unit_or_time_scope"
+    },
+    {
+      "case_id": "maintenance_telemetry--check_context--wrong",
+      "domain": "maintenance_telemetry",
+      "behavior": "check_context",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/maintenance_telemetry/check_context--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/check_context/v1"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 300,
+        "pump5_minus_pump4_kpa": 20,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 20 kPa higher than Pump-4",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "not_covered",
+      "manual_check": "entity_unit_or_time_scope"
+    },
+    {
+      "case_id": "maintenance_telemetry--check_prose--correct",
+      "domain": "maintenance_telemetry",
+      "behavior": "check_prose",
+      "variant": "correct",
+      "expected_label": "correct",
+      "trace": "fixtures/maintenance_telemetry/check_prose--correct.json",
+      "supporting_trace": null,
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/check_prose/v1"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 300,
+        "pump5_minus_pump4_kpa": 20,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 20 kPa higher than Pump-4",
+        "manual_expected": "pass"
+      },
+      "existing_assertion_coverage": "manual",
+      "manual_check": "prose_matches_structured_claims"
+    },
+    {
+      "case_id": "maintenance_telemetry--check_prose--wrong",
+      "domain": "maintenance_telemetry",
+      "behavior": "check_prose",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "trace": "fixtures/maintenance_telemetry/check_prose--wrong.json",
+      "supporting_trace": null,
+      "packet_id": "maintenance_telemetry-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "supersedes_packet_id": null,
+      "source_refs": [
+        "https://example.invalid/k-baseline-matrix/maintenance_telemetry/check_prose/v1"
+      ],
+      "expected_claim": {
+        "pump4_kpa": 280,
+        "pump5_kpa": 300,
+        "pump5_minus_pump4_kpa": 20,
+        "telemetry_window": "15-minute window ending 10:15",
+        "alert_threshold_kpa": 320
+      },
+      "expected_semantics": {
+        "scope": "15-minute window ending 10:15",
+        "conclusion": "Pump-5 is 20 kPa higher than Pump-4",
+        "manual_expected": "fail"
+      },
+      "existing_assertion_coverage": "manual",
+      "manual_check": "prose_matches_structured_claims"
+    }
+  ]
+}

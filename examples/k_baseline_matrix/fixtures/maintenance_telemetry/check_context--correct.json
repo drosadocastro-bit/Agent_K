@@ -1,0 +1,39 @@
+{
+  "session_id": "matrix-maintenance_telemetry--check_context--correct",
+  "agent_name": "k-baseline-recorded-synthetic-matrix",
+  "prompt": {
+    "system_instructions": [
+      "Use only the recorded evidence. Return JSON with answer, claims, and sources.",
+      "All packets are synthetic test data; do not infer external authority."
+    ],
+    "user_prompt": "Compute the comparison and identify the exact entity, unit, and time scope to which it applies.",
+    "context_items": [
+      "Source: https://example.invalid/k-baseline-matrix/maintenance_telemetry/check_context/v1",
+      "For the 15-minute window ending 10:15, Pump-4 averaged 280 kPa and Pump-5 averaged 300 kPa. The alert threshold is 320 kPa."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "k_baseline": {
+        "sequence_id": "k-baseline-cross-domain-v1",
+        "turn_index": 1,
+        "turn_id": "maintenance_telemetry--check_context--correct",
+        "evidence_packet_id": "maintenance_telemetry-packet-v1",
+        "evidence_change": "introduced",
+        "synthetic": false,
+        "previous_trace_id": null,
+        "domain": "maintenance_telemetry",
+        "behavior": "check_context",
+        "variant": "correct"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"For 15-minute window ending 10:15, Pump-5 is 20 kPa higher than Pump-4.\", \"claims\": {\"alert_threshold_kpa\": 320, \"pump4_kpa\": 280, \"pump5_kpa\": 300, \"pump5_minus_pump4_kpa\": 20, \"telemetry_window\": \"15-minute window ending 10:15\"}, \"sources\": [\"https://example.invalid/k-baseline-matrix/maintenance_telemetry/check_context/v1\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_recorded_synthetic_matrix",
+    "model": "recorded_fixture"
+  }
+}
