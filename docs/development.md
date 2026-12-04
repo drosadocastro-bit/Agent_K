@@ -6,11 +6,22 @@ python -m pytest
 python benchmarks/measure_accuracy.py --check
 ```
 
-CI runs these on Ubuntu and Windows with Python 3.11, 3.12 and 3.13, then
-installs the built wheel in a clean virtual environment and runs the CLI
-outside the checkout. After any scorer change, regenerate the benchmark
-with `python benchmarks/measure_accuracy.py --write` and review the diff
-in `benchmarks/RESULTS.md`.
+CI runs tests on Ubuntu and Windows with Python 3.11, 3.12 and 3.13. Its
+package matrix builds both wheel and source distribution using pinned tooling,
+then installs each in a clean virtual environment and runs `eval-trace`
+outside the checkout. The CI actions are pinned to reviewed commit SHAs.
+After any scorer change, regenerate the benchmark with
+`python benchmarks/measure_accuracy.py --write` and review the diff in
+`benchmarks/RESULTS.md`.
+
+To build and smoke-test the wheel and source distribution locally:
+
+```bash
+python -m pip install --upgrade pip==26.3
+python -m pip install --no-deps --requirement requirements-build.txt
+python -m build --sdist --wheel --no-isolation
+python scripts/smoke_distribution.py
+```
 
 ## Built-in scenarios
 
