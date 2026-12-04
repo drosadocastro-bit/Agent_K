@@ -9,6 +9,8 @@ import pytest
 from agent_k.agents.manatuabon import ManatuabonBridgeRunner
 from agent_k.agents.network import (
     _SameOriginRedirectHandler,
+    encode_json_body,
+    parse_json_response,
     read_limited_response,
 )
 from agent_k.agents.ollama import OllamaRunner
@@ -146,6 +148,75 @@ def test_live_response_body_is_bounded(monkeypatch) -> None:
     monkeypatch.setattr(network, "MAX_HTTP_BODY_BYTES", 32)
     with pytest.raises(ValueError, match="exceeds"):
         read_limited_response(Response(), url="http://localhost/test")
+
+
+def test_shared_json_helpers_bound_requests_and_validate_response_shapes(monkeypatch) -> None:
+    import agent_k.agents.network as network
+
+    assert encode_json_body({"ok": True}, url="http://localhost/test") == b'{"ok": true}'
+    assert parse_json_response(
+        '{"ok": true}', provider="Test", url="http://localhost/test"
+    ) == {"ok": True}
+    assert parse_json_response(
+        '["item"]', provider="Test", url="http://localhost/test", allow_array=True
+    ) == ["item"]
+    with pytest.raises(ValueError, match="non-object JSON"):
+        parse_json_response('["item"]', provider="Test", url="http://localhost/test")
+    with pytest.raises(ValueError, match="non-JSON response"):
+        parse_json_response('{"value": NaN}', provider="Test", url="http://localhost/test")
+
+    monkeypatch.setattr(network, "MAX_HTTP_BODY_BYTES", 4)
+    with pytest.raises(ValueError, match="Request to .*byte limit"):
+        encode_json_body({"value": "oversized"}, url="http://localhost/test")
+
+
+def test_live_runners_use_shared_json_parsing_without_losing_error_types(
+    tmp_path, monkeypatch
+) -> None:
+    from agent_k.agents.manatuabon import ManatuabonBridgeError
+    from agent_k.agents.ollama import OllamaError
+
+    class Response:
+        headers = {}
+
+        def __init__(self, body: bytes):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def read(self, size: int) -> bytes:
+            return self.body[:size]
+
+    capture = OpenClawCapture(base_dir=tmp_path / "artifacts")
+    ollama = OllamaRunner(capture, model="test")
+    bridge = ManatuabonBridgeRunner(capture)
+    monkeypatch.setattr(
+        "agent_k.agents.ollama.open_bounded_url",
+        lambda request, timeout: Response(b'{"ok": true}'),
+    )
+    monkeypatch.setattr(
+        "agent_k.agents.manatuabon.open_bounded_url",
+        lambda request, timeout: Response(b'{"ok": true}'),
+    )
+    assert ollama._post("/test", {}) == {"ok": True}
+    assert bridge._post_json("/test", {}) == {"ok": True}
+
+    monkeypatch.setattr(
+        "agent_k.agents.ollama.open_bounded_url",
+        lambda request, timeout: Response(b'{"value": NaN}'),
+    )
+    monkeypatch.setattr(
+        "agent_k.agents.manatuabon.open_bounded_url",
+        lambda request, timeout: Response(b'{"value": NaN}'),
+    )
+    with pytest.raises(OllamaError, match="Ollama returned non-JSON"):
+        ollama._post("/test", {})
+    with pytest.raises(ManatuabonBridgeError, match="Manatuabon returned non-JSON"):
+        bridge._post_json("/test", {})
 
 
 def test_live_runner_rejects_cross_origin_redirects() -> None:

@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 import math
 import urllib.error
 import urllib.request
 from urllib.parse import urljoin, urlsplit
+from typing import Any
 
 MAX_HTTP_BODY_BYTES = 10 * 1024 * 1024
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
@@ -85,3 +87,36 @@ def read_limited_response(response, *, url: str) -> str:
     if len(body) > MAX_HTTP_BODY_BYTES:
         raise ValueError(f"Response from {url} exceeds the {MAX_HTTP_BODY_BYTES}-byte limit.")
     return body.decode("utf-8")
+
+
+def encode_json_body(payload: dict[str, Any], *, url: str) -> bytes:
+    """Serialize a JSON request body and enforce the shared byte limit."""
+    body = json.dumps(payload, allow_nan=False).encode("utf-8")
+    if len(body) > MAX_HTTP_BODY_BYTES:
+        raise ValueError(f"Request to {url} exceeds the {MAX_HTTP_BODY_BYTES}-byte limit.")
+    return body
+
+
+def parse_json_response(
+    body: str,
+    *,
+    provider: str,
+    url: str,
+    allow_array: bool = False,
+) -> dict[str, Any] | list[Any]:
+    """Parse a provider response with shared finite-JSON and shape checks."""
+    try:
+        parsed = json.loads(body, parse_constant=_reject_json_constant)
+    except (json.JSONDecodeError, ValueError, RecursionError) as exc:
+        raise ValueError(f"{provider} returned non-JSON response from {url}") from exc
+    if isinstance(parsed, dict):
+        return parsed
+    if allow_array and isinstance(parsed, list):
+        return parsed
+    if allow_array:
+        raise ValueError(f"{provider} returned an unsupported JSON shape from {url}")
+    raise ValueError(f"{provider} returned a non-object JSON response from {url}")
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-standard JSON number {value!r} is not allowed.")
