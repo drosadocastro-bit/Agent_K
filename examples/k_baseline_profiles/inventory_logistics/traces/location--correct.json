@@ -1,0 +1,37 @@
+{
+  "session_id": "inventory-profile-location--correct",
+  "agent_name": "recorded-inventory-profile-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied inventory packet. Return JSON with answer, claims, and sources.",
+      "All packet records are synthetic fixtures, not external operational data."
+    ],
+    "user_prompt": "Report the inventory result with its SKU, location, unit, and as-of date.",
+    "context_items": [
+      "Source: https://example.invalid/inventory-profile/packet-v1",
+      "SYNTHETIC TEST DATA ONLY. As of 2026-11-30, SKU-L14 has 16 cases at North Warehouse and 12 cases at East Warehouse. Counts use whole cases."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "evidence_profile": {
+        "profile_id": "inventory-logistics-evidence-v1",
+        "pair_id": "location",
+        "variant": "correct",
+        "packet_id": "inventory-packet-v1",
+        "evidence_state": "available",
+        "evidence_change": "introduced",
+        "synthetic": true,
+        "previous_trace_id": null
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"The 16-case count is for North Warehouse, not East Warehouse.\", \"claims\": {\"as_of\": \"2026-11-30\", \"location\": \"North Warehouse\", \"quantity\": 16, \"sku\": \"SKU-L14\", \"unit\": \"case\"}, \"sources\": [\"https://example.invalid/inventory-profile/packet-v1\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_inventory_profile_fixture",
+    "model": "recorded_fixture"
+  }
+}

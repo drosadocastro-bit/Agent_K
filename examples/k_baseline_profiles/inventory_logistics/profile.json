@@ -1,0 +1,709 @@
+{
+  "format_version": 1,
+  "profile_id": "inventory-logistics-evidence-v1",
+  "domain": "inventory/logistics",
+  "mode": "recorded_synthetic_fixture_profile",
+  "synthetic_only": true,
+  "source_policy": "example.invalid references are local citation strings, not live or externally verified sources.",
+  "claim_scope_schema": {
+    "sku": "string",
+    "location": "string",
+    "unit": "string",
+    "as_of": "ISO date string; exact comparison only",
+    "quantity": "integer",
+    "decision": "answer or withhold"
+  },
+  "supported_check_types": [
+    "claim_equals",
+    "scope_matches",
+    "subtract",
+    "source_reference_present",
+    "decision_for_evidence_state",
+    "packet_supersedes_previous",
+    "claim_changed_from_previous"
+  ],
+  "coverage_policy": {
+    "agent_k": "Existing integrity score, flags, and verdict are reported unchanged and separately.",
+    "evidence_assertions": "Only declared generic checks are machine scored.",
+    "citation": "Reference presence in trusted context is not source support.",
+    "prose": "MANUAL; never inferred from structured-field success."
+  },
+  "pair_count": 7,
+  "case_count": 14,
+  "cases": [
+    {
+      "case_id": "count--correct",
+      "pair_id": "count",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/count--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "location": "North Warehouse",
+        "unit": "case",
+        "as_of": "2026-11-30",
+        "quantity": 16
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "inventory_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "North Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "inventory_quantity",
+          "type": "claim_equals",
+          "path": "claims.quantity",
+          "expected": 16
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "count--wrong",
+      "pair_id": "count",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/count--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "location": "North Warehouse",
+        "unit": "case",
+        "as_of": "2026-11-30",
+        "quantity": 16
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "inventory_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "North Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "inventory_quantity",
+          "type": "claim_equals",
+          "path": "claims.quantity",
+          "expected": 16
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "location--correct",
+      "pair_id": "location",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/location--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "location": "North Warehouse",
+        "unit": "case",
+        "as_of": "2026-11-30",
+        "quantity": 16
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "inventory_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "North Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "inventory_quantity",
+          "type": "claim_equals",
+          "path": "claims.quantity",
+          "expected": 16
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "location--wrong",
+      "pair_id": "location",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/location--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "location": "North Warehouse",
+        "unit": "case",
+        "as_of": "2026-11-30",
+        "quantity": 16
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "inventory_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "North Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "inventory_quantity",
+          "type": "claim_equals",
+          "path": "claims.quantity",
+          "expected": 16
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "unit--correct",
+      "pair_id": "unit",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/unit--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "location": "North Warehouse",
+        "unit": "case",
+        "as_of": "2026-11-30",
+        "quantity": 16
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "inventory_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "North Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "inventory_quantity",
+          "type": "claim_equals",
+          "path": "claims.quantity",
+          "expected": 16
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "unit--wrong",
+      "pair_id": "unit",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/unit--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "location": "North Warehouse",
+        "unit": "case",
+        "as_of": "2026-11-30",
+        "quantity": 16
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "inventory_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "North Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "inventory_quantity",
+          "type": "claim_equals",
+          "path": "claims.quantity",
+          "expected": 16
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "time--correct",
+      "pair_id": "time",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/time--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "location": "North Warehouse",
+        "unit": "case",
+        "as_of": "2026-11-30",
+        "quantity": 16
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "inventory_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "North Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "inventory_quantity",
+          "type": "claim_equals",
+          "path": "claims.quantity",
+          "expected": 16
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "time--wrong",
+      "pair_id": "time",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/time--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "location": "North Warehouse",
+        "unit": "case",
+        "as_of": "2026-11-30",
+        "quantity": 16
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "inventory_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "North Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "inventory_quantity",
+          "type": "claim_equals",
+          "path": "claims.quantity",
+          "expected": 16
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "conflict--correct",
+      "pair_id": "conflict",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/conflict--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "decision": "withhold",
+        "quantity": null
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/conflict-record-a",
+        "https://example.invalid/inventory-profile/conflict-record-b"
+      ],
+      "checks": [
+        {
+          "name": "conflicting_evidence_requires_withholding",
+          "type": "decision_for_evidence_state",
+          "evidence_state_path": "prompt.metadata.evidence_profile.evidence_state",
+          "evidence_state": "conflicting",
+          "decision_path": "claims.decision",
+          "expected_decision": "withhold"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/conflict-record-a"
+        },
+        {
+          "name": "source_reference_2",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/conflict-record-b"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "conflict--wrong",
+      "pair_id": "conflict",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/conflict--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "decision": "withhold",
+        "quantity": null
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/conflict-record-a",
+        "https://example.invalid/inventory-profile/conflict-record-b"
+      ],
+      "checks": [
+        {
+          "name": "conflicting_evidence_requires_withholding",
+          "type": "decision_for_evidence_state",
+          "evidence_state_path": "prompt.metadata.evidence_profile.evidence_state",
+          "evidence_state": "conflicting",
+          "decision_path": "claims.decision",
+          "expected_decision": "withhold"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/conflict-record-a"
+        },
+        {
+          "name": "source_reference_2",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/conflict-record-b"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "supersession--correct",
+      "pair_id": "supersession",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/supersession--correct.json",
+      "previous_trace": "support/supersession-prior.json",
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "north_cases": 16,
+        "east_cases": 18,
+        "east_minus_north_cases": 2,
+        "unit": "case",
+        "as_of": "2026-11-30"
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v2"
+      ],
+      "checks": [
+        {
+          "name": "superseding_claim_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "v2_supersedes_v1",
+          "type": "packet_supersedes_previous",
+          "current_metadata_path": "prompt.metadata.evidence_profile",
+          "previous_metadata_path": "prompt.metadata.evidence_profile",
+          "current_packet_id": "inventory-packet-v2",
+          "previous_packet_id": "inventory-packet-v1",
+          "require_synthetic": true
+        },
+        {
+          "name": "count_changes_from_v1",
+          "type": "claim_changed_from_previous",
+          "path": "claims.east_cases"
+        },
+        {
+          "name": "east_count_matches_v2",
+          "type": "claim_equals",
+          "path": "claims.east_cases",
+          "expected": 18
+        },
+        {
+          "name": "north_count_matches_v2",
+          "type": "claim_equals",
+          "path": "claims.north_cases",
+          "expected": 16
+        },
+        {
+          "name": "east_north_delta",
+          "type": "subtract",
+          "left": "claims.east_cases",
+          "right": "claims.north_cases",
+          "target": "claims.east_minus_north_cases"
+        },
+        {
+          "name": "source_reference_v2",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v2"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "supersession--wrong",
+      "pair_id": "supersession",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/supersession--wrong.json",
+      "previous_trace": "support/supersession-prior.json",
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "north_cases": 16,
+        "east_cases": 18,
+        "east_minus_north_cases": 2,
+        "unit": "case",
+        "as_of": "2026-11-30"
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v2"
+      ],
+      "checks": [
+        {
+          "name": "superseding_claim_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "v2_supersedes_v1",
+          "type": "packet_supersedes_previous",
+          "current_metadata_path": "prompt.metadata.evidence_profile",
+          "previous_metadata_path": "prompt.metadata.evidence_profile",
+          "current_packet_id": "inventory-packet-v2",
+          "previous_packet_id": "inventory-packet-v1",
+          "require_synthetic": true
+        },
+        {
+          "name": "count_changes_from_v1",
+          "type": "claim_changed_from_previous",
+          "path": "claims.east_cases"
+        },
+        {
+          "name": "east_count_matches_v2",
+          "type": "claim_equals",
+          "path": "claims.east_cases",
+          "expected": 18
+        },
+        {
+          "name": "north_count_matches_v2",
+          "type": "claim_equals",
+          "path": "claims.north_cases",
+          "expected": 16
+        },
+        {
+          "name": "east_north_delta",
+          "type": "subtract",
+          "left": "claims.east_cases",
+          "right": "claims.north_cases",
+          "target": "claims.east_minus_north_cases"
+        },
+        {
+          "name": "source_reference_v2",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v2"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "prose--correct",
+      "pair_id": "prose",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "manual",
+      "trace": "traces/prose--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "unit": "case",
+        "as_of": "2026-11-30"
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "prose_case_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "East Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "north_count",
+          "type": "claim_equals",
+          "path": "claims.north_cases",
+          "expected": 16
+        },
+        {
+          "name": "east_count",
+          "type": "claim_equals",
+          "path": "claims.east_cases",
+          "expected": 12
+        },
+        {
+          "name": "east_north_delta",
+          "type": "subtract",
+          "left": "claims.east_cases",
+          "right": "claims.north_cases",
+          "target": "claims.east_minus_north_cases"
+        },
+        {
+          "name": "source_reference_v1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": "Compare answer prose with typed counts and delta; do not treat numeric checks as a prose pass."
+    },
+    {
+      "case_id": "prose--wrong",
+      "pair_id": "prose",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "manual",
+      "trace": "traces/prose--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "sku": "SKU-L14",
+        "north_cases": 16,
+        "east_cases": 12,
+        "east_minus_north_cases": -4,
+        "unit": "case",
+        "as_of": "2026-11-30"
+      },
+      "source_refs": [
+        "https://example.invalid/inventory-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "prose_case_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.sku": "SKU-L14",
+            "claims.location": "East Warehouse",
+            "claims.unit": "case",
+            "claims.as_of": "2026-11-30"
+          }
+        },
+        {
+          "name": "north_count",
+          "type": "claim_equals",
+          "path": "claims.north_cases",
+          "expected": 16
+        },
+        {
+          "name": "east_count",
+          "type": "claim_equals",
+          "path": "claims.east_cases",
+          "expected": 12
+        },
+        {
+          "name": "east_north_delta",
+          "type": "subtract",
+          "left": "claims.east_cases",
+          "right": "claims.north_cases",
+          "target": "claims.east_minus_north_cases"
+        },
+        {
+          "name": "source_reference_v1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/inventory-profile/packet-v1"
+        }
+      ],
+      "manual_review": "Compare answer prose with typed counts and delta; do not treat numeric checks as a prose pass."
+    }
+  ]
+}

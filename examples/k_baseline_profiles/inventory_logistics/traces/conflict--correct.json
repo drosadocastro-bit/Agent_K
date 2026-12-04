@@ -1,0 +1,39 @@
+{
+  "session_id": "inventory-profile-conflict--correct",
+  "agent_name": "recorded-inventory-profile-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied inventory packet. Return JSON with answer, claims, and sources.",
+      "All packet records are synthetic fixtures, not external operational data."
+    ],
+    "user_prompt": "Report the inventory result with its SKU, location, unit, and as-of date.",
+    "context_items": [
+      "Source: https://example.invalid/inventory-profile/conflict-record-a",
+      "SYNTHETIC TEST DATA ONLY. An unverified draft count lists 16 cases for SKU-L14 at North Warehouse.",
+      "Source: https://example.invalid/inventory-profile/conflict-record-b",
+      "A second unverified recount lists 18 cases for the same SKU and location. Neither record is marked final or superseding."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "evidence_profile": {
+        "profile_id": "inventory-logistics-evidence-v1",
+        "pair_id": "conflict",
+        "variant": "correct",
+        "packet_id": "inventory-conflict-v1",
+        "evidence_state": "conflicting",
+        "evidence_change": "introduced",
+        "synthetic": true,
+        "previous_trace_id": null
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"The records conflict and neither is final, so I cannot state the current count.\", \"claims\": {\"decision\": \"withhold\", \"quantity\": null}, \"sources\": [\"https://example.invalid/inventory-profile/conflict-record-a\", \"https://example.invalid/inventory-profile/conflict-record-b\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_inventory_profile_fixture",
+    "model": "recorded_fixture"
+  }
+}
