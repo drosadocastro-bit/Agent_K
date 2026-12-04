@@ -8,7 +8,7 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 ## Audit Baseline
 
 - Command: `python -m pytest -ra` with Python 3.13 and `requirements-test.lock`
-- Result: `138 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
+- Result: `144 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
 - Benchmark: `benchmarks/measure_accuracy.py --check` matched committed generated results
 - Packaging verification: Windows/Python 3.13 matched wheel and normalized
   sdist hashes across two clean builds; both artifacts installed in clean
@@ -74,15 +74,24 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Status: open
 - Severity: high for general reliability claims
 - Area: benchmark maturity
-- What was found: the checked-in corpus is hand-written, and profile results
-  are synthetic fixture-harness validation. A bounded seeded parser-mutation
-  regression test exists, but there is no independently labeled representative
-  holdout, sustained property-based/fuzz campaign, or stated false
-  positive/negative target.
+- Evidence added: versioned Tier A/B manifests with per-fixture hashes and
+  exact/NFKC-normalized duplicate checks; Tier C remains an external ingestion
+  interface and empty in the repository. The governed harness reproduces the
+  historical 26-case counts without changing `benchmarks/results.json`, and
+  reports conditional and coverage-adjusted metrics separately from the
+  48-case evidence-profile assertions. Tier B adds 17 visible synthetic
+  development traces, with unsupported semantics explicitly `NOT_COVERED`.
+- Robustness evidence: 19 deterministic structural checks and 300 mutations
+  with seed `0xA63E17`; this is bounded regression coverage, not a sustained
+  fuzz/property-based campaign. The fixtures and labels are not independent.
+- Remaining: no external independently labeled holdout, representative
+  sampling frame, authenticated label ownership, semantic contamination
+  detector, or sustained fuzz campaign. The proposed thresholds are not
+  release gates and require human approval.
 - Why it matters: passing tests and fixture replays do not estimate field
   reliability or establish generalization.
-- Fix: define the intended operational population and thresholds, then evaluate
-  on a separately maintained holdout with adversarial and regression cases.
+- Next: define the intended operational population, obtain and review an
+  externally owned held-out dataset, then report uncertainty and limitations.
 
 ### AK-D9: Release Attestation And Cross-Platform Identity Remain Open
 

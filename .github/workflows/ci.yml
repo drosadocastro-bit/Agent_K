@@ -34,6 +34,12 @@ jobs:
         run: python -m pytest
       - name: Benchmark matches committed results
         run: python benchmarks/measure_accuracy.py --check
+      - name: Verify evaluation manifests and robustness protocol
+        run: |
+          python -m evaluation.build_manifests --check
+          python -m evaluation.robustness --check
+      - name: Verify governed evaluation report
+        run: python -m evaluation.harness --check
 
   package:
     name: package (${{ matrix.os }}, Python ${{ matrix.python-version }})
