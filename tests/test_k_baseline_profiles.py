@@ -129,6 +129,36 @@ def test_numeric_compare_check_is_generic_and_strict():
     )
 
 
+def test_metadata_matches_checks_only_declared_trace_fields():
+    checks_module = _load_module("profile_metadata_checks", CHECKS_PATH)
+    trace = {
+        "prompt": {
+            "metadata": {
+                "evidence_profile": {
+                    "issuer": "Example Agency",
+                    "document_type": "amendment",
+                    "version": "2",
+                }
+            }
+        },
+        "output": {"content": '{"claims":{}}'},
+    }
+    check = [
+        {
+            "name": "declared_source_metadata",
+            "type": "metadata_matches",
+            "fields": {
+                "prompt.metadata.evidence_profile.issuer": "Example Agency",
+                "prompt.metadata.evidence_profile.document_type": "amendment",
+                "prompt.metadata.evidence_profile.version": "2",
+            },
+        }
+    ]
+    assert checks_module.evaluate_checks(check, trace)[0]["status"] == "PASS"
+    check[0]["fields"]["prompt.metadata.evidence_profile.document_type"] = "award_notice"
+    assert checks_module.evaluate_checks(check, trace)[0]["status"] == "FAIL"
+
+
 def test_profile_runner_keeps_agent_k_and_evidence_results_separate(tmp_path):
     runner = _load_runner()
     output = tmp_path / "inventory-report"

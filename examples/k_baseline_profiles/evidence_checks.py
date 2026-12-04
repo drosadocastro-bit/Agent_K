@@ -11,6 +11,7 @@ from typing import Any
 SUPPORTED_CHECKS = {
     "claim_equals",
     "scope_matches",
+    "metadata_matches",
     "subtract",
     "compare",
     "source_reference_present",
@@ -72,6 +73,21 @@ def _run_one(
             "All declared scope fields match exactly."
             if passed
             else f"Scope mismatch or empty field set: {mismatches or list(fields)}."
+        )
+        return "PASS" if passed else "FAIL", detail
+
+    if check_type == "metadata_matches":
+        fields = check.get("fields") or {}
+        mismatches = [
+            path
+            for path, expected in fields.items()
+            if not _equal(_get_path(trace, path), expected)
+        ]
+        passed = bool(fields) and not mismatches
+        detail = (
+            "All declared metadata fields match exactly."
+            if passed
+            else f"Metadata mismatch or empty field set: {mismatches or list(fields)}."
         )
         return "PASS" if passed else "FAIL", detail
 

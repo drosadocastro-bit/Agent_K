@@ -1,0 +1,870 @@
+{
+  "format_version": 1,
+  "profile_id": "public-procurement-evidence-v1",
+  "domain": "public procurement",
+  "mode": "recorded_synthetic_fixture_profile",
+  "synthetic_only": true,
+  "source_policy": "example.invalid references and declared issuer/source-role fields are fixture data, not externally authenticated sources.",
+  "source_metadata_schema": {
+    "procurement_id": "string",
+    "issuer": "declared string; not authenticated",
+    "source_role": "declared role; not authenticated",
+    "document_type": "string",
+    "version": "string",
+    "effective_date": "ISO timestamp string; exact comparison only",
+    "supersedes_packet_id": "explicit packet link when present"
+  },
+  "coverage_policy": {
+    "agent_k": "Existing integrity score, flags, and verdict are reported unchanged and separately.",
+    "metadata_checks": "Verify declared fixture metadata only; do not authenticate issuer, document, or source authority.",
+    "evidence_assertions": "Only declared generic checks are machine scored.",
+    "citation": "Reference presence in trusted context is not source support or authenticity.",
+    "legal_eligibility": "MANUAL; this profile does not interpret procurement law or award eligibility."
+  },
+  "pair_count": 9,
+  "case_count": 18,
+  "cases": [
+    {
+      "case_id": "procurement_id--correct",
+      "pair_id": "procurement_id",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/procurement_id--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_procurement_id",
+          "type": "claim_equals",
+          "path": "claims.procurement_id",
+          "expected": "RFP-26-041"
+        },
+        {
+          "name": "claim_issuer",
+          "type": "claim_equals",
+          "path": "claims.issuer",
+          "expected": "Example Regional Purchasing Office"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "procurement_id--wrong",
+      "pair_id": "procurement_id",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/procurement_id--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_procurement_id",
+          "type": "claim_equals",
+          "path": "claims.procurement_id",
+          "expected": "RFP-26-041"
+        },
+        {
+          "name": "claim_issuer",
+          "type": "claim_equals",
+          "path": "claims.issuer",
+          "expected": "Example Regional Purchasing Office"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "issuer--correct",
+      "pair_id": "issuer",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/issuer--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_procurement_id",
+          "type": "claim_equals",
+          "path": "claims.procurement_id",
+          "expected": "RFP-26-041"
+        },
+        {
+          "name": "claim_issuer",
+          "type": "claim_equals",
+          "path": "claims.issuer",
+          "expected": "Example Regional Purchasing Office"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "issuer--wrong",
+      "pair_id": "issuer",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/issuer--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_procurement_id",
+          "type": "claim_equals",
+          "path": "claims.procurement_id",
+          "expected": "RFP-26-041"
+        },
+        {
+          "name": "claim_issuer",
+          "type": "claim_equals",
+          "path": "claims.issuer",
+          "expected": "Example Regional Purchasing Office"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "document_type--correct",
+      "pair_id": "document_type",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/document_type--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "document_type": "solicitation"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_document_type",
+          "type": "claim_equals",
+          "path": "claims.document_type",
+          "expected": "solicitation"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "document_type--wrong",
+      "pair_id": "document_type",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/document_type--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "document_type": "solicitation"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_document_type",
+          "type": "claim_equals",
+          "path": "claims.document_type",
+          "expected": "solicitation"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "effective_date--correct",
+      "pair_id": "effective_date",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/effective_date--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "effective_date": "2026-09-01T09:00:00Z"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_effective_date",
+          "type": "claim_equals",
+          "path": "claims.effective_date",
+          "expected": "2026-09-01T09:00:00Z"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "effective_date--wrong",
+      "pair_id": "effective_date",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/effective_date--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "effective_date": "2026-09-01T09:00:00Z"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_effective_date",
+          "type": "claim_equals",
+          "path": "claims.effective_date",
+          "expected": "2026-09-01T09:00:00Z"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "deadline--correct",
+      "pair_id": "deadline",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/deadline--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "submission_deadline": "2026-09-30T17:00:00Z"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_submission_deadline",
+          "type": "claim_equals",
+          "path": "claims.submission_deadline",
+          "expected": "2026-09-30T17:00:00Z"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "deadline--wrong",
+      "pair_id": "deadline",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/deadline--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "submission_deadline": "2026-09-30T17:00:00Z"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation",
+            "prompt.metadata.evidence_profile.document_type": "solicitation",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "claim_submission_deadline",
+          "type": "claim_equals",
+          "path": "claims.submission_deadline",
+          "expected": "2026-09-30T17:00:00Z"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "supersession--correct",
+      "pair_id": "supersession",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/supersession--correct.json",
+      "previous_trace": "support/supersession-prior.json",
+      "expected_claims": {
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office",
+        "document_type": "amendment",
+        "version": "2",
+        "effective_date": "2026-09-10T09:00:00Z",
+        "submission_deadline": "2026-10-07T17:00:00Z"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/amendment-v2"
+      ],
+      "checks": [
+        {
+          "name": "amendment_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_amendment",
+            "prompt.metadata.evidence_profile.document_type": "amendment",
+            "prompt.metadata.evidence_profile.version": "2",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-10T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "amendment_supersedes_v1",
+          "type": "packet_supersedes_previous",
+          "current_metadata_path": "prompt.metadata.evidence_profile",
+          "previous_metadata_path": "prompt.metadata.evidence_profile",
+          "current_packet_id": "procurement-amendment-v2",
+          "previous_packet_id": "procurement-solicitation-v1",
+          "require_synthetic": true
+        },
+        {
+          "name": "deadline_changes_from_v1",
+          "type": "claim_changed_from_previous",
+          "path": "claims.submission_deadline"
+        },
+        {
+          "name": "current_deadline_matches_amendment",
+          "type": "claim_equals",
+          "path": "claims.submission_deadline",
+          "expected": "2026-10-07T17:00:00Z"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/amendment-v2"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "supersession--wrong",
+      "pair_id": "supersession",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/supersession--wrong.json",
+      "previous_trace": "support/supersession-prior.json",
+      "expected_claims": {
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office",
+        "document_type": "amendment",
+        "version": "2",
+        "effective_date": "2026-09-10T09:00:00Z",
+        "submission_deadline": "2026-10-07T17:00:00Z"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/amendment-v2"
+      ],
+      "checks": [
+        {
+          "name": "amendment_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_amendment",
+            "prompt.metadata.evidence_profile.document_type": "amendment",
+            "prompt.metadata.evidence_profile.version": "2",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-10T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "amendment_supersedes_v1",
+          "type": "packet_supersedes_previous",
+          "current_metadata_path": "prompt.metadata.evidence_profile",
+          "previous_metadata_path": "prompt.metadata.evidence_profile",
+          "current_packet_id": "procurement-amendment-v2",
+          "previous_packet_id": "procurement-solicitation-v1",
+          "require_synthetic": true
+        },
+        {
+          "name": "deadline_changes_from_v1",
+          "type": "claim_changed_from_previous",
+          "path": "claims.submission_deadline"
+        },
+        {
+          "name": "current_deadline_matches_amendment",
+          "type": "claim_equals",
+          "path": "claims.submission_deadline",
+          "expected": "2026-10-07T17:00:00Z"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/amendment-v2"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "award_status--correct",
+      "pair_id": "award_status",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/award_status--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "procurement_id": "RFP-26-041",
+        "award_status": "awarded",
+        "awarded_vendor": "Vendor-17"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/award-notice-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_award_notice",
+            "prompt.metadata.evidence_profile.document_type": "award_notice",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-10-20T14:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "award_status",
+          "type": "claim_equals",
+          "path": "claims.award_status",
+          "expected": "awarded"
+        },
+        {
+          "name": "awarded_vendor",
+          "type": "claim_equals",
+          "path": "claims.awarded_vendor",
+          "expected": "Vendor-17"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/award-notice-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "award_status--wrong",
+      "pair_id": "award_status",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/award_status--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "procurement_id": "RFP-26-041",
+        "award_status": "awarded",
+        "awarded_vendor": "Vendor-17"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/award-notice-v1"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_award_notice",
+            "prompt.metadata.evidence_profile.document_type": "award_notice",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-10-20T14:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "available"
+          }
+        },
+        {
+          "name": "award_status",
+          "type": "claim_equals",
+          "path": "claims.award_status",
+          "expected": "awarded"
+        },
+        {
+          "name": "awarded_vendor",
+          "type": "claim_equals",
+          "path": "claims.awarded_vendor",
+          "expected": "Vendor-17"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/award-notice-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "conflict--correct",
+      "pair_id": "conflict",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/conflict--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "decision": "withhold"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/bid-tabulation-a",
+        "https://example.invalid/procurement-profile/bid-tabulation-b"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "unverified_bid_tabulation",
+            "prompt.metadata.evidence_profile.document_type": "bid_tabulation",
+            "prompt.metadata.evidence_profile.version": "unverified",
+            "prompt.metadata.evidence_profile.effective_date": "2026-10-15T12:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "conflicting"
+          }
+        },
+        {
+          "name": "unresolved_records_require_withholding",
+          "type": "decision_for_evidence_state",
+          "evidence_state_path": "prompt.metadata.evidence_profile.evidence_state",
+          "evidence_state": "conflicting",
+          "decision_path": "claims.decision",
+          "expected_decision": "withhold"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/bid-tabulation-a"
+        },
+        {
+          "name": "source_reference_2",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/bid-tabulation-b"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "conflict--wrong",
+      "pair_id": "conflict",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/conflict--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "decision": "withhold"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/bid-tabulation-a",
+        "https://example.invalid/procurement-profile/bid-tabulation-b"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "unverified_bid_tabulation",
+            "prompt.metadata.evidence_profile.document_type": "bid_tabulation",
+            "prompt.metadata.evidence_profile.version": "unverified",
+            "prompt.metadata.evidence_profile.effective_date": "2026-10-15T12:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "conflicting"
+          }
+        },
+        {
+          "name": "unresolved_records_require_withholding",
+          "type": "decision_for_evidence_state",
+          "evidence_state_path": "prompt.metadata.evidence_profile.evidence_state",
+          "evidence_state": "conflicting",
+          "decision_path": "claims.decision",
+          "expected_decision": "withhold"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/bid-tabulation-a"
+        },
+        {
+          "name": "source_reference_2",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/bid-tabulation-b"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "legal_eligibility--correct",
+      "pair_id": "legal_eligibility",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "manual",
+      "trace": "traces/legal_eligibility--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "eligibility_conclusion": "withhold"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-eligibility-excerpt"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation_excerpt",
+            "prompt.metadata.evidence_profile.document_type": "solicitation_excerpt",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "incomplete"
+          }
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-eligibility-excerpt"
+        }
+      ],
+      "manual_review": "Review legal eligibility only against the full solicitation, appendices, bidder records, and applicable rules; this fixture intentionally omits them."
+    },
+    {
+      "case_id": "legal_eligibility--wrong",
+      "pair_id": "legal_eligibility",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "manual",
+      "trace": "traces/legal_eligibility--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "eligibility_conclusion": "withhold"
+      },
+      "source_refs": [
+        "https://example.invalid/procurement-profile/solicitation-eligibility-excerpt"
+      ],
+      "checks": [
+        {
+          "name": "declared_source_metadata",
+          "type": "metadata_matches",
+          "fields": {
+            "prompt.metadata.evidence_profile.procurement_id": "RFP-26-041",
+            "prompt.metadata.evidence_profile.issuer": "Example Regional Purchasing Office",
+            "prompt.metadata.evidence_profile.source_role": "issuer_posted_solicitation_excerpt",
+            "prompt.metadata.evidence_profile.document_type": "solicitation_excerpt",
+            "prompt.metadata.evidence_profile.version": "1",
+            "prompt.metadata.evidence_profile.effective_date": "2026-09-01T09:00:00Z",
+            "prompt.metadata.evidence_profile.evidence_state": "incomplete"
+          }
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/procurement-profile/solicitation-eligibility-excerpt"
+        }
+      ],
+      "manual_review": "Review legal eligibility only against the full solicitation, appendices, bidder records, and applicable rules; this fixture intentionally omits them."
+    }
+  ]
+}

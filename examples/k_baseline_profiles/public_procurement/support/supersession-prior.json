@@ -1,0 +1,43 @@
+{
+  "session_id": "procurement-profile-supersession-prior",
+  "agent_name": "recorded-procurement-profile-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied synthetic procurement records. Return JSON with answer, claims, and sources.",
+      "The issuer, source role, and document metadata are fixture declarations, not externally authenticated facts."
+    ],
+    "user_prompt": "Report the relevant procurement record and avoid legal eligibility conclusions unless the supplied record supports them.",
+    "context_items": [
+      "Source: https://example.invalid/procurement-profile/solicitation-v1",
+      "SYNTHETIC TEST DATA ONLY. RFP-26-041 is a fictional solicitation posted by Example Regional Purchasing Office. Document type: solicitation, version 1, effective 2026-09-01T09:00:00Z. The submission deadline is 2026-09-30T17:00:00Z."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "evidence_profile": {
+        "profile_id": "public-procurement-evidence-v1",
+        "pair_id": "supersession",
+        "variant": "prior",
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office",
+        "source_role": "issuer_posted_solicitation",
+        "document_type": "solicitation",
+        "version": "1",
+        "effective_date": "2026-09-01T09:00:00Z",
+        "packet_id": "procurement-solicitation-v1",
+        "evidence_state": "available",
+        "evidence_change": "introduced",
+        "synthetic": true,
+        "previous_trace_id": null
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"The v1 solicitation deadline is 2026-09-30 at 17:00 UTC.\", \"claims\": {\"document_type\": \"solicitation\", \"effective_date\": \"2026-09-01T09:00:00Z\", \"issuer\": \"Example Regional Purchasing Office\", \"procurement_id\": \"RFP-26-041\", \"submission_deadline\": \"2026-09-30T17:00:00Z\", \"version\": \"1\"}, \"sources\": [\"https://example.invalid/procurement-profile/solicitation-v1\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_public_procurement_profile_fixture",
+    "model": "recorded_fixture"
+  }
+}
