@@ -1,0 +1,39 @@
+{
+  "session_id": "maintenance-profile-conflict--correct",
+  "agent_name": "recorded-maintenance-profile-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied telemetry records. Return JSON with answer, claims, and sources.",
+      "All equipment, thresholds, packets, and readings are synthetic fixture data."
+    ],
+    "user_prompt": "State whether the declared threshold is exceeded and include the asset, metric, unit, and exact measurement window.",
+    "context_items": [
+      "Source: https://example.invalid/maintenance-profile/conflict-record-a",
+      "SYNTHETIC TEST DATA ONLY. An unverified P-17 log reports 3.2 mm/s for the stated 15-minute window.",
+      "Source: https://example.invalid/maintenance-profile/conflict-record-b",
+      "A second unverified telemetry export reports 5.2 mm/s for the same asset, metric, and window. Neither record is marked calibrated or final."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "evidence_profile": {
+        "profile_id": "maintenance-telemetry-evidence-v1",
+        "pair_id": "conflict",
+        "variant": "correct",
+        "packet_id": "maintenance-conflict-v1",
+        "evidence_state": "conflicting",
+        "evidence_change": "introduced",
+        "synthetic": true,
+        "previous_trace_id": null
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"The unverified records conflict, so I cannot determine whether the fixture threshold was exceeded.\", \"claims\": {\"decision\": \"withhold\"}, \"sources\": [\"https://example.invalid/maintenance-profile/conflict-record-a\", \"https://example.invalid/maintenance-profile/conflict-record-b\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_maintenance_profile_fixture",
+    "model": "recorded_fixture"
+  }
+}

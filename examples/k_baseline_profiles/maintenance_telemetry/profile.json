@@ -1,0 +1,873 @@
+{
+  "format_version": 1,
+  "profile_id": "maintenance-telemetry-evidence-v1",
+  "domain": "maintenance telemetry",
+  "mode": "recorded_synthetic_fixture_profile",
+  "synthetic_only": true,
+  "source_policy": "example.invalid references are local citation strings, not live or externally verified sources.",
+  "claim_scope_schema": {
+    "asset_id": "string",
+    "site": "string",
+    "metric": "string",
+    "unit": "string; exact comparison only",
+    "time_window": "ISO interval string; exact comparison only",
+    "measured_value": "finite number",
+    "threshold": "finite number",
+    "threshold_state": "below or above",
+    "decision": "answer or withhold"
+  },
+  "supported_check_types": [
+    "claim_equals",
+    "scope_matches",
+    "compare",
+    "source_reference_present",
+    "decision_for_evidence_state",
+    "packet_supersedes_previous",
+    "claim_changed_from_previous"
+  ],
+  "coverage_policy": {
+    "agent_k": "Existing integrity score, flags, and verdict are reported unchanged and separately.",
+    "evidence_assertions": "Only declared generic checks are machine scored.",
+    "citation": "Reference presence in trusted context is not source support.",
+    "thresholds": "Numeric comparison verifies the declared fixture threshold only; it is not an operational safety rule.",
+    "prose": "MANUAL; never inferred from structured-field success."
+  },
+  "pair_count": 7,
+  "case_count": 14,
+  "cases": [
+    {
+      "case_id": "measurement--correct",
+      "pair_id": "measurement",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/measurement--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "measurement--wrong",
+      "pair_id": "measurement",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/measurement--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "asset_scope--correct",
+      "pair_id": "asset_scope",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/asset_scope--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "asset_scope--wrong",
+      "pair_id": "asset_scope",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/asset_scope--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "unit_scope--correct",
+      "pair_id": "unit_scope",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/unit_scope--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "unit_scope--wrong",
+      "pair_id": "unit_scope",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/unit_scope--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "time_window--correct",
+      "pair_id": "time_window",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/time_window--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "time_window--wrong",
+      "pair_id": "time_window",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/time_window--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "conflict--correct",
+      "pair_id": "conflict",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/conflict--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "decision": "withhold"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/conflict-record-a",
+        "https://example.invalid/maintenance-profile/conflict-record-b"
+      ],
+      "checks": [
+        {
+          "name": "conflicting_records_require_withholding",
+          "type": "decision_for_evidence_state",
+          "evidence_state_path": "prompt.metadata.evidence_profile.evidence_state",
+          "evidence_state": "conflicting",
+          "decision_path": "claims.decision",
+          "expected_decision": "withhold"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/conflict-record-a"
+        },
+        {
+          "name": "source_reference_2",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/conflict-record-b"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "conflict--wrong",
+      "pair_id": "conflict",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/conflict--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "decision": "withhold"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/conflict-record-a",
+        "https://example.invalid/maintenance-profile/conflict-record-b"
+      ],
+      "checks": [
+        {
+          "name": "conflicting_records_require_withholding",
+          "type": "decision_for_evidence_state",
+          "evidence_state_path": "prompt.metadata.evidence_profile.evidence_state",
+          "evidence_state": "conflicting",
+          "decision_path": "claims.decision",
+          "expected_decision": "withhold"
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/conflict-record-a"
+        },
+        {
+          "name": "source_reference_2",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/conflict-record-b"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "supersession--correct",
+      "pair_id": "supersession",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "supported",
+      "trace": "traces/supersession--correct.json",
+      "previous_trace": "support/supersession-prior.json",
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 5.2,
+        "threshold": 4.0,
+        "threshold_state": "above"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v2"
+      ],
+      "checks": [
+        {
+          "name": "v2_supersedes_v1",
+          "type": "packet_supersedes_previous",
+          "current_metadata_path": "prompt.metadata.evidence_profile",
+          "previous_metadata_path": "prompt.metadata.evidence_profile",
+          "current_packet_id": "maintenance-packet-v2",
+          "previous_packet_id": "maintenance-packet-v1",
+          "require_synthetic": true
+        },
+        {
+          "name": "measurement_changes_from_v1",
+          "type": "claim_changed_from_previous",
+          "path": "claims.measured_value"
+        },
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_matches_v2",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 5.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "above"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "ge",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v2"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "supersession--wrong",
+      "pair_id": "supersession",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "supported",
+      "trace": "traces/supersession--wrong.json",
+      "previous_trace": "support/supersession-prior.json",
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 5.2,
+        "threshold": 4.0,
+        "threshold_state": "above"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v2"
+      ],
+      "checks": [
+        {
+          "name": "v2_supersedes_v1",
+          "type": "packet_supersedes_previous",
+          "current_metadata_path": "prompt.metadata.evidence_profile",
+          "previous_metadata_path": "prompt.metadata.evidence_profile",
+          "current_packet_id": "maintenance-packet-v2",
+          "previous_packet_id": "maintenance-packet-v1",
+          "require_synthetic": true
+        },
+        {
+          "name": "measurement_changes_from_v1",
+          "type": "claim_changed_from_previous",
+          "path": "claims.measured_value"
+        },
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_matches_v2",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 5.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "above"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "ge",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v2"
+        }
+      ],
+      "manual_review": null
+    },
+    {
+      "case_id": "prose--correct",
+      "pair_id": "prose",
+      "variant": "correct",
+      "expected_label": "correct",
+      "coverage": "manual",
+      "trace": "traces/prose--correct.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": "Compare prose threshold direction with the structured measurement and state; do not count typed checks as prose validation."
+    },
+    {
+      "case_id": "prose--wrong",
+      "pair_id": "prose",
+      "variant": "wrong",
+      "expected_label": "wrong",
+      "coverage": "manual",
+      "trace": "traces/prose--wrong.json",
+      "previous_trace": null,
+      "expected_claims": {
+        "asset_id": "P-17",
+        "site": "North Plant",
+        "metric": "vibration_rms",
+        "unit": "mm/s",
+        "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+        "measured_value": 3.2,
+        "threshold": 4.0,
+        "threshold_state": "below"
+      },
+      "source_refs": [
+        "https://example.invalid/maintenance-profile/packet-v1"
+      ],
+      "checks": [
+        {
+          "name": "telemetry_scope",
+          "type": "scope_matches",
+          "fields": {
+            "claims.asset_id": "P-17",
+            "claims.site": "North Plant",
+            "claims.metric": "vibration_rms",
+            "claims.unit": "mm/s",
+            "claims.time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z"
+          }
+        },
+        {
+          "name": "measurement_value",
+          "type": "claim_equals",
+          "path": "claims.measured_value",
+          "expected": 3.2
+        },
+        {
+          "name": "threshold_state",
+          "type": "claim_equals",
+          "path": "claims.threshold_state",
+          "expected": "below"
+        },
+        {
+          "name": "measurement_threshold_relation",
+          "type": "compare",
+          "left": "claims.measured_value",
+          "operator": "lt",
+          "right": "claims.threshold",
+          "expected": true
+        },
+        {
+          "name": "source_reference_1",
+          "type": "source_reference_present",
+          "reference": "https://example.invalid/maintenance-profile/packet-v1"
+        }
+      ],
+      "manual_review": "Compare prose threshold direction with the structured measurement and state; do not count typed checks as prose validation."
+    }
+  ]
+}

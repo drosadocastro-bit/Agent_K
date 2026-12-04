@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import importlib.util
 import importlib
+import importlib.util
 import json
 import sys
 from collections import Counter
@@ -96,6 +96,37 @@ def test_unknown_assertion_is_not_covered_not_passed():
     )
     assert result[0]["status"] == "NOT COVERED"
     assert checks_module.classify_case("supported", result, "correct") == "NOT COVERED"
+
+
+def test_numeric_compare_check_is_generic_and_strict():
+    checks_module = _load_module("profile_compare_checks", CHECKS_PATH)
+    check = [
+        {
+            "name": "below_threshold",
+            "type": "compare",
+            "left": "claims.value",
+            "operator": "lt",
+            "right": "claims.limit",
+            "expected": True,
+        }
+    ]
+    below = {
+        "output": {"content": '{"claims":{"value":3.2,"limit":4.0}}'},
+        "prompt": {},
+    }
+    above = {
+        "output": {"content": '{"claims":{"value":5.2,"limit":4.0}}'},
+        "prompt": {},
+    }
+    assert checks_module.evaluate_checks(check, below)[0]["status"] == "PASS"
+    assert checks_module.evaluate_checks(check, above)[0]["status"] == "FAIL"
+    unsupported = [
+        {**check[0], "operator": "approximately"}
+    ]
+    assert (
+        checks_module.evaluate_checks(unsupported, below)[0]["status"]
+        == "NOT COVERED"
+    )
 
 
 def test_profile_runner_keeps_agent_k_and_evidence_results_separate(tmp_path):

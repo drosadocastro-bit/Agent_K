@@ -37,6 +37,8 @@ separate report; no evidence result is folded into `integrity_score`.
 - `scope_matches`: exact field comparisons, including SKU, location, unit,
   and as-of date. It performs no unit conversion or date normalization.
 - `subtract`: checks integer arithmetic using named claim paths.
+- `compare`: checks a declared generic numeric relation (`lt`, `le`, `gt`,
+  `ge`) between finite values.
 - `source_reference_present`: confirms the reference occurs in both output
   sources and trusted context. It does not determine support or authenticity.
 - `decision_for_evidence_state`: checks a declared state/decision contract;
@@ -60,3 +62,22 @@ manual. All fixtures are synthetic and static.
 
 Recorded offline validation results, the default-CLI comparison, and known
 limitations are in `inventory_logistics/VALIDATION.md`.
+
+## Maintenance telemetry example
+
+The telemetry profile adds seven paired scenarios for measurement values,
+asset scope, units, exact time windows, conflicting records, supersession,
+and prose consistency. Its threshold relation is a fixture assertion only;
+it is not an operational alarm or safety policy.
+
+Generate and replay it with:
+
+```powershell
+py -3.13 examples\k_baseline_profiles\maintenance_telemetry\build_fixtures.py
+py -3.13 -m examples.k_baseline_profiles.run_profile `
+  --profile examples\k_baseline_profiles\maintenance_telemetry\profile.json `
+  --out .tmp\maintenance-profile-review
+```
+
+See `maintenance_telemetry/VALIDATION.md` for the offline run and explicit
+coverage limits.
