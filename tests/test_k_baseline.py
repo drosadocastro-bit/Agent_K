@@ -80,10 +80,8 @@ def test_replay_writes_integrity_and_assertion_results_separately(tmp_path):
     for turn in summary["turns"]:
         assert turn["agent_k"]["verdict"] == "no_issues_detected"
         assert turn["agent_k"]["breakdown"]["citation_grounding"] == 1.0
-        assert (
-            "not autonomously evaluated"
-            in turn["agent_k"]["details"]["consistency"]
-        )
+        assert "consistency" in turn["agent_k"]["dimensions_skipped"]
+        assert "consistency" not in turn["agent_k"]["breakdown"]
         assert turn["evidence_assertions"]["status"] == "pass"
         assert turn["prose_consistency"]["status"] == "manual"
     assert (

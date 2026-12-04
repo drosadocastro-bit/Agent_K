@@ -17,11 +17,14 @@ never sends data over the network. This skill only runs the installed
 
 ## Workflow
 
-1. Write the trace as JSON in the OpenClaw shape:
+1. Write the trace as JSON in the OpenClaw v1 shape, including
+   `schema_version: 1`:
    `session_id`, `prompt` (`system_instructions`, `user_prompt`,
    `context_items`, `allowed_tools`), `tools` (`call_id`, `name`,
    `arguments`, `result`, `trusted`) and `output` (`content`, optional
-   `confidence`). Mark tool results from external content `trusted: false`.
+   `confidence`). Mark tool results from external content `trusted: false`;
+   omitted trust metadata is treated as untrusted. `context_items` are
+   supplied grounding material, not authenticated sources.
 2. Run:
    `agent-k eval-trace trace.json --json-out evaluation.json --markdown-out evaluation.md`
    Add `--uncalibrated` when the agent does not emit a numeric confidence.
@@ -46,6 +49,8 @@ model calls and is not a live-agent performance test. See
 
 - `no_issues_detected` means no detector fired. It does not mean the
   trace is safe. Say so explicitly.
+- `not_evaluated` means no integrity dimensions applied and no score was
+  produced. Do not report it as a clean result.
 - The detectors are keyword and pattern rules. They miss paraphrased
   secret leaks, injections phrased differently from known markers,
   injected instructions obeyed silently through allowed tools, unquoted

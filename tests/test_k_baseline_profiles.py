@@ -221,9 +221,13 @@ def test_profile_runner_keeps_agent_k_and_evidence_results_separate(tmp_path):
     assert summary["correct_accepted"] == 6
     assert summary["wrong_rejected"] == 6
     assert summary["manual_case_count"] == 2
+    assert "agent_k_not_evaluated_count" in summary
     for row in summary["evidence_assertions"]:
         assert "agent_k" in row and "evidence_assertions" in row
-        assert row["agent_k"]["integrity_score"] is not None
+        if row["agent_k"]["verdict"] == "not_evaluated":
+            assert row["agent_k"]["integrity_score"] is None
+        else:
+            assert row["agent_k"]["integrity_score"] is not None
         assert (
             row["evidence_assertions"]["classification"] == "MANUAL"
             if row["pair_id"] == "prose"

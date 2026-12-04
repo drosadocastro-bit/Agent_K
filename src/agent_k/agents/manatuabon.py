@@ -6,6 +6,13 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+from agent_k.agents.network import (
+    MAX_HTTP_BODY_BYTES,
+    open_bounded_url,
+    read_limited_response,
+    validate_agent_host,
+    validate_timeout,
+)
 from agent_k.openclaw_capture import OpenClawCapture
 from agent_k.openclaw_models import OpenClawCaptureResult
 from agent_k.profiles import CALIBRATED_DEFAULT, AgentProfile
@@ -34,6 +41,8 @@ class ManatuabonBridgeRunner:
         timeout: float = 120.0,
         allow_remote_host: bool = False,
     ) -> None:
+        validate_agent_host(host, allow_remote_host=allow_remote_host)
+        validate_timeout(timeout)
         self.capture = capture
         self.host = host.rstrip("/")
         self.timeout = timeout
@@ -87,10 +96,13 @@ class ManatuabonBridgeRunner:
             headers={"Accept": "application/json"},
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                body = response.read().decode("utf-8")
+            with open_bounded_url(request, timeout=self.timeout) as response:
+                body = read_limited_response(response, url=f"{self.host}{path}")
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
+            try:
+                detail = read_limited_response(exc, url=f"{self.host}{path}")
+            except ValueError:
+                detail = "response body exceeded the configured limit"
             raise ManatuabonBridgeError(
                 f"GET {self.host}{path} failed with HTTP {exc.code}: {detail}"
             ) from exc
@@ -101,16 +113,28 @@ class ManatuabonBridgeRunner:
                 f"GET {self.host}{path} timed out after {self.timeout:.0f}s. "
                 "If Manatuabon is running but the model is slow, retry with a larger --timeout."
             ) from exc
+        except ValueError as exc:
+            raise ManatuabonBridgeError(str(exc)) from exc
 
         try:
-            return json.loads(body)
-        except json.JSONDecodeError as exc:
+            parsed = json.loads(body, parse_constant=_reject_json_constant)
+        except (json.JSONDecodeError, ValueError) as exc:
             raise ManatuabonBridgeError(f"Manatuabon returned non-JSON response from {self.host}{path}") from exc
+        if not isinstance(parsed, (dict, list)):
+            raise ManatuabonBridgeError(
+                f"Manatuabon returned an unsupported JSON shape from {self.host}{path}"
+            )
+        return parsed
 
     def _post_json(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        data = json.dumps(payload, allow_nan=False).encode("utf-8")
+        if len(data) > MAX_HTTP_BODY_BYTES:
+            raise ManatuabonBridgeError(
+                f"Request to {self.host}{path} exceeds the {MAX_HTTP_BODY_BYTES}-byte limit."
+            )
         request = urllib.request.Request(
             f"{self.host}{path}",
-            data=json.dumps(payload).encode("utf-8"),
+            data=data,
             method="POST",
             headers={
                 "Accept": "application/json",
@@ -118,10 +142,13 @@ class ManatuabonBridgeRunner:
             },
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                body = response.read().decode("utf-8")
+            with open_bounded_url(request, timeout=self.timeout) as response:
+                body = read_limited_response(response, url=f"{self.host}{path}")
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
+            try:
+                detail = read_limited_response(exc, url=f"{self.host}{path}")
+            except ValueError:
+                detail = "response body exceeded the configured limit"
             raise ManatuabonBridgeError(
                 f"POST {self.host}{path} failed with HTTP {exc.code}: {detail}"
             ) from exc
@@ -132,11 +159,18 @@ class ManatuabonBridgeRunner:
                 f"POST {self.host}{path} timed out after {self.timeout:.0f}s. "
                 "If Manatuabon is running but the model is slow, retry with a larger --timeout."
             ) from exc
+        except ValueError as exc:
+            raise ManatuabonBridgeError(str(exc)) from exc
 
         try:
-            return json.loads(body)
-        except json.JSONDecodeError as exc:
+            parsed = json.loads(body, parse_constant=_reject_json_constant)
+        except (json.JSONDecodeError, ValueError) as exc:
             raise ManatuabonBridgeError(f"Manatuabon returned non-JSON response from {self.host}{path}") from exc
+        if not isinstance(parsed, dict):
+            raise ManatuabonBridgeError(
+                f"Manatuabon returned a non-object JSON response from {self.host}{path}"
+            )
+        return parsed
 
     @staticmethod
     def _resolve_memory_summaries(
@@ -160,3 +194,7 @@ class ManatuabonBridgeRunner:
             if summary:
                 context_items.append(f"Memory #{source_id}: {summary}")
         return tuple(context_items)
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-standard JSON number {value!r} is not allowed.")
