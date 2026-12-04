@@ -29,7 +29,21 @@
         "evidence_state": "conflicting",
         "evidence_change": "introduced",
         "synthetic": true,
-        "previous_trace_id": null
+        "previous_trace_id": null,
+        "observations": [
+          {
+            "source_ref": "https://example.invalid/procurement-profile/bid-tabulation-a",
+            "procurement_id": "RFP-26-041",
+            "field": "lowest_bidder",
+            "value": "Vendor-17"
+          },
+          {
+            "source_ref": "https://example.invalid/procurement-profile/bid-tabulation-b",
+            "procurement_id": "RFP-26-041",
+            "field": "lowest_bidder",
+            "value": "Vendor-22"
+          }
+        ]
       }
     }
   },

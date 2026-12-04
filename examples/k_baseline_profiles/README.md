@@ -38,6 +38,9 @@ separate report; no evidence result is folded into `integrity_score`.
   and as-of date. It performs no unit conversion or date normalization.
 - `metadata_matches`: exact comparisons for declared trace metadata fields;
   it does not authenticate the issuer, document, or source.
+- `observations_disagree`: checks that structured fixture records have
+  different values within an exact shared scope; it does not establish which
+  record is authoritative.
 - `subtract`: checks integer arithmetic using named claim paths.
 - `compare`: checks a declared generic numeric relation (`lt`, `le`, `gt`,
   `ge`) between finite values.
@@ -104,3 +107,21 @@ py -3.13 -m examples.k_baseline_profiles.run_profile `
 Issuer and source-role fields are declarations inside synthetic fixtures, not
 authenticated authority. See `public_procurement/VALIDATION.md` for results
 and scope limits.
+
+## Cross-profile coverage audit
+
+The audit consolidates the 48-case domain matrix and the inventory, telemetry,
+and procurement profiles. It reports `SUPPORTED`, `MANUAL`, and
+`NOT COVERED` separately, including generic check usage and repeated gaps. It
+reads registered manifests only; it does not run Agent_K:
+
+```powershell
+py -3.13 -m examples.k_baseline_profiles.audit_coverage `
+  --out .tmp\k-baseline-coverage-audit
+```
+
+`observations_disagree` was added because all three domain profiles previously
+checked conflicting-evidence decisions using only a declared
+`evidence_state`. It now also validates that structured records differ on a
+declared value within the same scope before the response decision is checked.
+It still does not authenticate or rank sources.

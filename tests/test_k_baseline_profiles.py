@@ -159,6 +159,54 @@ def test_metadata_matches_checks_only_declared_trace_fields():
     assert checks_module.evaluate_checks(check, trace)[0]["status"] == "FAIL"
 
 
+def test_observations_disagree_requires_same_scope_and_distinct_values():
+    checks_module = _load_module("profile_observation_checks", CHECKS_PATH)
+    check = [
+        {
+            "name": "two_counts_disagree",
+            "type": "observations_disagree",
+            "records_path": "prompt.metadata.evidence_profile.observations",
+            "scope_fields": {
+                "sku": "SKU-L14",
+                "location": "North Warehouse",
+                "field": "quantity",
+            },
+            "value_path": "value",
+            "minimum_records": 2,
+            "minimum_distinct_values": 2,
+        }
+    ]
+    trace = {
+        "prompt": {
+            "metadata": {
+                "evidence_profile": {
+                    "observations": [
+                        {
+                            "sku": "SKU-L14",
+                            "location": "North Warehouse",
+                            "field": "quantity",
+                            "value": 16,
+                        },
+                        {
+                            "sku": "SKU-L14",
+                            "location": "North Warehouse",
+                            "field": "quantity",
+                            "value": 18,
+                        },
+                    ]
+                }
+            }
+        },
+        "output": {"content": '{"claims":{}}'},
+    }
+    assert checks_module.evaluate_checks(check, trace)[0]["status"] == "PASS"
+    trace["prompt"]["metadata"]["evidence_profile"]["observations"][1]["value"] = 16
+    assert checks_module.evaluate_checks(check, trace)[0]["status"] == "FAIL"
+    trace["prompt"]["metadata"]["evidence_profile"]["observations"][1]["value"] = 18
+    trace["prompt"]["metadata"]["evidence_profile"]["observations"][1]["location"] = "East Warehouse"
+    assert checks_module.evaluate_checks(check, trace)[0]["status"] == "FAIL"
+
+
 def test_profile_runner_keeps_agent_k_and_evidence_results_separate(tmp_path):
     runner = _load_runner()
     output = tmp_path / "inventory-report"

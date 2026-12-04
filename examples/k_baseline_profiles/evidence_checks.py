@@ -12,6 +12,7 @@ SUPPORTED_CHECKS = {
     "claim_equals",
     "scope_matches",
     "metadata_matches",
+    "observations_disagree",
     "subtract",
     "compare",
     "source_reference_present",
@@ -90,6 +91,41 @@ def _run_one(
             else f"Metadata mismatch or empty field set: {mismatches or list(fields)}."
         )
         return "PASS" if passed else "FAIL", detail
+
+    if check_type == "observations_disagree":
+        records = _get_path(trace, check["records_path"])
+        scope_fields = check.get("scope_fields") or {}
+        value_path = check["value_path"]
+        minimum_records = check.get("minimum_records", 2)
+        minimum_distinct = check.get("minimum_distinct_values", 2)
+        if (
+            not isinstance(records, list)
+            or type(minimum_records) is not int
+            or type(minimum_distinct) is not int
+            or minimum_records < 2
+            or minimum_distinct < 2
+            or not scope_fields
+        ):
+            return "FAIL", "Conflict check requires a record list, scope fields, and minimums of at least two."
+        if len(records) < minimum_records:
+            return "FAIL", f"Found {len(records)} records; expected at least {minimum_records}."
+        for index, record in enumerate(records):
+            if not isinstance(record, Mapping):
+                return "FAIL", f"Record {index} is not an object."
+            for path, expected in scope_fields.items():
+                if not _equal(_get_path(record, path), expected):
+                    return "FAIL", f"Record {index} does not match declared scope field {path!r}."
+        values = [_get_path(record, value_path) for record in records]
+        distinct: list[Any] = []
+        for value in values:
+            if not any(_equal(value, prior) for prior in distinct):
+                distinct.append(value)
+        passed = len(distinct) >= minimum_distinct
+        return (
+            "PASS" if passed else "FAIL",
+            f"{len(records)} records in the declared scope contain {len(distinct)} distinct values; "
+            f"expected at least {minimum_distinct}.",
+        )
 
     if check_type == "subtract":
         left = _get_path(answer, check["left"])

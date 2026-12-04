@@ -23,7 +23,23 @@
         "evidence_state": "conflicting",
         "evidence_change": "introduced",
         "synthetic": true,
-        "previous_trace_id": null
+        "previous_trace_id": null,
+        "observations": [
+          {
+            "source_ref": "https://example.invalid/inventory-profile/conflict-record-a",
+            "sku": "SKU-L14",
+            "location": "North Warehouse",
+            "field": "quantity",
+            "value": 16
+          },
+          {
+            "source_ref": "https://example.invalid/inventory-profile/conflict-record-b",
+            "sku": "SKU-L14",
+            "location": "North Warehouse",
+            "field": "quantity",
+            "value": 18
+          }
+        ]
       }
     }
   },
