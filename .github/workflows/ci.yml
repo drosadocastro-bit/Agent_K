@@ -19,7 +19,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Pin pip
-        run: python -m pip install --upgrade --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-pip.lock
+        run: >-
+          python -m pip install --upgrade --force-reinstall --require-hashes
+          --only-binary=:all: --no-deps --requirement requirements-pip.lock
       - name: Install hash-locked build and test tools
         run: |
           python -m pip install --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-build.txt
@@ -47,9 +49,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Pin pip
-        run: python -m pip install --upgrade --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-pip.lock
+        run: >-
+          python -m pip install --upgrade --force-reinstall --require-hashes
+          --only-binary=:all: --no-deps --requirement requirements-pip.lock
       - name: Install pinned build tools
-        run: python -m pip install --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-build.txt
+        run: >-
+          python -m pip install --force-reinstall --require-hashes
+          --only-binary=:all: --no-deps --requirement requirements-build.txt
       - name: Verify locked dependency closure
         run: python -m pip check
       - name: Verify repeat builds and smoke-test both artifacts
