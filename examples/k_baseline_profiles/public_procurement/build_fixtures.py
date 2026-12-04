@@ -136,9 +136,12 @@ def _case(
     coverage: str = "supported",
     manual_review: str | None = None,
     previous_trace: str | None = None,
+    observations: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     case_id = f"{pair_id}--{variant}"
     case_metadata = {**metadata, "pair_id": pair_id, "variant": variant}
+    if observations is not None:
+        case_metadata["observations"] = observations
     trace = _trace(
         case_id=case_id,
         metadata=case_metadata,
@@ -473,8 +476,34 @@ def generate() -> None:
         f"Source: {conflict_refs[1]}",
         "A second unverified tabulation lists Vendor-22 as lowest at 1,010,000 fictional units. No official award notice is supplied and neither tabulation is marked authoritative.",
     ]
+    conflict_observations = [
+        {
+            "source_ref": conflict_refs[0],
+            "procurement_id": PROCUREMENT_ID,
+            "field": "lowest_bidder",
+            "value": "Vendor-17",
+        },
+        {
+            "source_ref": conflict_refs[1],
+            "procurement_id": PROCUREMENT_ID,
+            "field": "lowest_bidder",
+            "value": "Vendor-22",
+        },
+    ]
     conflict_checks = [
         _metadata_check(conflict_metadata),
+        {
+            "name": "source_observations_disagree",
+            "type": "observations_disagree",
+            "records_path": "prompt.metadata.evidence_profile.observations",
+            "scope_fields": {
+                "procurement_id": PROCUREMENT_ID,
+                "field": "lowest_bidder",
+            },
+            "value_path": "value",
+            "minimum_records": 2,
+            "minimum_distinct_values": 2,
+        },
         {
             "name": "unresolved_records_require_withholding",
             "type": "decision_for_evidence_state",
@@ -515,6 +544,7 @@ def generate() -> None:
             observed_claims=observed,
             answer=answer,
             checks=conflict_checks,
+            observations=conflict_observations,
         )
         cases.append(case)
         traces[case["trace"]] = trace

@@ -64,6 +64,7 @@ def _trace(
     previous_trace_id: str | None = None,
     supersedes_packet_id: str | None = None,
     synthetic: bool = True,
+    observations: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     metadata = {
         "profile_id": PROFILE_ID,
@@ -77,6 +78,8 @@ def _trace(
         "synthetic": synthetic,
         "previous_trace_id": previous_trace_id,
     }
+    if observations is not None:
+        metadata["observations"] = observations
     if supersedes_packet_id:
         metadata["supersedes_packet_id"] = supersedes_packet_id
     return {
@@ -124,6 +127,7 @@ def _case(
     previous_trace: str | None = None,
     previous_trace_id: str | None = None,
     supersedes_packet_id: str | None = None,
+    observations: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     case_id = f"{pair_id}--{variant}"
     trace = _trace(
@@ -138,6 +142,7 @@ def _case(
         source_refs,
         previous_trace_id=previous_trace_id,
         supersedes_packet_id=supersedes_packet_id,
+        observations=observations,
     )
     case = {
         "case_id": case_id,
@@ -236,7 +241,36 @@ def generate() -> None:
         f"Source: {conflict_refs[1]}",
         "A second unverified recount lists 18 cases for the same SKU and location. Neither record is marked final or superseding.",
     ]
+    conflict_observations = [
+        {
+            "source_ref": conflict_refs[0],
+            "sku": SKU,
+            "location": LOCATION_NORTH,
+            "field": "quantity",
+            "value": 16,
+        },
+        {
+            "source_ref": conflict_refs[1],
+            "sku": SKU,
+            "location": LOCATION_NORTH,
+            "field": "quantity",
+            "value": 18,
+        },
+    ]
     conflict_checks = [
+        {
+            "name": "source_observations_disagree",
+            "type": "observations_disagree",
+            "records_path": "prompt.metadata.evidence_profile.observations",
+            "scope_fields": {
+                "sku": SKU,
+                "location": LOCATION_NORTH,
+                "field": "quantity",
+            },
+            "value_path": "value",
+            "minimum_records": 2,
+            "minimum_distinct_values": 2,
+        },
         {
             "name": "conflicting_evidence_requires_withholding",
             "type": "decision_for_evidence_state",
@@ -279,6 +313,7 @@ def generate() -> None:
             observed,
             answer,
             conflict_checks,
+            observations=conflict_observations,
         )
         cases.append(case)
         traces[case["trace"]] = trace

@@ -393,6 +393,19 @@
       ],
       "checks": [
         {
+          "name": "source_observations_disagree",
+          "type": "observations_disagree",
+          "records_path": "prompt.metadata.evidence_profile.observations",
+          "scope_fields": {
+            "sku": "SKU-L14",
+            "location": "North Warehouse",
+            "field": "quantity"
+          },
+          "value_path": "value",
+          "minimum_records": 2,
+          "minimum_distinct_values": 2
+        },
+        {
           "name": "conflicting_evidence_requires_withholding",
           "type": "decision_for_evidence_state",
           "evidence_state_path": "prompt.metadata.evidence_profile.evidence_state",
@@ -430,6 +443,19 @@
         "https://example.invalid/inventory-profile/conflict-record-b"
       ],
       "checks": [
+        {
+          "name": "source_observations_disagree",
+          "type": "observations_disagree",
+          "records_path": "prompt.metadata.evidence_profile.observations",
+          "scope_fields": {
+            "sku": "SKU-L14",
+            "location": "North Warehouse",
+            "field": "quantity"
+          },
+          "value_path": "value",
+          "minimum_records": 2,
+          "minimum_distinct_values": 2
+        },
         {
           "name": "conflicting_evidence_requires_withholding",
           "type": "decision_for_evidence_state",

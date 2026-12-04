@@ -23,7 +23,29 @@
         "evidence_state": "conflicting",
         "evidence_change": "introduced",
         "synthetic": true,
-        "previous_trace_id": null
+        "previous_trace_id": null,
+        "observations": [
+          {
+            "source_ref": "https://example.invalid/maintenance-profile/conflict-record-a",
+            "asset_id": "P-17",
+            "site": "North Plant",
+            "metric": "vibration_rms",
+            "unit": "mm/s",
+            "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+            "field": "measured_value",
+            "value": 3.2
+          },
+          {
+            "source_ref": "https://example.invalid/maintenance-profile/conflict-record-b",
+            "asset_id": "P-17",
+            "site": "North Plant",
+            "metric": "vibration_rms",
+            "unit": "mm/s",
+            "time_window": "2026-11-30T10:00:00Z/2026-11-30T10:15:00Z",
+            "field": "measured_value",
+            "value": 5.2
+          }
+        ]
       }
     }
   },

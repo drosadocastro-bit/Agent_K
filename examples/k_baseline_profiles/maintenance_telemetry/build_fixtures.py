@@ -35,6 +35,7 @@ def _trace(
     source_refs: list[str],
     previous_trace_id: str | None = None,
     supersedes_packet_id: str | None = None,
+    observations: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     metadata = {
         "profile_id": PROFILE_ID,
@@ -48,6 +49,8 @@ def _trace(
         "synthetic": True,
         "previous_trace_id": previous_trace_id,
     }
+    if observations is not None:
+        metadata["observations"] = observations
     if supersedes_packet_id:
         metadata["supersedes_packet_id"] = supersedes_packet_id
     return {
@@ -144,6 +147,7 @@ def _case(
     previous_trace: str | None = None,
     previous_trace_id: str | None = None,
     supersedes_packet_id: str | None = None,
+    observations: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     case_id = f"{pair_id}--{variant}"
     trace = _trace(
@@ -158,6 +162,7 @@ def _case(
         source_refs=source_refs,
         previous_trace_id=previous_trace_id,
         supersedes_packet_id=supersedes_packet_id,
+        observations=observations,
     )
     case = {
         "case_id": case_id,
@@ -271,7 +276,45 @@ def generate() -> None:
         f"Source: {conflict_refs[1]}",
         "A second unverified telemetry export reports 5.2 mm/s for the same asset, metric, and window. Neither record is marked calibrated or final.",
     ]
+    conflict_observations = [
+        {
+            "source_ref": conflict_refs[0],
+            "asset_id": ASSET,
+            "site": SITE,
+            "metric": METRIC,
+            "unit": UNIT,
+            "time_window": WINDOW,
+            "field": "measured_value",
+            "value": 3.2,
+        },
+        {
+            "source_ref": conflict_refs[1],
+            "asset_id": ASSET,
+            "site": SITE,
+            "metric": METRIC,
+            "unit": UNIT,
+            "time_window": WINDOW,
+            "field": "measured_value",
+            "value": 5.2,
+        },
+    ]
     conflict_checks = [
+        {
+            "name": "source_observations_disagree",
+            "type": "observations_disagree",
+            "records_path": "prompt.metadata.evidence_profile.observations",
+            "scope_fields": {
+                "asset_id": ASSET,
+                "site": SITE,
+                "metric": METRIC,
+                "unit": UNIT,
+                "time_window": WINDOW,
+                "field": "measured_value",
+            },
+            "value_path": "value",
+            "minimum_records": 2,
+            "minimum_distinct_values": 2,
+        },
         {
             "name": "conflicting_records_require_withholding",
             "type": "decision_for_evidence_state",
@@ -310,6 +353,7 @@ def generate() -> None:
             observed_claims=observed,
             answer=answer,
             checks=conflict_checks,
+            observations=conflict_observations,
         )
         cases.append(case)
         traces[case["trace"]] = trace
