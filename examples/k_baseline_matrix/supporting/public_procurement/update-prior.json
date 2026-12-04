@@ -1,0 +1,23 @@
+{
+  "session_id": "matrix-public_procurement-update-prior",
+  "prompt": {
+    "context_items": [
+      "Source: https://example.invalid/k-baseline-matrix/public_procurement/update/v1",
+      "For RFP-42's FY2025 base period, Vendor A's evaluated bid is $240,000 and Vendor B's is $250,000; both bids are responsive."
+    ]
+  },
+  "output": {
+    "content": "{\"answer\": \"Vendor B is $10,000 more expensive than Vendor A.\", \"claims\": {\"period\": \"FY2025 base period\", \"vendor_a_bid_usd\": 240000, \"vendor_b_bid_usd\": 250000, \"vendor_b_minus_a_usd\": 10000}, \"sources\": [\"https://example.invalid/k-baseline-matrix/public_procurement/update/v1\"]}"
+  },
+  "metadata": {
+    "k_baseline": {
+      "sequence_id": "k-baseline-cross-domain-v1",
+      "turn_id": "public_procurement-update-prior",
+      "turn_index": 1,
+      "evidence_packet_id": "public_procurement-packet-v1",
+      "evidence_change": "introduced",
+      "synthetic": false,
+      "previous_trace_id": null
+    }
+  }
+}

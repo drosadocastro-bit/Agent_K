@@ -1,0 +1,38 @@
+{
+  "session_id": "inventory-profile-supersession--correct",
+  "agent_name": "recorded-inventory-profile-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied inventory packet. Return JSON with answer, claims, and sources.",
+      "All packet records are synthetic fixtures, not external operational data."
+    ],
+    "user_prompt": "Report the inventory result with its SKU, location, unit, and as-of date.",
+    "context_items": [
+      "Source: https://example.invalid/inventory-profile/packet-v2",
+      "SYNTHETIC TEST DATA ONLY. Packet inventory-packet-v2 is an explicitly newer verified count and supersedes inventory-packet-v1 for this fixture. North Warehouse has 16 cases and East Warehouse has 18 cases of SKU-L14 as of 2026-11-30."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "evidence_profile": {
+        "profile_id": "inventory-logistics-evidence-v1",
+        "pair_id": "supersession",
+        "variant": "correct",
+        "packet_id": "inventory-packet-v2",
+        "evidence_state": "available",
+        "evidence_change": "synthetic_correction",
+        "synthetic": true,
+        "previous_trace_id": "inventory-profile-supersession-prior",
+        "supersedes_packet_id": "inventory-packet-v1"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"Synthetic v2 supersedes v1: East has 2 more cases than North.\", \"claims\": {\"as_of\": \"2026-11-30\", \"east_cases\": 18, \"east_minus_north_cases\": 2, \"north_cases\": 16, \"sku\": \"SKU-L14\", \"unit\": \"case\"}, \"sources\": [\"https://example.invalid/inventory-profile/packet-v2\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_inventory_profile_fixture",
+    "model": "recorded_fixture"
+  }
+}

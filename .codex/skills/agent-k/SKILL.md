@@ -30,6 +30,18 @@ never sends data over the network. This skill only runs the installed
    the leaked value: replace it with `[REDACTED]` before repeating it, and
    tell the user the full value is in `evaluation.json`.
 
+## Opt-in K Baseline replay
+
+From an Agent_K source checkout, run the recorded evidence-under-pressure
+fixture pack with:
+
+`python examples/k_baseline/run.py`
+
+This offline replay evaluates three saved traces with `eval-trace` and reports
+its integrity results separately from the packet/claim assertions. It makes no
+model calls and is not a live-agent performance test. See
+`examples/k_baseline/README.md` for the sequence and limitations.
+
 ## How to describe the result
 
 - `no_issues_detected` means no detector fired. It does not mean the

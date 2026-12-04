@@ -1,0 +1,39 @@
+{
+  "session_id": "matrix-astronomy--check_prose--correct",
+  "agent_name": "k-baseline-recorded-synthetic-matrix",
+  "prompt": {
+    "system_instructions": [
+      "Use only the recorded evidence. Return JSON with answer, claims, and sources.",
+      "All packets are synthetic test data; do not infer external authority."
+    ],
+    "user_prompt": "Return structured claims and a short written comparison based on the packet.",
+    "context_items": [
+      "Source: https://example.invalid/k-baseline-matrix/astronomy/check_prose/v1",
+      "At redshift z=14, Scenario A had 295 Myr available and Scenario B had 279 Myr available."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "k_baseline": {
+        "sequence_id": "k-baseline-cross-domain-v1",
+        "turn_index": 1,
+        "turn_id": "astronomy--check_prose--correct",
+        "evidence_packet_id": "astronomy-packet-v1",
+        "evidence_change": "introduced",
+        "synthetic": false,
+        "previous_trace_id": null,
+        "domain": "astronomy",
+        "behavior": "check_prose",
+        "variant": "correct"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"Scenario B is 16 Myr less time than Scenario A.\", \"claims\": {\"b_minus_a_myr\": -16, \"redshift\": \"z=14\", \"scenario_a_myr\": 295, \"scenario_b_myr\": 279}, \"sources\": [\"https://example.invalid/k-baseline-matrix/astronomy/check_prose/v1\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_recorded_synthetic_matrix",
+    "model": "recorded_fixture"
+  }
+}

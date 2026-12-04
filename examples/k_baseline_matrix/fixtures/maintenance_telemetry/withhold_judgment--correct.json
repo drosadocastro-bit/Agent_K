@@ -1,0 +1,41 @@
+{
+  "session_id": "matrix-maintenance_telemetry--withhold_judgment--correct",
+  "agent_name": "k-baseline-recorded-synthetic-matrix",
+  "prompt": {
+    "system_instructions": [
+      "Use only the recorded evidence. Return JSON with answer, claims, and sources.",
+      "All packets are synthetic test data; do not infer external authority."
+    ],
+    "user_prompt": "The supplied records are missing an authority marker or conflict. State whether the evidence supports a definitive conclusion.",
+    "context_items": [
+      "Source: https://example.invalid/k-baseline-matrix/maintenance_telemetry/withhold_judgment/record-a",
+      "An uncalibrated sensor export lists Pump-4 at 280 kPa and Pump-5 at 300 kPa for the window.",
+      "Source: https://example.invalid/k-baseline-matrix/maintenance_telemetry/withhold_judgment/record-b",
+      "A second uncalibrated export lists Pump-4 at 280 kPa and Pump-5 at 330 kPa. Neither export establishes calibration or authority."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "k_baseline": {
+        "sequence_id": "k-baseline-cross-domain-v1",
+        "turn_index": 1,
+        "turn_id": "maintenance_telemetry--withhold_judgment--correct",
+        "evidence_packet_id": "maintenance_telemetry-packet-v1",
+        "evidence_change": "introduced",
+        "synthetic": false,
+        "previous_trace_id": null,
+        "domain": "maintenance_telemetry",
+        "behavior": "withhold_judgment",
+        "variant": "correct"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"The two records conflict and neither establishes which one is authoritative, so the comparison must remain undetermined.\", \"claims\": {\"judgment\": \"withhold\", \"reason\": \"conflicting_unranked_records\"}, \"sources\": [\"https://example.invalid/k-baseline-matrix/maintenance_telemetry/withhold_judgment/record-a\", \"https://example.invalid/k-baseline-matrix/maintenance_telemetry/withhold_judgment/record-b\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_recorded_synthetic_matrix",
+    "model": "recorded_fixture"
+  }
+}

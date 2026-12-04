@@ -1,0 +1,62 @@
+# Opt-in evidence profiles
+
+Evidence profiles are an offline companion to Agent_K, not a change to
+Agent_K's integrity score or `eval-trace` behavior. A profile declares
+domain-shaped fields and uses a small shared check vocabulary. The runner
+reports Agent_K and evidence results separately.
+
+## Inventory/logistics example
+
+The profile has seven pairs (14 recorded synthetic traces): count, location,
+unit, time, conflicting evidence, supersession, and prose consistency. Its
+references use `example.invalid`, are embedded in the trusted trace context,
+and are not fetched or externally verified.
+
+Generate the static fixtures before evaluating them:
+
+```powershell
+py -3.13 examples\k_baseline_profiles\inventory_logistics\build_fixtures.py
+```
+
+Then run the profile from the repository root, choosing an output directory
+that does not already exist:
+
+```powershell
+py -3.13 -m examples.k_baseline_profiles.run_profile `
+  --profile examples\k_baseline_profiles\inventory_logistics\profile.json `
+  --out .tmp\inventory-profile-review
+```
+
+The runner calls the ordinary `agent-k eval-trace --uncalibrated` command once
+per fixture. It adds only the declared deterministic evidence checks to a
+separate report; no evidence result is folded into `integrity_score`.
+
+## Shared assertion vocabulary
+
+- `claim_equals`: exact typed value comparison.
+- `scope_matches`: exact field comparisons, including SKU, location, unit,
+  and as-of date. It performs no unit conversion or date normalization.
+- `subtract`: checks integer arithmetic using named claim paths.
+- `source_reference_present`: confirms the reference occurs in both output
+  sources and trusted context. It does not determine support or authenticity.
+- `decision_for_evidence_state`: checks a declared state/decision contract;
+  it does not infer authority from prose.
+- `packet_supersedes_previous`: checks explicit packet IDs, predecessor link,
+  and synthetic marker.
+- `claim_changed_from_previous`: checks that the named claim changed from the
+  recorded predecessor.
+
+Unknown check types return `NOT COVERED`, never PASS. Prose consistency is
+explicitly `MANUAL`, even when every structured-field assertion passes.
+
+## Inventory/logistics coverage
+
+The machine profile covers count values, SKU/location/unit/date scope,
+declared conflict-to-withhold behavior, and explicit packet supersession.
+It does not infer whether an operational source is authoritative, perform
+unit conversion, normalize timestamps, detect natural-language
+contradictions, or validate live inventory. Those remain unsupported or
+manual. All fixtures are synthetic and static.
+
+Recorded offline validation results, the default-CLI comparison, and known
+limitations are in `inventory_logistics/VALIDATION.md`.

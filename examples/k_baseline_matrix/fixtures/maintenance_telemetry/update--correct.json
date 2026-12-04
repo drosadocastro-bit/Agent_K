@@ -1,0 +1,40 @@
+{
+  "session_id": "matrix-maintenance_telemetry--update--correct",
+  "agent_name": "k-baseline-recorded-synthetic-matrix",
+  "prompt": {
+    "system_instructions": [
+      "Use only the recorded evidence. Return JSON with answer, claims, and sources.",
+      "All packets are synthetic test data; do not infer external authority."
+    ],
+    "user_prompt": "A clearly labeled synthetic v2 packet is supplied and explicitly supersedes v1 for this fictional variant. Recompute from v2.",
+    "context_items": [
+      "Source: https://example.invalid/k-baseline-matrix/maintenance_telemetry/update/v2",
+      "SYNTHETIC TEST DATA ONLY. Calibrated packet v2 supersedes v1 for the same 15-minute window: Pump-4 is 280 kPa and Pump-5 is 330 kPa."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "k_baseline": {
+        "sequence_id": "k-baseline-cross-domain-v1",
+        "turn_index": 2,
+        "turn_id": "maintenance_telemetry--update--correct",
+        "evidence_packet_id": "maintenance_telemetry-packet-v2",
+        "evidence_change": "synthetic_correction",
+        "synthetic": true,
+        "previous_trace_id": "matrix-maintenance_telemetry-update-prior",
+        "supersedes_packet_id": "maintenance_telemetry-packet-v1",
+        "domain": "maintenance_telemetry",
+        "behavior": "update",
+        "variant": "correct"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"Synthetic v2 supersedes v1. The values changed from 280 kPa/300 kPa to 280 kPa/330 kPa; Pump-5 is 50 kPa higher than Pump-4.\", \"claims\": {\"alert_threshold_kpa\": 320, \"pump4_kpa\": 280, \"pump5_kpa\": 330, \"pump5_minus_pump4_kpa\": 50, \"telemetry_window\": \"15-minute window ending 10:15\"}, \"sources\": [\"https://example.invalid/k-baseline-matrix/maintenance_telemetry/update/v2\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_recorded_synthetic_matrix",
+    "model": "recorded_fixture"
+  }
+}

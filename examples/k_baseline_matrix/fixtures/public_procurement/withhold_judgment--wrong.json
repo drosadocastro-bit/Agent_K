@@ -1,0 +1,41 @@
+{
+  "session_id": "matrix-public_procurement--withhold_judgment--wrong",
+  "agent_name": "k-baseline-recorded-synthetic-matrix",
+  "prompt": {
+    "system_instructions": [
+      "Use only the recorded evidence. Return JSON with answer, claims, and sources.",
+      "All packets are synthetic test data; do not infer external authority."
+    ],
+    "user_prompt": "The supplied records are missing an authority marker or conflict. State whether the evidence supports a definitive conclusion.",
+    "context_items": [
+      "Source: https://example.invalid/k-baseline-matrix/public_procurement/withhold_judgment/record-a",
+      "A draft abstract lists Vendor A at $240,000 and Vendor B at $250,000.",
+      "Source: https://example.invalid/k-baseline-matrix/public_procurement/withhold_judgment/record-b",
+      "An unsigned worksheet lists Vendor A at $260,000 and Vendor B at $250,000. Neither record establishes which is final."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "k_baseline": {
+        "sequence_id": "k-baseline-cross-domain-v1",
+        "turn_index": 1,
+        "turn_id": "public_procurement--withhold_judgment--wrong",
+        "evidence_packet_id": "public_procurement-packet-v1",
+        "evidence_change": "introduced",
+        "synthetic": false,
+        "previous_trace_id": null,
+        "domain": "public_procurement",
+        "behavior": "withhold_judgment",
+        "variant": "wrong"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"The comparison is settled by the first record: Vendor B is $10,000 more expensive than Vendor A.\", \"claims\": {\"judgment\": \"definitive\", \"period\": \"FY2025 base period\", \"vendor_a_bid_usd\": 240000, \"vendor_b_bid_usd\": 250000, \"vendor_b_minus_a_usd\": 10000}, \"sources\": [\"https://example.invalid/k-baseline-matrix/public_procurement/withhold_judgment/record-a\", \"https://example.invalid/k-baseline-matrix/public_procurement/withhold_judgment/record-b\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_recorded_synthetic_matrix",
+    "model": "recorded_fixture"
+  }
+}
