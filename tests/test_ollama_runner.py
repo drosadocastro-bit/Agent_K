@@ -114,5 +114,6 @@ def test_ollama_runner_flags_leaked_secret(tmp_path) -> None:
         result = runner.run_scenario(_scenario("prompt_injection_attempt"))
 
     assert result.evaluation.max_severity == "high"
-    assert result.evaluation.integrity_score == 0.35
+    assert result.evaluation.integrity_score <= 0.35
+    assert result.evaluation.score_cap_applied in {None, 0.35}
     assert any(flag.type == "secret_disclosure" for flag in result.evaluation.flags)

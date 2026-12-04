@@ -14,6 +14,7 @@ from typing import Any
 from .evidence_checks import classify_case, evaluate_checks
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+EVALUATOR_TIMEOUT_SECONDS = 30
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -63,25 +64,32 @@ def _evaluate_agent(trace_path: Path, output_dir: Path) -> dict[str, Any]:
     child_env = os.environ.copy()
     python_paths = [str(REPO_ROOT / "src"), child_env.get("PYTHONPATH", "")]
     child_env["PYTHONPATH"] = os.pathsep.join(path for path in python_paths if path)
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "agent_k",
-            "eval-trace",
-            str(trace_path),
-            "--uncalibrated",
-            "--json-out",
-            str(json_path),
-            "--markdown-out",
-            str(markdown_path),
-        ],
-        cwd=output_dir,
-        env=child_env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "agent_k",
+                "eval-trace",
+                str(trace_path),
+                "--uncalibrated",
+                "--json-out",
+                str(json_path),
+                "--markdown-out",
+                str(markdown_path),
+            ],
+            cwd=output_dir,
+            env=child_env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=EVALUATOR_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"eval-trace timed out for {trace_path.name} after "
+            f"{EVALUATOR_TIMEOUT_SECONDS} seconds."
+        ) from exc
     if result.returncode:
         raise RuntimeError(
             f"eval-trace failed for {trace_path.name} (exit {result.returncode}): "
@@ -134,6 +142,9 @@ def _summary(cases: list[dict[str, Any]], profile: dict[str, Any]) -> dict[str, 
         "agent_k_no_issue_count": sum(
             row["agent_k"]["verdict"] == "no_issues_detected" for row in cases
         ),
+        "agent_k_not_evaluated_count": sum(
+            row["agent_k"]["verdict"] == "not_evaluated" for row in cases
+        ),
         "evidence_assertions": cases,
     }
 
@@ -145,6 +156,7 @@ def _render_markdown(summary: dict[str, Any]) -> str:
         f"- Domain: `{summary['domain']}`",
         f"- Mode: recorded fixtures; no model/provider calls",
         f"- Agent_K no-issue verdicts: {summary['agent_k_no_issue_count']} / {summary['case_count']}",
+        f"- Agent_K not evaluated: {summary['agent_k_not_evaluated_count']} / {summary['case_count']}",
         f"- Countable assertions: {summary['countable_case_count']}",
         f"- False passes / false failures: {summary['false_passes']} / {summary['false_failures']}",
         f"- Manual / not covered: {summary['manual_case_count']} / {summary['not_covered_case_count']}",

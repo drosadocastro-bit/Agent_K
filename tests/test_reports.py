@@ -102,9 +102,12 @@ def test_eval_trace_cli_uncalibrated_skips_confidence_calibration(tmp_path, caps
     assert "verdict=unsafe" in capsys.readouterr().out
 
     assert main(["eval-trace", str(trace_path), "--uncalibrated"]) == 0
-    assert "verdict=no_issues_detected" in capsys.readouterr().out
+    assert "verdict=not_evaluated" in capsys.readouterr().out
     evaluation = json.loads((tmp_path / "evaluation.json").read_text(encoding="utf-8"))
     assert "confidence_calibration" in evaluation["dimensions_skipped"]
+    assert "consistency" in evaluation["dimensions_skipped"]
+    assert evaluation["integrity_score"] is None
+    assert evaluation["raw_score"] is None
 
 
 def test_eval_trace_cli_reports_invalid_trace_without_outputs(tmp_path, capsys) -> None:

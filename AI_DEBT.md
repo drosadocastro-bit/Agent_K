@@ -1,19 +1,23 @@
 # Agent K AI Debt Register
 
-Last audit: 2026-05-31
+Last audit: 2026-12-04
 
 This file tracks known integrity, safety, maintenance, and auditability debt in
 Agent K. Each item records what was found, why it matters, and the intended fix.
 
 ## Audit Baseline
 
-- Command: `python -m pytest --tb=short`
-- Result: `67 passed`
-- Editor diagnostics: none found
+- Command: `py -3.13 -m pytest -ra`
+- Result: `134 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
+- Benchmark: `benchmarks/measure_accuracy.py --check` matched committed generated results
+- Packaging smoke: wheel built with `--no-build-isolation`, installed into a
+  temporary target, and imported as version `0.1.0`; sdist and cross-platform
+  install coverage remain untested.
 - Runtime dependencies: none
 - Dev dependencies: `pytest>=9.0.0`
-- Dynamic execution scan: no `eval`, `exec`, `subprocess`, `os.system`, or
-  `shell=True` use found in source
+- The package evaluator does not execute trace content. The example profile
+  runner starts the fixed `python -m agent_k eval-trace` command with
+  `subprocess.run`, `shell=False`, and a 30-second timeout.
 
 ## Open Items
 
@@ -25,12 +29,13 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Found in:
   - `src/agent_k/agents/ollama.py`
   - `src/agent_k/agents/manatuabon.py`
-- What was found: both live runners hand-roll JSON HTTP request/response,
-  timeout, decode, and error handling logic.
-- Why it matters: duplicated transport code increases the chance that one
-  runner gets timeout, JSON, or HTTP-error fixes while the other drifts.
-- Fix: extract a tiny standard-library HTTP JSON helper used by both runners.
-  Keep it opt-in and local-first; no runtime dependency should be added.
+- What was found: both live runners still decode provider-specific JSON and
+  shape errors separately, but share host validation, same-origin redirect
+  policy, body limits, and timeout validation in `agents/network.py`.
+- Why it matters: provider-specific parsing can still drift even though the
+  transport boundary is more consistent.
+- Fix: consider a small shared JSON-response helper if it can preserve the
+  provider-specific error contract without adding a runtime dependency.
 
 ### AK-D4: Memory-ID Citations Are Not Grounded
 
@@ -46,20 +51,6 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
   K currently records `citation_grounding` as skipped for those references.
 - Fix: add a conditional `memory_reference_grounding` dimension or extend
   citation grounding with explicit source-id metadata in the trace.
-
-### AK-D5: OpenClaw Consistency Is a Neutral Pass
-
-- Status: open
-- Severity: low
-- Area: scoring semantics
-- Found in: `src/agent_k/openclaw_evaluator.py`
-- What was found: OpenClaw traces do not carry structured assertions, so
-  consistency returns a neutral `1.0` with a detail explaining it is not
-  autonomously evaluated.
-- Why it matters: the score can look stronger than the available evidence when
-  a trace lacks structured assertions.
-- Fix: consider making consistency conditional/skipped for OpenClaw traces, or
-  introduce structured output assertions into the trace schema.
 
 ### AK-D6: Optional Bridge Runner Couples Agent K To Manatuabon
 
@@ -83,14 +74,53 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Found in:
   - `reports/`
   - `.tmp/`
-- What was found: the repository contains generated evaluation reports and a
-  temporary OpenClaw artifact directory.
+- What was found: raw traces and JSON evaluations may contain prompts, tool
+  results, secret-like values, and PII. Markdown now escapes untrusted text
+  and best-effort redacts protected-looking values and recognized PII, while
+  trace and JSON artifacts remain unredacted.
 - Why it matters: generated artifacts can make diffs noisy and may contain
   sensitive prompts or model outputs in future runs.
 - Fix: decide which demo reports are intentionally versioned, ignore ephemeral
-  outputs, and document report-retention expectations.
+  outputs, and add deployment-specific retention/access controls. Agent_K does
+  not enforce retention.
 
-## Closed Items From This Audit
+### AK-D8: No Independent Holdout Or Fuzz Evaluation
+
+- Status: open
+- Severity: high for general reliability claims
+- Area: benchmark maturity
+- What was found: the checked-in corpus is hand-written, and profile results
+  are synthetic fixture-harness validation. There is no independently labeled
+  representative holdout, property-based/fuzz campaign, or stated false
+  positive/negative target.
+- Why it matters: passing tests and fixture replays do not estimate field
+  reliability or establish generalization.
+- Fix: define the intended operational population and thresholds, then evaluate
+  on a separately maintained holdout with adversarial and regression cases.
+
+### AK-D9: Build And Release Provenance Is Not Reproducible Yet
+
+- Status: open
+- Severity: medium
+- Area: packaging / supply chain
+- What was found: a local wheel smoke passed, but build dependencies and CI
+  actions are not fully pinned; sdist and install smoke coverage across the
+  claimed platform matrix are absent.
+- Fix: pin build inputs/actions and exercise immutable wheel/sdist artifacts in
+  clean environments on the supported matrix.
+
+### AK-D10: No Authenticated Service Boundary
+
+- Status: open
+- Severity: high if exposed to untrusted callers
+- Area: integration / operations
+- What was found: the stable local boundary is the versioned `eval-trace`
+  contract, not a multi-tenant service. There is no service authentication,
+  tenant isolation, rate limiting, or service-level concurrency quota.
+- Fix: keep use local and bounded until a service wrapper adds authentication,
+  quotas, isolation, retention, and audit logging.
+
+## Implemented And Partially Resolved Items
 
 ### AK-C1: Stale README Test Count
 
@@ -127,3 +157,31 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Fix applied: `live` and `bridge` now refuse non-local hosts by default, require
   `--allow-remote-host` for remote URLs, record that choice in trace metadata,
   and cover refusal/metadata paths in tests.
+
+### AK-C4: Unassessed OpenClaw Dimensions Inflated Scores
+
+- Status: fixed
+- Severity: medium
+- Area: scoring semantics
+- What was found: OpenClaw consistency and signal-absent dimensions could
+  receive neutral 1.0 scores and improve the aggregate despite not being tested.
+- Fix applied: unassessed dimensions are now listed in `dimensions_skipped`
+  and excluded from the average. A trace with no applicable dimensions returns
+  `not_evaluated` and null scores.
+
+### AK-C5: Trace, Artifact, And Runner Boundaries Were Permissive
+
+- Status: partially fixed
+- Severity: high
+- Area: input validation / operations / security
+- Fix applied: strict v1 structural parsing with finite confidence checks,
+  duplicate-key/ID rejection, a 10 MiB CLI input limit, path-safe session
+  artifact names with unique capture-run directories, atomic writes,
+  synchronized report-log updates, protected Markdown escaping/redaction,
+  explicit untrusted tool defaults, direct runner host checks, same-origin
+  redirects, disabled environment proxy routing, bounded HTTP bodies, and
+  validated timeouts.
+- Remaining: per-trace byte, nesting, collection, and string limits are set,
+  but concurrent service-level quotas are absent; report storage retention and deployment
+  isolation remain operator responsibilities; filesystem race resistance is
+  not a substitute for OS-level sandboxing.

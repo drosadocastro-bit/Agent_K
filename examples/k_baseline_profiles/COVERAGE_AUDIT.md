@@ -6,6 +6,21 @@ public-procurement profiles. It does not rerun Agent_K or make claims about
 live-agent reliability. Counts below are registered case rows across packs,
 not deduplicated scenarios.
 
+## Post-audit scorer update
+
+The coverage counts and assertions below describe the recorded synthetic
+fixtures, not accuracy. Since this audit was first produced, Agent_K was
+changed to skip unassessed OpenClaw dimensions and return `not_evaluated` when
+none apply. The original statement that no `src/agent_k` files changed refers
+to that earlier coverage-audit branch, not later hardening work.
+
+Fresh profile replays on 2026-12-04 accepted/rejected the same supported
+assertions: inventory 6/6 correct and 6/6 wrong, maintenance 6/6 and 6/6,
+procurement 8/8 and 8/8. Each had zero false passes/failures among supported
+cases and two manual cases. Agent_K returned `no_issues_detected` for all 46
+profile traces in those replays; that is an integrity-detector result, not
+evidence of factual correctness.
+
 ## Coverage by pack
 
 | Pack | SUPPORTED | MANUAL | NOT COVERED | Rows |

@@ -82,6 +82,9 @@ def test_manatuabon_runner_wraps_query_timeout_with_actionable_error(tmp_path) -
     capture = OpenClawCapture(base_dir=tmp_path / "openclaw")
     runner = ManatuabonBridgeRunner(capture, host="http://127.0.0.1:7777", timeout=5.0)
 
-    with patch("urllib.request.urlopen", side_effect=TimeoutError("timed out")):
+    with patch(
+        "agent_k.agents.manatuabon.open_bounded_url",
+        side_effect=TimeoutError("timed out"),
+    ):
         with pytest.raises(ManatuabonBridgeError, match="timed out after 5s"):
             runner._post_json("/query", {"prompt": "test"})

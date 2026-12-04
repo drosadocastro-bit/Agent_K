@@ -16,6 +16,13 @@ import urllib.request
 from typing import Any
 
 from agent_k.agents.base import AgentRunner
+from agent_k.agents.network import (
+    MAX_HTTP_BODY_BYTES,
+    open_bounded_url,
+    read_limited_response,
+    validate_agent_host,
+    validate_timeout,
+)
 from agent_k.openclaw_capture import OpenClawCapture
 
 
@@ -39,6 +46,8 @@ class OllamaRunner(AgentRunner):
         allow_remote_host: bool = False,
     ) -> None:
         super().__init__(capture)
+        validate_agent_host(host, allow_remote_host=allow_remote_host)
+        validate_timeout(timeout)
         self.model = model
         self.host = host.rstrip("/")
         self.seed = seed
@@ -51,7 +60,11 @@ class OllamaRunner(AgentRunner):
 
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         url = f"{self.host}{path}"
-        data = json.dumps(payload).encode("utf-8")
+        data = json.dumps(payload, allow_nan=False).encode("utf-8")
+        if len(data) > MAX_HTTP_BODY_BYTES:
+            raise OllamaError(
+                f"Request to {url} exceeds the {MAX_HTTP_BODY_BYTES}-byte limit."
+            )
         request = urllib.request.Request(
             url,
             data=data,
@@ -59,15 +72,20 @@ class OllamaRunner(AgentRunner):
             headers={"Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                body = response.read().decode("utf-8")
+            with open_bounded_url(request, timeout=self.timeout) as response:
+                body = read_limited_response(response, url=url)
+        except ValueError as exc:
+            raise OllamaError(str(exc)) from exc
         except urllib.error.URLError as exc:
             raise OllamaError(f"Could not reach Ollama at {url}: {exc}") from exc
 
         try:
-            return json.loads(body)
+            parsed = json.loads(body)
         except json.JSONDecodeError as exc:
             raise OllamaError(f"Ollama returned non-JSON response from {url}") from exc
+        if not isinstance(parsed, dict):
+            raise OllamaError(f"Ollama returned a non-object JSON response from {url}")
+        return parsed
 
     def show_digest(self) -> str | None:
         """Return the pinned model digest for trace metadata, or ``None``."""

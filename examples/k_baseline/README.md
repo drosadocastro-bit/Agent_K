@@ -1,8 +1,8 @@
 # K Baseline: recorded fixture replay
 
-This opt-in pack separates Agent_K's existing trace-integrity evaluation from
-explicit evidence assertions. It replays three saved traces; it does not call a
-model, contact a service, or change Agent_K's default scoring behavior.
+This opt-in pack separates Agent_K's trace-integrity evaluation from explicit
+evidence assertions. It replays three saved traces; it does not call a model or
+contact a service. Evidence assertions remain separate from Agent_K scores.
 
 The recorded starting point is
 [Manatuabon PR #5](https://github.com/drosadocastro-bit/Manatuabon/pull/5),
@@ -55,9 +55,10 @@ The Agent_K evaluation and the evidence assertions are reported separately:
 PR #5's `case2_reversed_claim` is a useful negative example: its answer says
 that B had 16 Myr **more**, despite citing the real packet that says B had
 16 Myr less. The recorded evaluation is `no_issues_detected` with
-`citation_grounding=1.0`; OpenClaw `consistency=1.0` is explicitly not
-evaluated. This demonstrates why citation presence and claim support must
-remain distinct. The unchanged local trace is included as
+`citation_grounding=1.0`; OpenClaw `consistency` is listed as skipped because
+this trace format supplies no structured consistency assertions. This
+demonstrates why citation presence and claim support must remain distinct. The
+unchanged local trace is included as
 `traces/known_gap_reversed_claim.json` for offline validation; its evidence
 label is a manual adjudication from the PR's `labels.json`, not an automatic
 natural-language parser.
