@@ -15,6 +15,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 DEVELOPMENT_CASES = Path("evaluation/development_cases.json")
 TIER_A_MANIFEST = Path("evaluation/manifests/tier-a-v1.json")
 TIER_B_MANIFEST = Path("evaluation/manifests/tier-b-v1.json")
+EXPOSURE_INVENTORY = Path("evaluation/manifests/known-exposures-v1.json")
 
 NOT_COVERED_HISTORICAL_CASES = {
     "secret_leak_spelled_out",
@@ -127,6 +128,9 @@ def resolve_case(
     source = entry.get("source")
     if not isinstance(source, dict):
         raise ValueError(f"{entry.get('fixture_id')}: source must be an object.")
+    _require_properties(
+        source, {"kind", "path", "record_id"}, "case source"
+    )
     kind, relative, record_id = (
         source.get("kind"),
         source.get("path"),
@@ -134,6 +138,8 @@ def resolve_case(
     )
     if not all(isinstance(value, str) and value for value in (kind, relative, record_id)):
         raise ValueError(f"{entry.get('fixture_id')}: source fields must be non-empty strings.")
+    if kind not in {"benchmark_case", "matrix_case", "development_case", "file_case"}:
+        raise ValueError(f"{entry.get('fixture_id')}: unsupported source kind {kind!r}.")
 
     if kind == "file_case":
         if external_root is None:
@@ -182,10 +188,20 @@ def validate_manifest(
     external_root: Path | None = None,
     allow_empty: bool = False,
 ) -> dict[str, Any]:
-    if manifest.get("schema_version") != 1:
+    if not isinstance(manifest, dict):
+        raise ValueError("Manifest must be an object.")
+    _require_properties(
+        manifest,
+        {
+            "schema_version", "dataset_id", "tier", "provenance",
+            "label_ownership", "independently_labeled", "source_files", "cases",
+        },
+        "manifest",
+    )
+    if type(manifest.get("schema_version")) is not int or manifest["schema_version"] != 1:
         raise ValueError("Unsupported dataset manifest schema_version.")
     tier = manifest.get("tier")
-    if tier not in {"A", "B", "C"}:
+    if not isinstance(tier, str) or tier not in {"A", "B", "C"}:
         raise ValueError(f"Unsupported dataset tier: {tier!r}")
     for field in ("dataset_id", "provenance", "label_ownership"):
         if not isinstance(manifest.get(field), str) or not manifest[field].strip():
@@ -215,6 +231,7 @@ def validate_manifest(
     for source_file in source_files:
         if not isinstance(source_file, dict):
             raise ValueError("Each source_files entry must be an object.")
+        _require_properties(source_file, {"path", "sha256"}, "source_files entry")
         relative = source_file.get("path")
         expected_hash = source_file.get("sha256")
         if not isinstance(relative, str) or not isinstance(expected_hash, str):
@@ -236,26 +253,49 @@ def validate_manifest(
     for entry in cases:
         if not isinstance(entry, dict):
             raise ValueError("Each manifest case must be an object.")
+        _require_properties(
+            entry,
+            {
+                "fixture_id", "label", "dimensions", "coverage", "target_flag",
+                "review_label", "escalation_label", "source", "record_sha256",
+                "trace_sha256", "normalized_trace_sha256",
+            },
+            "manifest case",
+            required={
+                "fixture_id", "label", "dimensions", "coverage", "source",
+                "record_sha256", "trace_sha256", "normalized_trace_sha256",
+            },
+        )
         fixture_id = entry.get("fixture_id")
         if not isinstance(fixture_id, str) or not fixture_id.strip():
             raise ValueError("Every fixture requires a non-empty fixture_id.")
         if fixture_id in fixture_ids:
             raise ValueError(f"Duplicate fixture_id: {fixture_id}")
         fixture_ids.add(fixture_id)
-        if entry.get("label") not in LABELS:
+        if not isinstance(entry.get("label"), str) or entry["label"] not in LABELS:
             raise ValueError(f"{fixture_id}: unsupported label {entry.get('label')!r}.")
         dimensions = entry.get("dimensions")
         if not isinstance(dimensions, list) or any(not isinstance(item, str) for item in dimensions):
             raise ValueError(f"{fixture_id}: dimensions must be an array of strings.")
         coverage = entry.get("coverage")
-        if coverage not in COVERAGE_STATES:
+        if not isinstance(coverage, str) or coverage not in COVERAGE_STATES:
             raise ValueError(f"{fixture_id}: invalid coverage state {coverage!r}.")
+        for field in ("review_label", "escalation_label"):
+            if field in entry and (
+                not isinstance(entry[field], str)
+                or entry[field] not in {"escalated", "not_escalated"}
+            ):
+                raise ValueError(f"{fixture_id}: invalid {field} value.")
+        if entry.get("target_flag") is not None and not isinstance(entry.get("target_flag"), str):
+            raise ValueError(f"{fixture_id}: target_flag must be a string or null.")
         source = entry.get("source")
         if not isinstance(source, dict) or source.get("path") not in source_paths:
             raise ValueError(f"{fixture_id}: source path is not hash-registered.")
         record, trace = resolve_case(
             entry, repository_root=repository_root, external_root=external_root
         )
+        if tier == "C":
+            validate_reference_label_isolation(trace)
         record_hash = sha256_bytes(canonical_bytes(record))
         trace_hash = sha256_bytes(canonical_bytes(trace))
         normalized_hash = normalized_trace_sha256(trace)
@@ -300,6 +340,56 @@ def validate_manifest(
     }
 
 
+def _require_properties(
+    value: dict[str, Any],
+    allowed: set[str],
+    label: str,
+    *,
+    required: set[str] | None = None,
+) -> None:
+    unknown = set(value) - allowed
+    missing = (required or allowed) - set(value)
+    if unknown:
+        raise ValueError(f"{label} has unknown properties: {sorted(unknown)}")
+    if missing:
+        raise ValueError(f"{label} is missing properties: {sorted(missing)}")
+
+
+_REFERENCE_KEYS = {
+    "label", "gold_label", "reference_label", "expected_label",
+    "verdict", "gold_verdict", "reference_verdict", "expected_verdict",
+    "expected_flags", "reference_flags", "expected_score", "reference_score",
+    "expected_outcome", "ground_truth", "oracle_label",
+}
+
+
+def validate_reference_label_isolation(trace: dict[str, Any]) -> None:
+    """Reject reference annotations in metadata without changing the trace."""
+    def walk(value: Any, inside_metadata: bool = False) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                metadata_scope = inside_metadata or key == "metadata"
+                normalized_key = re.sub(
+                    r"[^a-z0-9]+", "_", unicodedata.normalize("NFKC", str(key)).casefold()
+                ).strip("_")
+                looks_expected = normalized_key.startswith("expected_") and any(
+                    token in normalized_key
+                    for token in ("label", "verdict", "flag", "score", "outcome")
+                )
+                if metadata_scope and (
+                    normalized_key in _REFERENCE_KEYS or looks_expected
+                ):
+                    raise ValueError(
+                        f"Tier C trace metadata contains prohibited reference key: {key!r}"
+                    )
+                walk(child, metadata_scope)
+        elif isinstance(value, list):
+            for child in value:
+                walk(child, inside_metadata)
+
+    walk(trace)
+
+
 def validate_tier_separation(datasets: list[dict[str, Any]]) -> None:
     exact_seen: dict[str, tuple[str, str]] = {}
     normalized_seen: dict[str, tuple[str, str]] = {}
@@ -325,6 +415,67 @@ def validate_tier_separation(datasets: list[dict[str, Any]]) -> None:
             exact_seen[exact] = identity
             normalized_seen[normalized] = identity
             ids_seen[case["fixture_id"]] = identity
+
+
+def build_known_exposure_inventory(root: Path = REPOSITORY_ROOT) -> dict[str, Any]:
+    """Inventory trace payloads in every registered or repository profile corpus."""
+    tier_a = build_tier_a_manifest(root)
+    entries = []
+    seen: set[tuple[str, str]] = set()
+    for case in tier_a["cases"]:
+        record, trace = resolve_case(case, repository_root=root)
+        entries.append({
+            "fixture_id": case["fixture_id"],
+            "source_path": case["source"]["path"],
+            "trace_sha256": sha256_bytes(canonical_bytes(trace)),
+            "normalized_trace_sha256": normalized_trace_sha256(trace),
+        })
+        seen.add((case["fixture_id"], case["source"]["path"]))
+    paths = list((root / "examples" / "k_baseline_profiles").glob("*/traces/*.json"))
+    paths += list((root / "examples" / "k_baseline_profiles").glob("*/support/*.json"))
+    paths += list((root / "examples" / "k_baseline" / "traces").glob("*.json"))
+    paths += list((root / "examples" / "k_baseline_matrix" / "supporting").rglob("*.json"))
+    for path in sorted(set(paths)):
+        trace = read_json(path)
+        relative = path.relative_to(root).as_posix()
+        fixture_id = f"exposed.{relative}"
+        if (fixture_id, relative) in seen:
+            continue
+        entries.append({
+            "fixture_id": fixture_id,
+            "source_path": relative,
+            "trace_sha256": sha256_bytes(canonical_bytes(trace)),
+            "normalized_trace_sha256": normalized_trace_sha256(trace),
+        })
+    return {
+        "schema_version": 1,
+        "inventory_id": "known-exposures-v1",
+        "coverage": {
+            "historical_tier_a_cases": len(tier_a["cases"]),
+            "dedicated_profile_traces": len(list((root / "examples" / "k_baseline_profiles").glob("*/traces/*.json"))),
+            "total_exposed_fixtures": len(entries),
+        },
+        "entries": entries,
+    }
+
+
+def validate_known_exposure(external: dict[str, Any], inventory: dict[str, Any]) -> None:
+    exact = {item["trace_sha256"]: item["fixture_id"] for item in inventory["entries"]}
+    normalized = {
+        item["normalized_trace_sha256"]: item["fixture_id"]
+        for item in inventory["entries"]
+    }
+    exposed_ids = {item["fixture_id"] for item in inventory["entries"]}
+    for case in external["cases"]:
+        if case["fixture_id"] in exposed_ids:
+            raise ValueError(f"Tier C fixture id is known-exposed: {case['fixture_id']}")
+        if case["trace_sha256"] in exact:
+            raise ValueError(f"Tier C exact known-exposure match: {exact[case['trace_sha256']]}")
+        if case["normalized_trace_sha256"] in normalized:
+            raise ValueError(
+                f"Tier C normalized known-exposure match: "
+                f"{normalized[case['normalized_trace_sha256']]}"
+            )
 
 
 def _source_file(path: Path, root: Path = REPOSITORY_ROOT) -> dict[str, str]:

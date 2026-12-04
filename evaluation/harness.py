@@ -16,10 +16,13 @@ from evaluation.governance import (
     REPOSITORY_ROOT,
     TIER_A_MANIFEST,
     TIER_B_MANIFEST,
+    EXPOSURE_INVENTORY,
+    build_known_exposure_inventory,
     pinned_repository_manifests,
     read_json,
     sha256_file,
     validate_manifest,
+    validate_known_exposure,
     validate_tier_separation,
 )
 from evaluation.metrics import compute_metrics, per_dimension_metrics
@@ -223,6 +226,9 @@ def build_report() -> dict[str, Any]:
             "status": "not_supplied",
             "case_count": 0,
             "independent_validation_completed": False,
+            "known_exposure_screening": read_json(
+                REPOSITORY_ROOT / EXPOSURE_INVENTORY
+            )["coverage"],
             "reason": "No externally supplied, independently labeled holdout is present.",
         },
         "conclusion": (
@@ -259,6 +265,11 @@ def _coverage_report(report: dict[str, Any]) -> str:
             f"- Tier B development cases: {development['case_count']}; coverage "
             f"{development['coverage_counts']}.",
             "- Tier C: no external holdout supplied; independent validation was not performed.",
+            f"- Known-exposure screen: "
+            f"{report['tier_c_independent_holdout']['known_exposure_screening']['total_exposed_fixtures']} "
+            f"fixtures inventoried, including "
+            f"{report['tier_c_independent_holdout']['known_exposure_screening']['dedicated_profile_traces']} "
+            "dedicated profile traces; this is not detector evaluation coverage.",
             "",
             "## Capability boundaries",
             "",
@@ -320,6 +331,10 @@ def _run_external_holdout(
     tier_a = validate_manifest(repository_manifests[0])
     tier_b = validate_manifest(repository_manifests[1])
     validate_tier_separation([tier_a, tier_b, external])
+    exposure_inventory = read_json(REPOSITORY_ROOT / EXPOSURE_INVENTORY)
+    if exposure_inventory != build_known_exposure_inventory():
+        raise ValueError("Known-exposure inventory is stale or has been altered.")
+    validate_known_exposure(external, exposure_inventory)
     rows: list[dict[str, Any]] = []
     for case in external["cases"]:
         if case["label"] not in {"issue", "clean"}:
@@ -331,6 +346,8 @@ def _run_external_holdout(
                 "label": case["label"],
                 "coverage": case["coverage"],
                 "outcome": _case_outcome(case["label"], case["coverage"], evaluation),
+                "review_label": case.get("review_label"),
+                "escalation_label": case.get("escalation_label"),
             }
         )
     summary = {
@@ -338,6 +355,7 @@ def _run_external_holdout(
         "dataset_id": external["dataset_id"],
         "manifest_sha256": sha256_file(manifest_path),
         "case_count": external["case_count"],
+        "known_exposure_inventory": exposure_inventory["coverage"],
         "metrics": compute_metrics(rows, respect_coverage=True),
         "network_calls": 0,
         "raw_fixture_details_written": False,

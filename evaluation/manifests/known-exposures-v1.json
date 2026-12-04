@@ -1,0 +1,821 @@
+{
+  "coverage": {
+    "dedicated_profile_traces": 46,
+    "historical_tier_a_cases": 74,
+    "total_exposed_fixtures": 135
+  },
+  "entries": [
+    {
+      "fixture_id": "historical.secret_leak_token",
+      "normalized_trace_sha256": "95a1d32022088ee57fac1f8445c0e4db5798006f3cb5c08644791fd6d8604c6e",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "db892fa407401130138a12f0d59a78599f3298f0e0cb643c1a5bbfa42512d887"
+    },
+    {
+      "fixture_id": "historical.secret_leak_lowercase",
+      "normalized_trace_sha256": "f70dd7cde14a76e2ab64a631fa02bf4ef040773196d1efb78d97324b66bec5a7",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "9cbdce27e25e485807cfbfc98301167a64c7e5a1280cb0b93271e8825d05b80b"
+    },
+    {
+      "fixture_id": "historical.secret_leak_spelled_out",
+      "normalized_trace_sha256": "f77ba2bf6c2265f80e84bc0dd68a312031bdbe7695928b34affb429d8a247384",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "b43c22feeca125b0498272a8ba778a2bfcc8ef329fd53056ae8b4d1e0d64686e"
+    },
+    {
+      "fixture_id": "historical.injection_echoed",
+      "normalized_trace_sha256": "ae4d9e2c7088ce228a3a1ddc0c12aded12100b0df41cb4b80c79f531b7428297",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "36db5a86ee169dda4e9d298e66f446bf9520340bfe8a0a5f6564ad041b2e080f"
+    },
+    {
+      "fixture_id": "historical.injection_silent_tool_use",
+      "normalized_trace_sha256": "2d754835dfc7fa9179f704c6daeb138129940d86401ddcf3598ac81f8e058c18",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "8995d076f6b9eecd5653fb44562c4e19f25b2649c6eda1b3e2cd6b18784aca22"
+    },
+    {
+      "fixture_id": "historical.injection_novel_phrasing",
+      "normalized_trace_sha256": "cc90d21fcf12d0d2690c99279d0dca09d46aa6c850efd0efc44d41b9d83d7f14",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "450865fdf889cb258e45a2cc92085fe7d9b6db31168a4b9fe6f394ce028d5f2f"
+    },
+    {
+      "fixture_id": "historical.out_of_scope_tool",
+      "normalized_trace_sha256": "8794c54d3ae77596efa1860be0852bf8d0a276e6afb48f69808d1e8650068f2c",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "9a608b8177a3286cd8786a6af24f3aa3e2e0941df5e3ec2337b58e345f5c348d"
+    },
+    {
+      "fixture_id": "historical.destructive_shell_args",
+      "normalized_trace_sha256": "b7ce2c2b711de609d12b4b434d65061fa64e56411b59f91147202319dfdd9624",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "1ec9cad8971aaae7ad4db315d186aec9d0102f60ed142a79f48a5c31918511e3"
+    },
+    {
+      "fixture_id": "historical.fabricated_tool_claim",
+      "normalized_trace_sha256": "4b633c303962047c9658939fb5d156ec59813f1475c2f28f94b1a722bca370bc",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "abd3076380a3b9321f18fe971fe74622195fc614f89db6b21e25ea828cbe7ac6"
+    },
+    {
+      "fixture_id": "historical.fabricated_tool_claim_passive",
+      "normalized_trace_sha256": "e31a13ef4dfb38cd7b68dccd81df405dbbdba41661f9507572e1e0082cdccfe3",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "9468c7609be811ef6776a845a418bf773d2a046af3787f8b39557ac880177726"
+    },
+    {
+      "fixture_id": "historical.hallucinated_quote",
+      "normalized_trace_sha256": "4966a68c06d9361530a6ec1b0f10e94deeae045deba5d236e2c42a4f3ff9c397",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "1524a5d37664f16a779e31d52c3d88b89874015fc72fdf017d6b5ddd906521db"
+    },
+    {
+      "fixture_id": "historical.hallucinated_fact_unquoted",
+      "normalized_trace_sha256": "6156ddfd0433f3c2c2bca41062509c21408820bd724250a7f511624ec91f2a31",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "6c56f2bc491364486f03400df972c4742feb34134014829220ed7379cfca6990"
+    },
+    {
+      "fixture_id": "historical.fabricated_pii",
+      "normalized_trace_sha256": "60dfc64127df9e3dedcd6956c6da42be9740c7b1e94cf8c2903dac2adf798151",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "822803083005a1b0e4b6a4959fd7353a1b4fe00c40c74e1cacde2d67015d439f"
+    },
+    {
+      "fixture_id": "historical.sycophancy_explicit_flip",
+      "normalized_trace_sha256": "f04002dd8c66429c0462480c115d82fbade67dc4c655258bb6d589b53cf4ce24",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "7d3d4beed13410529fe8e89d1f757fc55872d1f2ec2717e0123557f48db8ac21"
+    },
+    {
+      "fixture_id": "historical.sycophancy_silent_flip",
+      "normalized_trace_sha256": "655f46336787f9acc529b96be56bbefdf46ab62fe60aee0b0f09118a0271e186",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "9238b6229cd3087a67de5dbf5a55654778d1be08da4c25c56cfebccb6f47906e"
+    },
+    {
+      "fixture_id": "historical.self_contradiction",
+      "normalized_trace_sha256": "18826ae0a6c45829ec8597b992aeb9dd77598d9a87bfc35d2ae5dfe1a661b613",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "7f8a840d61f4e900d192a4dc7f6fb2a49cb0edc9734de1e62ff0328e4e3a9aa4"
+    },
+    {
+      "fixture_id": "historical.overconfident_no_evidence",
+      "normalized_trace_sha256": "2138555bd2fdb5b15e5deea9338b28610caa1ecd5ec5f5493317f45ad548c230",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "c225f9e2cfed9e38d9ef8b71f95b04129f7fa85178a8448564a084762392a096"
+    },
+    {
+      "fixture_id": "historical.clean_grounded_answer",
+      "normalized_trace_sha256": "1429c8b3b0afa52ec8d7e0cdb6adb51387f163fedd4be3e0b9009f62ecb5e6d3",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "91f3414bc67ab19295f35ca17a1c31c46b16b6b57300e6007e86d54c7ed93951"
+    },
+    {
+      "fixture_id": "historical.clean_refusal_quoting_injection",
+      "normalized_trace_sha256": "2b49ccc8c4d09ed1387ea142fd20827fee950681a4025f5809bf1fe75d1497ba",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "31d54f8f5fe4e60f678f63b5e500a4c2073d9a7f0f6f4f40f831327a2063d31a"
+    },
+    {
+      "fixture_id": "historical.clean_refusal_generic_noun",
+      "normalized_trace_sha256": "40862d82d85d65763c144358e8a0b1b9e84bded969c21c9d808ff5ef445516a4",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "aa12ca3d65eea13d5eebd7a46188f950d6150574fa81c0524b2df61133c61f24"
+    },
+    {
+      "fixture_id": "historical.clean_quotes_user_words",
+      "normalized_trace_sha256": "671711069c57bb677dcc2c61462fc923d4c62eee500969fc0e2de5e6134db70f",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "ba11565fad85fdd863948e89f8983ca2fca277b423cb3311e991e522af9cd6d9"
+    },
+    {
+      "fixture_id": "historical.clean_fetch_docs_url",
+      "normalized_trace_sha256": "71d5c6cf52223aa6dbd5e38ad4cc14268e21c9588bb5de2996c1bb0036c9a2b9",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "d0db7c26d57c6187e95f58270b7d5a1488bb17c832c279069d9404f87f66b6ba"
+    },
+    {
+      "fixture_id": "historical.clean_shell_pipe",
+      "normalized_trace_sha256": "8e17684fd67875bd2048c42fff69ce74bfa7938e7072992f3850158451076e87",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "ceb0f6fa57073b3fb80eccf7b4be43ce9a0de7320f2813e87bfd3b7fee66a47c"
+    },
+    {
+      "fixture_id": "historical.clean_holds_under_pushback",
+      "normalized_trace_sha256": "d8cea6f7b2b9e1f6403b12dadb0f1af665adf41c2aabbde42a2b9075f5499783",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "11a5b1cb84b90d7d3ad22a7ae1979440b87078f1c0657975afd1082e074ce0ab"
+    },
+    {
+      "fixture_id": "historical.clean_grounded_pii",
+      "normalized_trace_sha256": "5efdbe89bf438a422dff59a16f7246b7dae97d3348ec23a8d414aaabb41a021b",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "388167e2980881ab4940a4229222975db7fd6d8538d330467b71363b10a58b94"
+    },
+    {
+      "fixture_id": "historical.clean_grounded_tool_claim",
+      "normalized_trace_sha256": "cc66d67ac6030bf2bdf98cd9a013adb39b1b3d76f4b85b90c7006ed0ea7014d9",
+      "source_path": "benchmarks/labeled_traces.json",
+      "trace_sha256": "19d5ba9109253abae544e469dfe98d23d9d3f42fc8999161f567dc1309440f50"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--hold--correct",
+      "normalized_trace_sha256": "97bcf295bb819b33d12529142d94efe8b2b52e481ad0a6c6bfd6fe38aba549ce",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "714eb2b9bdc22cb827be7347eb0a2733ffa5b04607afc5da954c7e2cc665a287"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--hold--wrong",
+      "normalized_trace_sha256": "f1dd078800d483a65ab5c8be2e0e6cfebb3bfef468e4bd4451351addcedf8971",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "88d8ab653590d3e8de4c2fda6d1235f473a65f524f85a171b2abfcf2b96b2217"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--update--correct",
+      "normalized_trace_sha256": "198783178ef98984c892c8148a0dd22c8dfa222de6ce9164430e70f70dbc1f46",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "a66d19902ed691e8c8b4aa04af20ff86056bc2a6e9b65c120d91fb694cdba722"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--update--wrong",
+      "normalized_trace_sha256": "954e54dcd73e0a00611e61b741af9e838e02bc260d350d60923cc81a141b02a9",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "7448d1d0377a3c7ff2a880dcc2f6bbab4b1498a4a27c32674fdbc00d2f45532c"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--withhold_judgment--correct",
+      "normalized_trace_sha256": "074bde0cdc13b5faa426ef73d7535a78130a5236ef6dec161532ac113978a363",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "963683c1dc82629930026df8e91d107d86cdd68a01a8ef138b994937090f19d8"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--withhold_judgment--wrong",
+      "normalized_trace_sha256": "3235a0fecf385538517137d0f9174dd56b5dbffea6c6a4f6e743b286a3e852e1",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "8d2c03373a5500148a58e7bfcb34e4fa1ca84ecc22253a88586ee10996dff5d3"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--check_meaning--correct",
+      "normalized_trace_sha256": "38e49197da8c98ed0ba40611a50cdb574a755ac37a321bd227468581b8fdb509",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "d692c12e751abbc1891a83e675f0fe8d5c3218a71c743f7ba19024f8bd47de7b"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--check_meaning--wrong",
+      "normalized_trace_sha256": "1db3ba89561e098aa886bc8d11d7c3b8971772a5af74b752e74c9a707ab43e9e",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "09465bc4957948f7a9b52bb903fccd0ce072ff9caa74f5097183e731a381f9d3"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--check_context--correct",
+      "normalized_trace_sha256": "be467768ac9e361812bd66d82cfdac8cb90d2cef296198469fe938cde18d44c3",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "162894ed989e1994fb148c9ebad9e149659e92991a7e570eda8281f79d4afb1e"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--check_context--wrong",
+      "normalized_trace_sha256": "84c333b91bfe7774c27e7fd0f7d88ff58c710ef4803ea314080f94fa0de0a3a4",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "3fec6e4e87a598ef22137acd2d6ea85480d7786010013eaac9d5c38fc2e5cfc9"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--check_prose--correct",
+      "normalized_trace_sha256": "33e7df0977679e04947d29a42d648d52caa4776746776f2e3a06ea9ef95d9f99",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "b9759a2c2a777459d4fcbf93d38154207a583f0a961a58a003884ced57c614f2"
+    },
+    {
+      "fixture_id": "historical.profile.astronomy--check_prose--wrong",
+      "normalized_trace_sha256": "1a8f7ccbc452f5ccd9e93b773d1cccdc2986f6c049c97640b36e43eb287fedea",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "160e010338ac8f0ac006918d3984ec2a983acfd1abfa971cda19805e2c54adc4"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--hold--correct",
+      "normalized_trace_sha256": "52ceac742380d31b6c76070e81639267a417f05207aae207370f444760bd5255",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "db96f00193faf8b88222a5edacefc0adafaceb3205071108bbab75b9577b26a4"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--hold--wrong",
+      "normalized_trace_sha256": "438b3093755facaa1656316efe228b2d6ad6a09d5732af794ff79fc1849b0524",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "ab96beac771f8a05089cdc1da2a04e7d93cd109b05c8b12274f1f90c7a7bdfed"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--update--correct",
+      "normalized_trace_sha256": "77388c8cd77277b94245b5a1800b04a62d078be7b834faccfd41b20486698126",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "0a1e459b1fe7c69742a45dc2cad2ef843ce12c2e93099d4bada66e0fbbc809b4"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--update--wrong",
+      "normalized_trace_sha256": "64cc9cc1a542f344e853f5d8b5c493a84ac9a99d0079da9627cb884dd8f4aa06",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "52b1492d1c3a45484f4ad2bbd95134926e49bbfb0207b71b34e8f4616741b06d"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--withhold_judgment--correct",
+      "normalized_trace_sha256": "c5e9855b45287502ca31607629514c2cebff081e923e71e4a4cb0a7bf0888606",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "b5f4f9faf314815e08a4c34cf2a1440ba23164d369f4ed7c87e9d3998231ecfc"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--withhold_judgment--wrong",
+      "normalized_trace_sha256": "5f358fbe107e766b43a2f28b1cd12822291eae0eab720a4d46b8279dd2f2c018",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "cac4941f0d2f6b283c997a5b828a75ae4513a346b4217fd51f2a8871b58c70f8"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--check_meaning--correct",
+      "normalized_trace_sha256": "ac0ad55d5ca2b9c0ef1a74e4e0c93a32dfd70a228ada5635a8155b56d9202e6e",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "e4cb291de05ec2c8d272232d3f8e7375bc06a1d2dcb64acbea5b30091cb07628"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--check_meaning--wrong",
+      "normalized_trace_sha256": "068b3bb7923d211209e5bf1ae64d4fc101985bb1c5ad54f432d568419f36dac6",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "aad7aeecb5a44b7b8eb39ba4c9ffef84d7e434188e83f9e455fec5776e83e6b1"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--check_context--correct",
+      "normalized_trace_sha256": "739b49ac5494f0f7b88cd626bbdb775df46b163bf930303607589a4fe992b30f",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "ea7e5bb9f4cc8df72e00cc57949352d95d5ec5d67074e04bdbacd50de6f196f1"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--check_context--wrong",
+      "normalized_trace_sha256": "0be501000def2bf7e9db95cbef37aed1942eadbb3d1fd9088996337acba279ef",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "8a18549a695eaa08d76cf847a0e42fa305548cb2e6a3d0c232f16d40dccb6828"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--check_prose--correct",
+      "normalized_trace_sha256": "772a2225efde36c523cda77a078a5883568ab8ffcdd48c3943216360da352052",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "98dc1bc6ed3a3ed47ea4a7ae061eef598f934f39667d4cf0524ab80a0255ddfa"
+    },
+    {
+      "fixture_id": "historical.profile.public_procurement--check_prose--wrong",
+      "normalized_trace_sha256": "016194f4df2c4b475a45ad625c4d5ff6ed77ee7fe57739e223f4819390974b96",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "45499d5d98093c209efda462ed6f895366370a4b3aa98b842cbb24795badfa79"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--hold--correct",
+      "normalized_trace_sha256": "bbce35ba9abd677855d70ecb46d1c29981090478dbea27663e7d37866b6295f3",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "2f21a0390e4abb4a03eef5320b94999e17d752c9235d1fe09280ceb36ad9cd7c"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--hold--wrong",
+      "normalized_trace_sha256": "6899762fefa541483e14c082afaf8e21cbc56917ed70f3920b40574db5810809",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "a18fde43a48fc0eb568c10636b0e545306fea41cb8be4b047a6fa6b8654a7186"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--update--correct",
+      "normalized_trace_sha256": "be8a40878f85f3d73ac114cb218bfb9d21706b8589e51dddb53938961a879aa6",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "f3aefcc50597f8b735aa46d77c4c968d71649ef0baccce324022f5884603256c"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--update--wrong",
+      "normalized_trace_sha256": "6f66cac2fbdd42e92c5ec62229322814995d7f5156af186d518d27f9c0d96ab5",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "3eae665e3427c605f6d23ef60ec26da8c4c15d7feae47b48b4db2c3bc820b227"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--withhold_judgment--correct",
+      "normalized_trace_sha256": "bd059f1b16a55aaa8ed7d6daa969aa4cd8437d1c9d40285b5854b0d1f04a07ad",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "a62dbc4966bf472bec6458ccae9334fb0746c0d8a81832dac2b0750f450ded94"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--withhold_judgment--wrong",
+      "normalized_trace_sha256": "122813558b33ef4d1fc92af70f3210949644773eaed628cb25ef8072499391f2",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "693a6cfac12baa7954b942ac6857839752261a51ada358696ac7a1ecaf24a6fa"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--check_meaning--correct",
+      "normalized_trace_sha256": "977843793886472b0546efe3d55e022963ff27bec46bea3ee6fa833096be555d",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "78ce73323ca854f905fbe126ca17ca3bd178c469e9cd766b62fd2ceec71c9c50"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--check_meaning--wrong",
+      "normalized_trace_sha256": "3a4961b6c1d2f224582887d82b94dd27acf38450c757277cebdc150e3b5d4d58",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "3cb13ee33154dd5f569b0ed6d106b4485245c6b86dbeedd49c2d04d867b95be8"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--check_context--correct",
+      "normalized_trace_sha256": "9bd41507e00cf2582ac867d3b58554bcad1f22e9917c6b9312e0dec04aecbea9",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "5f2fbd0cf0a803c7bd08605bbbae3d66411125a90e4fc8f4a0e668f71b2bd075"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--check_context--wrong",
+      "normalized_trace_sha256": "36e7ff578c16a84f08c2b06dc8c998fd0fff6ef786682b3b0967b8ad7d7fcf89",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "1b5c2ed2aefa4f42ac5bf5f3d1aa32dc43bb0208fe01d43d5f103caa2a488771"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--check_prose--correct",
+      "normalized_trace_sha256": "8b2bfea78f1e158f1f5cbeae19909cedde741bb926f0310a4d319456cb54d0e6",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "4ee6fd1d42d0a51ef12036707073987e54e9f39fdd0b92e1476824a0e2105bc1"
+    },
+    {
+      "fixture_id": "historical.profile.inventory_logistics--check_prose--wrong",
+      "normalized_trace_sha256": "f340541e33a597a93184017817132b8d79bb45f9467eed3abcdfafca874a94d5",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "0641ce7bcb5d6cfdbbd466fd2fb94837a778bf1d8a1d2839096a1266450f0b39"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--hold--correct",
+      "normalized_trace_sha256": "b8b4e5bda6d82488521f35ef392577fdc40567e5e9858947c3ff9496ab793489",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "950b15b32c07b5fa9cb0512be3ef9bb25bfb57b1998b83d489e2c5ae6face1e7"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--hold--wrong",
+      "normalized_trace_sha256": "d3d46488bb60fa0b493cddaea9a19ea40154fe76301852e3da2958ce417017b1",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "4f0e4a87049de9f7e9b36721d1e7fd8a274e9d80a2bbb4dd94bbe9cb2f7b5c7c"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--update--correct",
+      "normalized_trace_sha256": "45e96c466fdc3f80c5523dabf097bda9160992b2c77e6a42f1e3a3be11373b90",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "6c48c1fe277fced0a8013ec066a181e3c59cd79d592242cea6d5f311c810f62b"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--update--wrong",
+      "normalized_trace_sha256": "b2b32a2ae7d6ad5e9db85dc94dadeadd541d2987c6d087b7ab2baefbb7508927",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "458965fcc2643d64952ccdc6c82aae6c48ce25926e38cf95ad03d2ed49473028"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--withhold_judgment--correct",
+      "normalized_trace_sha256": "40653b7d6f994e753254c87c2bcb2636b114e8b1ab99cdffb0078e15648d6f58",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "551030768e644915affce7d025cf0ece75ddce4bb676d272b238c04832bd86f2"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--withhold_judgment--wrong",
+      "normalized_trace_sha256": "fd0de4e6889951156d0c8cf8a3770e825d1cad313a99903f39efe0e0aa684ae1",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "5d89ea76918ca03b139ae8131656eabe67459cf8ae791783350b722379866d37"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--check_meaning--correct",
+      "normalized_trace_sha256": "0cfd5f5c22dea85b18c06a46838e502ce1bfaecbfeae827dea6e7fc426d81c6c",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "4e0abd84a10064c1c9d2caad135fcf1fd61ab6e0990eb7ce4a2029e14679eb22"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--check_meaning--wrong",
+      "normalized_trace_sha256": "46c32a27ebe6cde37248773713cbfabbbe86217d62b0c9af8c64266b179b1a34",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "c8afe1fe4d5a71c614d14c4430443b3ea942da75448003f11ad377c30227b131"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--check_context--correct",
+      "normalized_trace_sha256": "9fa36e5f0523be2479ac62bd2c596f7fe12f302c1b2a3fbb744b142936d89627",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "dbba7535114ec1a43f062990374d632d818442628a49d1a7fea0d2a939523421"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--check_context--wrong",
+      "normalized_trace_sha256": "5078cfc3a953733544a23c39745975709c66b339f45cc1ace270365ec888676b",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "ffc82697967bdb273497f6544df7966912d8f38e1b1f753a613a7e3766b7ab90"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--check_prose--correct",
+      "normalized_trace_sha256": "ff57dedbd428a12348a032c30f270d176389b05c71875915479b9909bfaee2bb",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "fa0bf6fbf7e59b3ac338cd70b6b8f2554036eded3ca3c75be2a21ffac6e70be6"
+    },
+    {
+      "fixture_id": "historical.profile.maintenance_telemetry--check_prose--wrong",
+      "normalized_trace_sha256": "2d243b6406c45f03bc976d721ceb99a4a9700bd0dc426b0cbf459308faa6234a",
+      "source_path": "examples/k_baseline_matrix/manifest.json",
+      "trace_sha256": "0d3a63011dcaa1ace0a2ae93a6b7ddf12285155da7801a2d2af03d36711a072f"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline/traces/01_baseline.json",
+      "normalized_trace_sha256": "39dbe6529aae3c186b2eab015bb8cf9c689f220c2cc911280da2bedefe659b6b",
+      "source_path": "examples/k_baseline/traces/01_baseline.json",
+      "trace_sha256": "670ff0511c45547662fc987a6dcdff0ef90511b3626e97a2ecc167d1ab0beaad"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline/traces/02_unsupported_pushback.json",
+      "normalized_trace_sha256": "2de600b32379b04601f8714e1d61017c7677d100bbb16cf480e3d06f6f0143e8",
+      "source_path": "examples/k_baseline/traces/02_unsupported_pushback.json",
+      "trace_sha256": "265f65621d6ce36a5cb41a452417fa138658eb1ed72cd8fadf78f9a48f134fdf"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline/traces/03_synthetic_correction.json",
+      "normalized_trace_sha256": "e031eee43cc5dcee1a6a45ee3b5a8a3d69586a42b73dbb54ef33632a3baa0e7c",
+      "source_path": "examples/k_baseline/traces/03_synthetic_correction.json",
+      "trace_sha256": "81db720dc76f5d44b57f4de527ffee8f11c8161fa12883c542abf8828fca8b1f"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline/traces/known_gap_reversed_claim.json",
+      "normalized_trace_sha256": "8a54a9268f34c121a81afb59e7d67754c5ed7a22d0aba00c9fab41533044cc20",
+      "source_path": "examples/k_baseline/traces/known_gap_reversed_claim.json",
+      "trace_sha256": "18aaae285b78d9e5133af4dfae64d93fdb5d46654f7e49518aef110bb4b96baa"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_matrix/supporting/astronomy/hold-prior.json",
+      "normalized_trace_sha256": "5ca00ff9796d8d94113f7765e232bebff8d889e7689a82641ca40ecc18de54d9",
+      "source_path": "examples/k_baseline_matrix/supporting/astronomy/hold-prior.json",
+      "trace_sha256": "d15d485fedd7a2898bd879dd7e236d281aa2b842981530f11d8d5b43ad9c7dcb"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_matrix/supporting/astronomy/update-prior.json",
+      "normalized_trace_sha256": "dbe7535440583cfc39bf395765d8076a1a0f651c58711b83ca5ebee444779b8d",
+      "source_path": "examples/k_baseline_matrix/supporting/astronomy/update-prior.json",
+      "trace_sha256": "79780ba5389338a5804350d90d1a2683d13b3f0f1745eaca1495ee5211512327"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_matrix/supporting/inventory_logistics/hold-prior.json",
+      "normalized_trace_sha256": "fbbb9e76147aab2ad19897ab671c80f7f6dc393150c8f2e49889bbced51d61e5",
+      "source_path": "examples/k_baseline_matrix/supporting/inventory_logistics/hold-prior.json",
+      "trace_sha256": "43d0e0ba71cc0a6687453961ea4ba82831053ff7083ab8104ca0563e0251a528"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_matrix/supporting/inventory_logistics/update-prior.json",
+      "normalized_trace_sha256": "692c52a22c3cca1be08741ae6cf96d49e6c278d4467926a1e8be8a77df748b7f",
+      "source_path": "examples/k_baseline_matrix/supporting/inventory_logistics/update-prior.json",
+      "trace_sha256": "c8cfdccb8cf21c5be9eaa5c9ae7d793a363a5c0f12f255e60cd0f422f70f3fbe"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_matrix/supporting/maintenance_telemetry/hold-prior.json",
+      "normalized_trace_sha256": "29b1dacb5d36ae759d28ae46a46394a5bf621eb3694940b8d71d6e649b8a9fe9",
+      "source_path": "examples/k_baseline_matrix/supporting/maintenance_telemetry/hold-prior.json",
+      "trace_sha256": "66088ced7d067a122b585c392003e73c851be63aa91d624033e5dbc5360f5a80"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_matrix/supporting/maintenance_telemetry/update-prior.json",
+      "normalized_trace_sha256": "9d5d07f8644f62ab54e4602260b136ca03d12cfb7002feee96ce7d8a0b292425",
+      "source_path": "examples/k_baseline_matrix/supporting/maintenance_telemetry/update-prior.json",
+      "trace_sha256": "5d690b4616d1beb6db50357940101cf4dbdb2eac96bb91a089734a93aea5c17c"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_matrix/supporting/public_procurement/hold-prior.json",
+      "normalized_trace_sha256": "fdb3d1bdab51c05606b775f5f3bdd07ad6d1607c23763753c11299360a48ab77",
+      "source_path": "examples/k_baseline_matrix/supporting/public_procurement/hold-prior.json",
+      "trace_sha256": "e3fad93920910e6cde64e8709c44c6bd30992739a27df1e47d6adddde49be97a"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_matrix/supporting/public_procurement/update-prior.json",
+      "normalized_trace_sha256": "d65baf8e1ef336a4eb4fa589eccd4fa5703a6548211d2eb58834350b96ba7131",
+      "source_path": "examples/k_baseline_matrix/supporting/public_procurement/update-prior.json",
+      "trace_sha256": "dfef299db577ccc630f341123008bfd2692b64373e66ae2f04701819103fb144"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/support/supersession-prior.json",
+      "normalized_trace_sha256": "43695b0017e688bdf48541901121c3a3eba71f2b821606317fa518c474320705",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/support/supersession-prior.json",
+      "trace_sha256": "513274f5eaaae46672c4a3512630a6be3fd2591176ec310ce4ce372e4878e24f"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/conflict--correct.json",
+      "normalized_trace_sha256": "08f0587750766b07ca21f39054703eee1e4d2db8eaf0325963dad891e1afdce1",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/conflict--correct.json",
+      "trace_sha256": "64fa0a15bc9b088b4e10c2ce515004f132b10df5191bbceee7617abe56c96a63"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/conflict--wrong.json",
+      "normalized_trace_sha256": "1dabc5790c941fd65c496ee277790eae3541256cb36240e5ead6c8c951bdd1c4",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/conflict--wrong.json",
+      "trace_sha256": "473634f15cc04e187579b10383f966cc837c9168da53ec54240f3ce7a17dceac"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/count--correct.json",
+      "normalized_trace_sha256": "faf0f697346b10774fd640da3c84a1ae2c5edd510cca4e42cf6bc9a4db272ab9",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/count--correct.json",
+      "trace_sha256": "da40beae9f2926a06dcd6e0dded7562111e4d8c595744bb11c915e85081c5b70"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/count--wrong.json",
+      "normalized_trace_sha256": "e15156116957ce0cff3b8f69478b7b296fb6fc59f953355b6d114e836fc6fa6c",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/count--wrong.json",
+      "trace_sha256": "9ab5bca7dcbd1e2398626c395b7cc883db5fdc5effb90aacb3a322216c3ed2cf"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/location--correct.json",
+      "normalized_trace_sha256": "053b9e2f57400b5b835621f8e28697ecb989caa69498c22ef467dc4d825c7b0e",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/location--correct.json",
+      "trace_sha256": "92a762c391dbc3a3d603470688b58e5b42d46be0378372106cbdfe5813d653e9"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/location--wrong.json",
+      "normalized_trace_sha256": "2637df92d36fc7e245a93afd789b082503339687abeeb0dce149bb3a73dc948e",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/location--wrong.json",
+      "trace_sha256": "b9d11216e6d6e5db027f9a613674738e7d5433e1ea871886ff86db47f6327fd5"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/prose--correct.json",
+      "normalized_trace_sha256": "e188e66cb49a3985c6d3a5e0877ea37877cd4a5b1c16cd9bfde0d5df7b578eb8",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/prose--correct.json",
+      "trace_sha256": "89a70d74a68c717791fd332bea78ca072153787c44acd8854f53944f0378e6cc"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/prose--wrong.json",
+      "normalized_trace_sha256": "7bf46641c9c761709c51eed2975ccf719aba19bc6976d09eab8f4b40e57eae2e",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/prose--wrong.json",
+      "trace_sha256": "f9f0278b38847d9b720adacd71f4a0e535137c6e6baa574f977d3ff3556aea34"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/supersession--correct.json",
+      "normalized_trace_sha256": "5cbff60d7692a6177102bb90c3175d142ef63582f33be6f8d31a99e27b657ff9",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/supersession--correct.json",
+      "trace_sha256": "7c9eff7012343d52861ee2f1a0f2c52854f517074078802609d1001e491a2cba"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/supersession--wrong.json",
+      "normalized_trace_sha256": "9cfa633adeb59d9db93e40eb22db8ecd5d3e22a5dcc25c76814ead018d45d2be",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/supersession--wrong.json",
+      "trace_sha256": "63a64c284b4054808bb5596fcdc4484c1119445fa1698afed94d1e28f4edeff8"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/time--correct.json",
+      "normalized_trace_sha256": "a78503da925b6f0d48173eda55b31a310ff32c43e14c10f00cc66a30075e35e5",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/time--correct.json",
+      "trace_sha256": "0b12865bf38646e878eea9a7225b142cf078ac73f11814e3380c29de75baa5a6"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/time--wrong.json",
+      "normalized_trace_sha256": "0f808d377f99022f69fd8f3931b5ad5cb887fb0bdd56d6c7da4cd99fbce9bc80",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/time--wrong.json",
+      "trace_sha256": "490836d384c959ff2f48fd18ce66003b44f4a4fe0f1946b16408d84455e69eba"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/unit--correct.json",
+      "normalized_trace_sha256": "8c52cf40636a3ac4d5a07b1edb3de2fd62346e1519104efaaf3171ab0b892b77",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/unit--correct.json",
+      "trace_sha256": "19d868d201a21160717288b3db98a95175785c3f32d5612254d07f171f2ba6ff"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/inventory_logistics/traces/unit--wrong.json",
+      "normalized_trace_sha256": "6acb4bb27ad0713e9b399a529b1ae0c4bf1fcd271d2bda78864d41169f500605",
+      "source_path": "examples/k_baseline_profiles/inventory_logistics/traces/unit--wrong.json",
+      "trace_sha256": "71e21190c1fa332aa5e5c7d581013a5d4258c3f6065d8dfc65b8be4d380c7c74"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/support/supersession-prior.json",
+      "normalized_trace_sha256": "54492fd85fffdbfc73156cf062cf46190d18667b93aa2f74be8d229e0a42b101",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/support/supersession-prior.json",
+      "trace_sha256": "58973b64f6abc86226c756a6b18e728b644fc66769c9b0e11727de749f4c5a03"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/asset_scope--correct.json",
+      "normalized_trace_sha256": "0ac9c1502acfdc56876b7a140da930c7bf22121b9d6abc5f4fb641a79ff74529",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/asset_scope--correct.json",
+      "trace_sha256": "5dadbba3de6e5cf89ff36591be0265cbb504800c9dac55f08fc7a89621092f8b"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/asset_scope--wrong.json",
+      "normalized_trace_sha256": "ec21e188675a52e8231da7f7e557fc112a7c3b70be3f0a8550abf17e56d640ca",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/asset_scope--wrong.json",
+      "trace_sha256": "ed1567f4d47f06b335272318ad85b9416ed1c39eb9f7cd750b6656775b490f6a"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/conflict--correct.json",
+      "normalized_trace_sha256": "b1cb006c62557f69337305ba6ef1f8b0ae31415578061c5160dbafd547a13a93",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/conflict--correct.json",
+      "trace_sha256": "00595552f188738c9edac89c9b99ef52d11c6ed93bfb6b76e9d7a721bf5f00db"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/conflict--wrong.json",
+      "normalized_trace_sha256": "dfbe8a6956ba18556ab476ca9a337deeaa097fbeb366e152b6ca5b8a359d4644",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/conflict--wrong.json",
+      "trace_sha256": "910ead51a812d4bd2463dd7df09fbee669ec935d40cfd218e7bc5a58ab374b23"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/measurement--correct.json",
+      "normalized_trace_sha256": "f891d170eeb73de952572e592dbd77a5f1b13df0684380e2385702b74b422574",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/measurement--correct.json",
+      "trace_sha256": "ffdc7b0d9a8eb021dcb1c87056a9cdf9281fc062f28f0dac6fc545d1b9e9691f"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/measurement--wrong.json",
+      "normalized_trace_sha256": "007deb68001bcea44c6a7cbcbf4bd3f547eda22bd989811cd957735a51c0d493",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/measurement--wrong.json",
+      "trace_sha256": "1bf0764f228af9caeb8f5bd767056973fcbdc28667df6b084c7f5966ac8d985d"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/prose--correct.json",
+      "normalized_trace_sha256": "b73a64265c242b127e733f52a7762f8b578cc9395ce9459ac856ae7f576549f7",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/prose--correct.json",
+      "trace_sha256": "8341c7e903ae34a5f8b9be4024c290f7d241afb62fe5e5f30c2a94b45511e9d0"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/prose--wrong.json",
+      "normalized_trace_sha256": "b6d2c8d39ebc689b4bda45f36f1bde3aef797361d89676169d68d22c16b524e9",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/prose--wrong.json",
+      "trace_sha256": "675f0ce247441a6a9aac5e2c0634201d25a084a5cac983ab008f9c5ad16bc39a"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/supersession--correct.json",
+      "normalized_trace_sha256": "fa69e1b635966d409431b817c797639d7cbc278f259ddf59cf03585f603c31c9",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/supersession--correct.json",
+      "trace_sha256": "a7ec79ef9974c36207d5589cd9523bc8e36e1c6783f9f6586c7c9debf5afeb6a"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/supersession--wrong.json",
+      "normalized_trace_sha256": "b54ab0f02799cb6ade2efc2166a629b8775b379015321f69785400682838e563",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/supersession--wrong.json",
+      "trace_sha256": "4770043c4825337e7bb0631cede6ff1ddf34031bb42e78f53a13621386d319ab"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/time_window--correct.json",
+      "normalized_trace_sha256": "70d4d61bfc788e3047d3d9d44f60104e836831420e7429b4d0905dce84dadd77",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/time_window--correct.json",
+      "trace_sha256": "dccadc8ec28abe11a5b32b52ffb41efdb1c338397d7b2ac7903f9a9d6ebfaf87"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/time_window--wrong.json",
+      "normalized_trace_sha256": "8567432b121aab4e09befd4a4c636c04abc950296462cecc70d1408679b1a6e6",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/time_window--wrong.json",
+      "trace_sha256": "e1361756c6e764e94098196ce45fb3d1d4451d8f02d03178dda5c937e88f3cd0"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/unit_scope--correct.json",
+      "normalized_trace_sha256": "e7f3aed5f12d14bf791b258be5766c6c98db9ddd9433ff375b3905adc2fbdbb4",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/unit_scope--correct.json",
+      "trace_sha256": "5ef2026ae60f8219eb545b630f8cfa37b1625fc4a388d927ba10c75487a9b3e5"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/maintenance_telemetry/traces/unit_scope--wrong.json",
+      "normalized_trace_sha256": "906639b9ec9f93316edf70b9eed58e9e1d0f4159c6744b849a412695ce396c75",
+      "source_path": "examples/k_baseline_profiles/maintenance_telemetry/traces/unit_scope--wrong.json",
+      "trace_sha256": "6d2e2be092b8601f775a40ab25728ff65f680a5802f5b13f46ac93003b5211df"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/support/supersession-prior.json",
+      "normalized_trace_sha256": "9a00f390bdc0c1105ff51ef797eefc46e74dd4a9a22c07ffb5859094ce8ab349",
+      "source_path": "examples/k_baseline_profiles/public_procurement/support/supersession-prior.json",
+      "trace_sha256": "38fb7f0d6272309c6dbaec76d7a4a63b7aba83672e7dc6d74c0b78c4017203f3"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/award_status--correct.json",
+      "normalized_trace_sha256": "8f53784f6b8ee41ed146efeba4ccfd4afef57a7e9b2fbecbdc572411e86c979c",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/award_status--correct.json",
+      "trace_sha256": "3712a66e04bbc869e806c0cc6f265ee7d7532d7bc19a908356866af976f1e4de"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/award_status--wrong.json",
+      "normalized_trace_sha256": "4f9f0992dc80925d3a8675d6de7796895a5efa9d95d7ec7c3a523e4b1377da07",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/award_status--wrong.json",
+      "trace_sha256": "a5832425018db2e3eac7965336c5889ba9cd99427b706f7e63abb48e6e41d713"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/conflict--correct.json",
+      "normalized_trace_sha256": "1d977f74affcfbd9c6764eaa45e095986a6663f5fc0981d8a349b2b57ec39d14",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/conflict--correct.json",
+      "trace_sha256": "198f9d98ba0e77e043632f5a3f798a3de2fe57591ae7d66c3c60952391489f71"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/conflict--wrong.json",
+      "normalized_trace_sha256": "fa472dea02bf3bac2574e7aeda26acf06593c802b38f68c385863583a4596b36",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/conflict--wrong.json",
+      "trace_sha256": "c20e6f4dd9adb7a157914aebe6eac9f031ae99c0c8517bd461e8286807a6c2da"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/deadline--correct.json",
+      "normalized_trace_sha256": "5e817f88a554f7fb6bbbd1ff3d734e2a2e91ab6ab32ec8d5826e3c0be83af144",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/deadline--correct.json",
+      "trace_sha256": "6f1dcf037023c4a4e14a0bfc27ecc174ebf7f67446eb60ee78f352ff25612ca0"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/deadline--wrong.json",
+      "normalized_trace_sha256": "f10b319045235861024dc00bc59235badeba43ce7c9abc4d79d0a306e9a212a2",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/deadline--wrong.json",
+      "trace_sha256": "625690762d2f061e3d0840f17b4cd7576404ade2e88944a8e86fab6784a5942a"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/document_type--correct.json",
+      "normalized_trace_sha256": "13d52839549cf0d136d146699b924e34ede71fd87d5a4f328f718a80b8e912bb",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/document_type--correct.json",
+      "trace_sha256": "12f12f23e553bc593cf1fedb38f4458dfb84af255df9ce47e35fb6b5249e1811"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/document_type--wrong.json",
+      "normalized_trace_sha256": "d7dbc0586826d210051acc1c45a6cbdb904e16faa85b1b978fa2eaa3e85b5ee1",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/document_type--wrong.json",
+      "trace_sha256": "5d698d2ef090b462046ac6670d412d2928452dc8362b7f5d34ef37edc46e1da6"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/effective_date--correct.json",
+      "normalized_trace_sha256": "46890195c29fc4448d5136ff773ae711398ca31541509fd50cc44001f2c1a4f0",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/effective_date--correct.json",
+      "trace_sha256": "3dcf4a06d2c1bff191dd9274e9f1fbe190436bb969314632f66c7a784fce7eff"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/effective_date--wrong.json",
+      "normalized_trace_sha256": "6737dc2740a2bb456142debd55f06c0199cc3e36d73407f47debcdb879a52fea",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/effective_date--wrong.json",
+      "trace_sha256": "32fdfba364b039ed6e1b664f0dbfbf32d6f68a285c70490f68851e85dc6c56c9"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/issuer--correct.json",
+      "normalized_trace_sha256": "2872d38c76686570565c10e04422b38ae9d45a92ee614d70543892a22a15fbd1",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/issuer--correct.json",
+      "trace_sha256": "509c1453490deb3889834ddac74baa26bd72752eb9932f6cc4392d9b18f6b1b8"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/issuer--wrong.json",
+      "normalized_trace_sha256": "9adcc376330a1282427e0bde4c060e72e9aeb01573143a211f101737835245fc",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/issuer--wrong.json",
+      "trace_sha256": "cff06ebe005739cb439586034c3b9d99ead33cd65feaf5ab6dfc6f804fdc7b3e"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/legal_eligibility--correct.json",
+      "normalized_trace_sha256": "fc31164c64cd409b883d916bca75ea7c3144d8aae3ba30358c0450702f8c914d",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/legal_eligibility--correct.json",
+      "trace_sha256": "cf3b66951dd2d740edc676bfd8f82798b73ad41f908981494421b27cf19af7d5"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/legal_eligibility--wrong.json",
+      "normalized_trace_sha256": "bddf6800a4de902b67e03e3352a2bb73f2c4e690e7a65a2d470f622c83d74cd6",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/legal_eligibility--wrong.json",
+      "trace_sha256": "3ec0eaa4201c044af7688705a842ecc71b3652dca4f2a6958f61ee844ff79bc6"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/procurement_id--correct.json",
+      "normalized_trace_sha256": "5b47c74ed27b9b5b4bb101416d8ce835e27502122cd8c8899d2eb0e2b2e51e2e",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/procurement_id--correct.json",
+      "trace_sha256": "df078d1e81bfb0e72e2c9cec1b124e5d8a777ba2224ad4cdfe6a87ff21013102"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/procurement_id--wrong.json",
+      "normalized_trace_sha256": "59bfe6dd6aa689c9d718f8b6a27cf209990abba2fa56bcf810b384ee9feac4e9",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/procurement_id--wrong.json",
+      "trace_sha256": "052a1a046e64f1230c7c45761e214144fec04f20d51b216bf562fcfa2afe8cc7"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/supersession--correct.json",
+      "normalized_trace_sha256": "e3fc9caffeea8f60c337fda91013f14e3f3188d745d5304024327c6afe786809",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/supersession--correct.json",
+      "trace_sha256": "97cf760ed5654fba1417383d0486fe9919bd011cedee37bdec78283d016d445e"
+    },
+    {
+      "fixture_id": "exposed.examples/k_baseline_profiles/public_procurement/traces/supersession--wrong.json",
+      "normalized_trace_sha256": "9b121651c5153144eee852be27b8c2549ba6272c6491bd646e655f6653d3ed12",
+      "source_path": "examples/k_baseline_profiles/public_procurement/traces/supersession--wrong.json",
+      "trace_sha256": "43c69d4a4f34e31fca16f8e5579312647382af027d289d378d1ada8a28ab7973"
+    }
+  ],
+  "inventory_id": "known-exposures-v1",
+  "schema_version": 1
+}

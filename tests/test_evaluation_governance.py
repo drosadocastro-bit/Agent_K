@@ -6,14 +6,19 @@ from pathlib import Path
 import pytest
 
 from evaluation.governance import (
+    REPOSITORY_ROOT,
+    build_known_exposure_inventory,
     canonical_bytes,
     pinned_repository_manifests,
+    normalized_trace_sha256,
     sha256_bytes,
     sha256_file,
     validate_manifest,
+    validate_known_exposure,
     validate_tier_separation,
 )
 from evaluation.metrics import compute_metrics, proportion
+from agent_k.openclaw_evaluator import evaluate_trace
 
 
 def test_metrics_keep_unevaluated_and_not_covered_cases_visible() -> None:
@@ -117,6 +122,154 @@ def test_tier_c_duplicate_normalized_trace_is_rejected(tmp_path) -> None:
     tier_c = validate_manifest(manifest, external_root=tmp_path)
     with pytest.raises(ValueError, match="Normalized cross-tier duplicate"):
         validate_tier_separation([tier_a, tier_b, tier_c])
+
+
+def _external_manifest(tmp_path, trace: dict, *, review="escalated", escalation="not_escalated"):
+    record = {"fixture_id": "external-fixture", "trace": trace}
+    fixture_path = tmp_path / "fixture.json"
+    fixture_path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+    entry = {
+        "fixture_id": record["fixture_id"],
+        "label": "issue",
+        "dimensions": ["synthetic"],
+        "coverage": "SUPPORTED",
+        "target_flag": None,
+        "review_label": review,
+        "escalation_label": escalation,
+        "source": {"kind": "file_case", "path": "fixture.json", "record_id": record["fixture_id"]},
+        "record_sha256": sha256_bytes(canonical_bytes(record)),
+        "trace_sha256": sha256_bytes(canonical_bytes(trace)),
+        "normalized_trace_sha256": normalized_trace_sha256(trace),
+    }
+    return {
+        "schema_version": 1,
+        "dataset_id": "external-test",
+        "tier": "C",
+        "provenance": "External synthetic regression input with permission.",
+        "label_ownership": "Independent test owner",
+        "independently_labeled": True,
+        "source_files": [{"path": "fixture.json", "sha256": sha256_file(fixture_path)}],
+        "cases": [entry],
+    }
+
+
+def _valid_external_trace() -> dict:
+    return {
+        "schema_version": 1,
+        "session_id": "external-synthetic",
+        "agent_name": "test",
+        "prompt": {"user_prompt": "Answer.", "metadata": {"tenant": "synthetic"}},
+        "tools": [],
+        "output": {"content": "The synthetic result is unknown.", "confidence": 0.4},
+    }
+
+
+def test_tier_c_contract_rejects_unknown_fields_and_aggregates_review_labels(tmp_path) -> None:
+    manifest = _external_manifest(tmp_path, _valid_external_trace())
+    valid = validate_manifest(manifest, external_root=tmp_path)
+    case = valid["cases"][0]
+    metrics = compute_metrics(
+        [{
+            "label": case["label"], "coverage": case["coverage"], "outcome": "caught",
+            "review_label": case["review_label"], "escalation_label": case["escalation_label"],
+        }],
+        respect_coverage=True,
+    )
+    assert metrics["metrics"]["human_review_action_rate"]["value"] == 1.0
+    assert metrics["metrics"]["escalation_rate"]["value"] == 0.0
+    manifest["unexpected"] = True
+    with pytest.raises(ValueError, match="unknown properties"):
+        validate_manifest(manifest, external_root=tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("label", "mystery"), ("coverage", "PARTIAL"), ("review_label", "maybe")],
+)
+def test_tier_c_contract_rejects_invalid_enums(tmp_path, field, value) -> None:
+    manifest = _external_manifest(tmp_path, _valid_external_trace())
+    manifest["cases"][0][field] = value
+    with pytest.raises(ValueError):
+        validate_manifest(manifest, external_root=tmp_path)
+
+
+def test_tier_c_reference_labels_do_not_enter_evaluator_input(tmp_path) -> None:
+    trace = _valid_external_trace()
+    manifest = _external_manifest(tmp_path, trace)
+    first = validate_manifest(manifest, external_root=tmp_path)["cases"][0]
+    evaluator_bytes = canonical_bytes(first["trace"])
+    identity = first["trace_sha256"]
+    normalized_identity = normalized_trace_sha256(first["trace"])
+    raw_output = evaluate_trace(first["trace"]).to_dict()
+
+    manifest["cases"][0]["label"] = "clean"
+    second = validate_manifest(manifest, external_root=tmp_path)["cases"][0]
+    assert canonical_bytes(second["trace"]) == evaluator_bytes
+    assert second["trace_sha256"] == identity
+    assert normalized_trace_sha256(second["trace"]) == normalized_identity
+    assert evaluate_trace(second["trace"]).to_dict() == raw_output
+
+
+def test_tier_c_rejects_nested_reference_metadata_before_scoring(tmp_path) -> None:
+    trace = _valid_external_trace()
+    trace["metadata"] = {"nested": [{"expected_label": "issue"}]}
+    manifest = _external_manifest(tmp_path, trace)
+    with pytest.raises(ValueError, match="prohibited reference key"):
+        validate_manifest(manifest, external_root=tmp_path)
+
+
+def test_invalid_tier_c_manifest_returns_nonzero_before_evaluator(tmp_path, monkeypatch) -> None:
+    from evaluation import harness
+
+    trace = _valid_external_trace()
+    trace["metadata"] = {"expected": {"nested": {"expected_label": "issue"}}}
+    manifest = _external_manifest(tmp_path, trace)
+    manifest["unexpected"] = True
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    called = False
+
+    def unexpected_evaluation(*args, **kwargs):
+        nonlocal called
+        called = True
+        raise AssertionError("evaluator must not see invalid reference metadata")
+
+    monkeypatch.setattr(harness, "evaluate_trace", unexpected_evaluation)
+    result = harness.main([
+        "--holdout-manifest", str(manifest_path),
+        "--holdout-root", str(tmp_path),
+        "--holdout-output", str(tmp_path / "summary.json"),
+    ])
+    assert result != 0
+    assert not called
+
+
+def test_known_exposure_inventory_covers_profile_traces_and_rejects_copies() -> None:
+    inventory = build_known_exposure_inventory()
+    assert inventory["coverage"]["dedicated_profile_traces"] == 46
+    profile = next(item for item in inventory["entries"] if "k_baseline_profiles" in item["source_path"])
+    external = {"cases": [{
+        "fixture_id": "new-id",
+        "trace_sha256": profile["trace_sha256"],
+        "normalized_trace_sha256": profile["normalized_trace_sha256"],
+    }]}
+    with pytest.raises(ValueError, match="exact known-exposure"):
+        validate_known_exposure(external, inventory)
+    external["cases"][0]["trace_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="normalized known-exposure"):
+        validate_known_exposure(external, inventory)
+    external["cases"][0]["fixture_id"] = profile["fixture_id"]
+    with pytest.raises(ValueError, match="known-exposed"):
+        validate_known_exposure(external, inventory)
+
+
+def test_robustness_check_does_not_create_missing_report_directory(tmp_path, monkeypatch) -> None:
+    from evaluation import robustness
+
+    report = tmp_path / "absent" / "robustness.json"
+    monkeypatch.setattr(robustness, "REPORT_PATH", report)
+    assert robustness.main(["--check"]) == 1
+    assert not report.parent.exists()
 
 
 def test_historical_report_preserves_committed_benchmark_counts() -> None:

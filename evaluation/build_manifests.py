@@ -9,6 +9,8 @@ from evaluation.governance import (
     REPOSITORY_ROOT,
     TIER_A_MANIFEST,
     TIER_B_MANIFEST,
+    EXPOSURE_INVENTORY,
+    build_known_exposure_inventory,
     build_tier_a_manifest,
     build_tier_b_manifest,
     pinned_repository_manifests,
@@ -42,8 +44,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         expected_a = build_tier_a_manifest()
         expected_b = build_tier_b_manifest()
+        expected_exposures = build_known_exposure_inventory()
         _check_or_write(REPOSITORY_ROOT / TIER_A_MANIFEST, expected_a, write=write)
         _check_or_write(REPOSITORY_ROOT / TIER_B_MANIFEST, expected_b, write=write)
+        _check_or_write(REPOSITORY_ROOT / EXPOSURE_INVENTORY, expected_exposures, write=write)
         manifests = pinned_repository_manifests()
         tier_a = validate_manifest(manifests[0])
         tier_b = validate_manifest(manifests[1])

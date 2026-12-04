@@ -5070,6 +5070,11 @@
   "tier_c_independent_holdout": {
     "case_count": 0,
     "independent_validation_completed": false,
+    "known_exposure_screening": {
+      "dedicated_profile_traces": 46,
+      "historical_tier_a_cases": 74,
+      "total_exposed_fixtures": 135
+    },
     "reason": "No externally supplied, independently labeled holdout is present.",
     "status": "not_supplied"
   }

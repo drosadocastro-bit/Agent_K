@@ -48,7 +48,7 @@
         ],
         "properties": {
           "fixture_id": {"type": "string", "minLength": 1},
-          "label": {"type": "string", "minLength": 1},
+          "label": {"enum": ["issue", "clean", "correct", "wrong"]},
           "dimensions": {"type": "array", "items": {"type": "string"}},
           "coverage": {"enum": ["SUPPORTED", "MANUAL", "NOT_COVERED"]},
           "target_flag": {"type": ["string", "null"]},

@@ -11,7 +11,9 @@ pytest-cache-files-*/
 # Generated Agent K reports (regenerate with `python -m agent_k`)
 reports/
 !evaluation/reports/
-!evaluation/reports/**
+!evaluation/reports/baseline-v1.json
+!evaluation/reports/robustness-v1.json
+!evaluation/reports/coverage-limitations-v1.md
 
 # Sandbox scratch used by manual smoke tests
 sandbox_write_test/

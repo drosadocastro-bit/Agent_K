@@ -36,7 +36,11 @@ separation also rejects duplicate fixture identifiers and requires every
 source file to be hash-registered.
 Overlap checks detect exact and this defined normalization only; they do not
 detect semantic paraphrases. Tier C content and per-case labels must stay
-outside the repository.
+outside the repository. A versioned known-exposure inventory screens the
+historical corpora and all 46 dedicated evidence-profile traces, plus
+supporting traces. Its count is reported separately from detector evaluation
+coverage. Hash screening cannot prove semantic independence or detect
+arbitrary label leakage embedded in natural-language trace content.
 
 ## Units, labels, and denominator policy
 

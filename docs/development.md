@@ -67,7 +67,10 @@ replay. The protocol and denominator rules are in
 
 Tier A is the preserved historical 26-trace benchmark and 48-case profile
 matrix. Tier B contains visible synthetic development fixtures. Tier C is an
-ingestion interface only; no independent holdout is checked in. Use the
+ingestion interface only; no independent holdout is checked in. Its boundary
+enforces the strict manifest schema, screens the versioned known-exposure
+inventory (including all 46 dedicated profile traces), and rejects reference
+labels nested in trace metadata. Use the
 optional `--holdout-manifest`, `--holdout-root`, and `--holdout-output`
 arguments documented in the protocol only for externally supplied,
 independently labeled data. Keep Tier C inputs and aggregate output outside

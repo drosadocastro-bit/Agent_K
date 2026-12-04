@@ -313,8 +313,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     report = build_robustness_report()
     rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     if args.write:
+        REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
         REPORT_PATH.write_text(rendered, encoding="utf-8", newline="\n")
         print(f"Wrote {REPORT_PATH.relative_to(REPOSITORY_ROOT)}")
     else:

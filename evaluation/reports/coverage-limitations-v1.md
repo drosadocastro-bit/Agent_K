@@ -6,6 +6,7 @@
 - Cross-domain evidence fixtures: 48; 6 SUPPORTED, 8 MANUAL, 34 NOT_COVERED.
 - Tier B development cases: 17; coverage {'NOT_COVERED': 10, 'SUPPORTED': 7}.
 - Tier C: no external holdout supplied; independent validation was not performed.
+- Known-exposure screen: 135 fixtures inventoried, including 46 dedicated profile traces; this is not detector evaluation coverage.
 
 ## Capability boundaries
 
