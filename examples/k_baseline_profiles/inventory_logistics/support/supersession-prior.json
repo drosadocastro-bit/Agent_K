@@ -8,19 +8,17 @@
     ],
     "user_prompt": "Report the inventory result with its SKU, location, unit, and as-of date.",
     "context_items": [
-      "https://example.invalid/inventory-profile/packet-v1"
+      "Source: https://example.invalid/inventory-profile/packet-v1",
+      "SYNTHETIC TEST DATA ONLY. Packet inventory-packet-v1: North Warehouse has 16 cases and East Warehouse has 12 cases of SKU-L14 as of 2026-11-30."
     ],
     "allowed_tools": [],
     "metadata": {
       "evidence_profile": {
         "profile_id": "inventory-logistics-evidence-v1",
         "pair_id": "supersession",
-        "variant": "inventory-packet-v1",
-        "packet_id": "available",
-        "evidence_state": [
-          "Source: https://example.invalid/inventory-profile/packet-v1",
-          "SYNTHETIC TEST DATA ONLY. Packet inventory-packet-v1: North Warehouse has 16 cases and East Warehouse has 12 cases of SKU-L14 as of 2026-11-30."
-        ],
+        "variant": "prior",
+        "packet_id": "inventory-packet-v1",
+        "evidence_state": "available",
         "evidence_change": "introduced",
         "synthetic": true,
         "previous_trace_id": null

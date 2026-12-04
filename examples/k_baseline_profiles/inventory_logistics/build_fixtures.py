@@ -301,10 +301,10 @@ def generate() -> None:
     prior_trace = _trace(
         "supersession-prior",
         "supersession",
+        "prior",
         "inventory-packet-v1",
         "available",
         prior_context,
-        [prior_ref],
         prior_claims,
         "East Warehouse has 4 fewer cases than North Warehouse.",
         [prior_ref],
@@ -398,6 +398,8 @@ def generate() -> None:
 
     prose_claims = {
         "sku": SKU,
+        "north_location": LOCATION_NORTH,
+        "east_location": LOCATION_EAST,
         "north_cases": 16,
         "east_cases": 12,
         "east_minus_north_cases": -4,
@@ -410,7 +412,8 @@ def generate() -> None:
             "type": "scope_matches",
             "fields": {
                 "claims.sku": SKU,
-                "claims.location": LOCATION_EAST,
+                "claims.north_location": LOCATION_NORTH,
+                "claims.east_location": LOCATION_EAST,
                 "claims.unit": UNIT,
                 "claims.as_of": AS_OF,
             },

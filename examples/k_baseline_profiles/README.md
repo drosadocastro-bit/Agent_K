@@ -57,3 +57,6 @@ It does not infer whether an operational source is authoritative, perform
 unit conversion, normalize timestamps, detect natural-language
 contradictions, or validate live inventory. Those remain unsupported or
 manual. All fixtures are synthetic and static.
+
+Recorded offline validation results, the default-CLI comparison, and known
+limitations are in `inventory_logistics/VALIDATION.md`.
