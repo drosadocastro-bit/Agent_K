@@ -8,7 +8,7 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 ## Audit Baseline
 
 - Command: `py -3.13 -m pytest -ra`
-- Result: `134 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
+- Result: `136 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
 - Benchmark: `benchmarks/measure_accuracy.py --check` matched committed generated results
 - Packaging smoke: wheel built with `--no-build-isolation`, installed into a
   temporary target, and imported as version `0.1.0`; sdist and cross-platform
@@ -90,8 +90,9 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Severity: high for general reliability claims
 - Area: benchmark maturity
 - What was found: the checked-in corpus is hand-written, and profile results
-  are synthetic fixture-harness validation. There is no independently labeled
-  representative holdout, property-based/fuzz campaign, or stated false
+  are synthetic fixture-harness validation. A bounded seeded parser-mutation
+  regression test exists, but there is no independently labeled representative
+  holdout, sustained property-based/fuzz campaign, or stated false
   positive/negative target.
 - Why it matters: passing tests and fixture replays do not estimate field
   reliability or establish generalization.

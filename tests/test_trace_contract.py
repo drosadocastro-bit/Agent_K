@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+import random
 
 import pytest
 
@@ -100,6 +101,37 @@ def test_trace_parser_rejects_cyclic_python_objects() -> None:
 
     with pytest.raises(ValueError, match="cyclic object reference"):
         trace_from_dict(trace)
+
+
+def test_seeded_malformed_trace_mutations_fail_closed() -> None:
+    rng = random.Random(0xA63E17)
+
+    def arbitrary_json(depth: int = 0):
+        if depth >= 5:
+            return rng.choice([None, True, False, -1, 0.5, "text"])
+        kind = rng.randrange(5)
+        if kind == 0:
+            return [arbitrary_json(depth + 1) for _ in range(rng.randrange(4))]
+        if kind == 1:
+            return {
+                f"k{index}": arbitrary_json(depth + 1)
+                for index in range(rng.randrange(4))
+            }
+        return rng.choice([None, True, False, -3, 0.25, "value"])
+
+    fields = ("session_id", "agent_name", "prompt", "tools", "output", "metadata")
+    for _ in range(300):
+        candidate = _trace()
+        candidate[rng.choice(fields)] = arbitrary_json()
+        try:
+            parsed = trace_from_dict(candidate)
+        except ValueError:
+            continue
+
+        assert parsed.schema_version == 1
+        assert isinstance(parsed.session_id, str) and parsed.session_id.strip()
+        assert parsed.output is not None
+        assert isinstance(parsed.output.content, str)
 
 
 def test_eval_trace_rejects_nonstandard_json_constant(tmp_path, capsys) -> None:

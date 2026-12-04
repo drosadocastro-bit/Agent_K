@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -56,6 +57,26 @@ def test_completed_capture_reuses_session_id_without_overwriting_artifacts(tmp_p
 
     assert artifact_paths[0] != artifact_paths[1]
     assert all(path.is_file() for path in artifact_paths)
+
+
+def test_concurrent_capture_runs_keep_unique_artifacts_and_report_entries(tmp_path) -> None:
+    base_dir = tmp_path / "artifacts"
+    capture = OpenClawCapture(base_dir=base_dir)
+
+    def run_capture(index: int) -> Path:
+        session_id = f"parallel-{index}"
+        capture.before_agent_start(session_id, user_prompt="Say hello.")
+        result = capture.agent_end(session_id, output="Hello.", confidence=0.5)
+        return Path(result.artifacts.trace_path)
+
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        trace_paths = list(executor.map(run_capture, range(12)))
+
+    report_log = (base_dir / "report_log.md").read_text(encoding="utf-8")
+    assert len(set(trace_paths)) == 12
+    assert all(path.is_file() for path in trace_paths)
+    assert report_log.count("## Session") == 12
+    assert all(f"parallel-{index}" in report_log for index in range(12))
 
 
 def test_direct_trace_store_rejects_existing_session_artifacts(tmp_path) -> None:
