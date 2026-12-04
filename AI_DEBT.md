@@ -10,11 +10,12 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Command: `py -3.13 -m pytest -ra`
 - Result: `138 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
 - Benchmark: `benchmarks/measure_accuracy.py --check` matched committed generated results
-- Packaging smoke: wheel built with `--no-build-isolation`, installed into a
-  temporary target, and imported as version `0.1.0`; sdist and cross-platform
-  install coverage remain untested.
+- Packaging smoke: on Windows/Python 3.13, built wheel and source distribution
+  with pinned tools and installed both into clean virtual environments; each
+  ran `eval-trace` outside the checkout. The expanded CI matrix is configured
+  but still needs remote validation.
 - Runtime dependencies: none
-- Dev dependencies: `pytest>=9.0.0`
+- Dev dependencies: `pytest==9.2.0`
 - The package evaluator does not execute trace content. The example profile
   runner starts the fixed `python -m agent_k eval-trace` command with
   `subprocess.run`, `shell=False`, and a 30-second timeout.
@@ -88,11 +89,14 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Status: open
 - Severity: medium
 - Area: packaging / supply chain
-- What was found: a local wheel smoke passed, but build dependencies and CI
-  actions are not fully pinned; sdist and install smoke coverage across the
-  claimed platform matrix are absent.
-- Fix: pin build inputs/actions and exercise immutable wheel/sdist artifacts in
-  clean environments on the supported matrix.
+- What was found: direct build frontend/backend, pytest, pip, and CI action
+  versions are pinned. A local wheel/sdist smoke passed, and CI is configured
+  to repeat it across the supported OS/Python matrix.
+- Remaining: dependency hashes/signatures and repeated artifact-hash comparison
+  are not in place, so bit-for-bit reproducibility and release provenance are
+  not established.
+- Fix: introduce a reviewed hash lock and compare independently rebuilt,
+  immutable release artifacts before claiming reproducible builds.
 
 ### AK-D10: No Authenticated Service Boundary
 
