@@ -13,7 +13,8 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Packaging verification: Windows/Python 3.13 matched wheel and normalized
   sdist hashes across two clean builds; both artifacts installed in clean
   virtual environments and ran `eval-trace`. Hash-locked bootstrap/build/test
-  inputs and the expanded CI matrix are in place; remote validation is pending.
+  inputs are retained. Draft PR #13's hosted CI passed all six test jobs,
+  six packaging jobs, and the wheel gate on Ubuntu/Windows and Python 3.11–3.13.
 - Runtime dependencies: none
 - Dev dependencies: `pytest==9.2.0`
 - The package evaluator does not execute trace content. The example profile
