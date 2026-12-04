@@ -121,4 +121,6 @@ def test_maintenance_profile_runner_reports_evidence_separately(tmp_path):
                 "correct_accepted",
                 "wrong_rejected",
             }
-    assert (output / "summary.md").is_file()
+    markdown = (output / "summary.md").read_text(encoding="utf-8")
+    assert "Numeric comparisons check the declared relation only" in markdown
+    assert "SKU, location" not in markdown

@@ -174,9 +174,9 @@ def _render_markdown(summary: dict[str, Any]) -> str:
         "",
         "## Limits",
         "",
-        "- Exact string equality is used for SKU, location, unit, and date scope; no unit conversion or date normalization is performed.",
-        "- The conflict check validates the declared evidence state and expected decision; it does not independently establish source authority.",
-        "- Supersession checks inspect explicit packet metadata and claim changes, not source authenticity.",
+        "- Scope strings, units, and time windows are checked only by the declared profile; no implicit conversion or normalization is performed.",
+        "- Numeric comparisons check the declared relation only; they do not establish an operational threshold or safety policy.",
+        "- Conflict and supersession checks rely on declared evidence state and packet metadata, not independently established authority or authenticity.",
         "- Prose consistency remains MANUAL.",
         "",
     ]
