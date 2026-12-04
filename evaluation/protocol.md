@@ -34,6 +34,12 @@ NFKC, case-fold text, and collapse whitespace. Source-file hashes normalize
 CRLF/CR to LF so manifests validate on Windows and Unix checkouts. Tier
 separation also rejects duplicate fixture identifiers and requires every
 source file to be hash-registered.
+Draft 2020-12 numeric equality is used for `schema_version`: finite JSON
+numbers mathematically equal to `1`, including `1.0`, are accepted, but
+booleans are rejected. `provenance` and `label_ownership` must contain
+non-whitespace text; schema `\\S` and runtime `.strip()` enforce this.
+Runtime adds semantic checks not represented in JSON Schema, such as safe
+path resolution, hashes, tier constraints, and Tier C metadata admission.
 Overlap checks detect exact and this defined normalization only; they do not
 detect semantic paraphrases. Tier C content and per-case labels must stay
 outside the repository. A versioned known-exposure inventory screens the
@@ -41,6 +47,14 @@ historical corpora and all 46 dedicated evidence-profile traces, plus
 supporting traces. Its count is reported separately from detector evaluation
 coverage. Hash screening cannot prove semantic independence or detect
 arbitrary label leakage embedded in natural-language trace content.
+Tier C metadata uses a fail-closed admission policy. The only supported metadata
+keys are `route`, `model`, `evidence_source`, `k_baseline`, and
+`evidence_profile`; the latter two use explicit nested field and scalar
+contracts, including observations. Unknown keys and nested structures are
+rejected without sanitizing the submitted trace. Reference fields including
+`label`, `review_label`, `escalation_label`, `target_flag`, expected flags,
+scores, and verdicts belong in the manifest, never trace metadata. Natural-
+language leakage and semantic disguises cannot be comprehensively detected.
 
 ## Units, labels, and denominator policy
 

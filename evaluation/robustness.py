@@ -12,7 +12,7 @@ import sys
 import tempfile
 from typing import Any, Callable
 
-from evaluation.governance import REPOSITORY_ROOT, normalized_trace_sha256
+from evaluation.governance import REPOSITORY_ROOT, normalized_trace_sha256, read_json
 
 _SOURCE_PATH = str(REPOSITORY_ROOT / "src")
 if _SOURCE_PATH not in sys.path:
@@ -310,21 +310,69 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--write", action="store_true")
     group.add_argument("--check", action="store_true")
+    group.add_argument(
+        "--exercise",
+        action="store_true",
+        help="Run file-backed checks and compare their deterministic report without writing it.",
+    )
     args = parser.parse_args(argv)
-    report = build_robustness_report()
-    rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
-    if args.write:
-        REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        REPORT_PATH.write_text(rendered, encoding="utf-8", newline="\n")
-        print(f"Wrote {REPORT_PATH.relative_to(REPOSITORY_ROOT)}")
-    else:
-        if not REPORT_PATH.is_file() or REPORT_PATH.read_text(encoding="utf-8") != rendered:
+    if args.check or not (args.write or args.exercise):
+        try:
+            report = read_json(REPORT_PATH)
+        except (OSError, ValueError) as exc:
+            print(f"Robustness report unavailable or invalid: {exc}", file=sys.stderr)
+            return 1
+        if not isinstance(report, dict):
+            print("Robustness report must be a JSON object.", file=sys.stderr)
+            return 1
+        checks = report.get("explicit_checks")
+        mutations = report.get("mutation_results")
+        summary = report.get("summary")
+        seed = report.get("seed")
+        if (
+            report.get("protocol_version") != 1
+            or not isinstance(checks, list)
+            or len(checks) != 19
+            or any(not isinstance(item, dict) or item.get("status") != "passed" for item in checks)
+            or not isinstance(mutations, dict)
+            or not isinstance(summary, dict)
+            or not isinstance(seed, dict)
+            or seed.get("decimal") != SEED
+            or any(
+                type(mutations.get(key)) is not int
+                for key in (
+                    "rejected",
+                    "accepted_and_invariants_checked",
+                    "unexpected_exceptions_or_invariant_failures",
+                )
+            )
+            or mutations.get("rejected", 0) + mutations.get("accepted_and_invariants_checked", 0)
+            + mutations.get("unexpected_exceptions_or_invariant_failures", 0) != MUTATION_COUNT
+            or summary.get("status") != "PASS"
+            or summary.get("mutations_unexpected") != 0
+        ):
             print(
-                "Robustness report changed; review results and run with --write.",
+                "Robustness report failed read-only contract checks; run --exercise "
+                "or review with --write.",
                 file=sys.stderr,
             )
             return 1
         print(f"Robustness report matches: {REPORT_PATH.relative_to(REPOSITORY_ROOT)}")
+    else:
+        report = build_robustness_report()
+        rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
+        if args.write:
+            REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+            REPORT_PATH.write_text(rendered, encoding="utf-8", newline="\n")
+            print(f"Wrote {REPORT_PATH.relative_to(REPOSITORY_ROOT)}")
+        elif not REPORT_PATH.is_file() or REPORT_PATH.read_text(encoding="utf-8") != rendered:
+            print(
+                "Robustness report changed; review results and regenerate with --write.",
+                file=sys.stderr,
+            )
+            return 1
+        else:
+            print(f"Full robustness exercise matches: {REPORT_PATH.relative_to(REPOSITORY_ROOT)}")
     print(
         f"explicit={report['summary']['explicit_passed']}/"
         f"{report['limits']['explicit_checks']}, "

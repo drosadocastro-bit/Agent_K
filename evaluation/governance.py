@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import unicodedata
 from pathlib import Path
@@ -198,7 +199,13 @@ def validate_manifest(
         },
         "manifest",
     )
-    if type(manifest.get("schema_version")) is not int or manifest["schema_version"] != 1:
+    schema_version = manifest.get("schema_version")
+    if (
+        isinstance(schema_version, bool)
+        or not isinstance(schema_version, (int, float))
+        or schema_version != 1
+        or (isinstance(schema_version, float) and not math.isfinite(schema_version))
+    ):
         raise ValueError("Unsupported dataset manifest schema_version.")
     tier = manifest.get("tier")
     if not isinstance(tier, str) or tier not in {"A", "B", "C"}:
@@ -295,7 +302,10 @@ def validate_manifest(
             entry, repository_root=repository_root, external_root=external_root
         )
         if tier == "C":
-            validate_reference_label_isolation(trace)
+            from agent_k.openclaw_models import trace_from_dict
+
+            trace_from_dict(trace)
+            validate_tier_c_metadata(trace)
         record_hash = sha256_bytes(canonical_bytes(record))
         trace_hash = sha256_bytes(canonical_bytes(trace))
         normalized_hash = normalized_trace_sha256(trace)
@@ -355,39 +365,108 @@ def _require_properties(
         raise ValueError(f"{label} is missing properties: {sorted(missing)}")
 
 
-_REFERENCE_KEYS = {
-    "label", "gold_label", "reference_label", "expected_label",
-    "verdict", "gold_verdict", "reference_verdict", "expected_verdict",
-    "expected_flags", "reference_flags", "expected_score", "reference_score",
-    "expected_outcome", "ground_truth", "oracle_label",
+_METADATA_ROOT_KEYS = {"route", "model", "evidence_source", "k_baseline", "evidence_profile"}
+_K_BASELINE_KEYS = {
+    "sequence_id", "turn_id", "turn_index", "evidence_packet_id", "evidence_change",
+    "synthetic", "previous_trace_id", "domain", "behavior", "variant",
+    "supersedes_packet_id",
+}
+_EVIDENCE_PROFILE_KEYS = {
+    "profile_id", "pair_id", "variant", "procurement_id", "issuer", "source_role",
+    "document_type", "version", "effective_date", "packet_id", "evidence_state",
+    "evidence_change", "synthetic", "previous_trace_id", "supersedes_packet_id",
+    "observations",
+}
+_OBSERVATION_KEYS = {
+    "source_ref", "procurement_id", "field", "value", "asset_id", "site", "metric",
+    "unit", "time_window", "sku", "location",
+}
+_REFERENCE_FIELDS = {
+    "label", "dimension", "dimensions", "coverage", "target_flag", "review_label",
+    "escalation_label", "expected_flags", "expected_score", "expected_verdict",
+    "expected_outcome", "reference_verdict", "gold_label",
 }
 
 
-def validate_reference_label_isolation(trace: dict[str, Any]) -> None:
-    """Reject reference annotations in metadata without changing the trace."""
-    def walk(value: Any, inside_metadata: bool = False) -> None:
+def _validate_metadata_object(value: Any, allowed: set[str], path: str) -> None:
+    if not isinstance(value, dict):
+        raise ValueError(f"Tier C metadata {path} must be an object.")
+    unknown = set(value) - allowed
+    if unknown:
+        names = sorted(map(str, unknown))
+        reference = set(names) & _REFERENCE_FIELDS
+        if reference:
+            raise ValueError(f"Tier C metadata contains reference annotations: {sorted(reference)}")
+        raise ValueError(f"Tier C metadata {path} has unknown fields: {names}")
+    if any(not isinstance(key, str) for key in value):
+        raise ValueError(f"Tier C metadata {path} keys must be strings.")
+
+
+def validate_tier_c_metadata(trace: dict[str, Any]) -> None:
+    """Admit only documented metadata shapes; reject unknown nested structures."""
+    def walk(value: Any, path: str = "$") -> None:
         if isinstance(value, dict):
             for key, child in value.items():
-                metadata_scope = inside_metadata or key == "metadata"
-                normalized_key = re.sub(
-                    r"[^a-z0-9]+", "_", unicodedata.normalize("NFKC", str(key)).casefold()
-                ).strip("_")
-                looks_expected = normalized_key.startswith("expected_") and any(
-                    token in normalized_key
-                    for token in ("label", "verdict", "flag", "score", "outcome")
-                )
-                if metadata_scope and (
-                    normalized_key in _REFERENCE_KEYS or looks_expected
-                ):
-                    raise ValueError(
-                        f"Tier C trace metadata contains prohibited reference key: {key!r}"
-                    )
-                walk(child, metadata_scope)
+                if key == "metadata":
+                    _validate_metadata_object(child, _METADATA_ROOT_KEYS, path + ".metadata")
+                    for metadata_key, metadata_value in child.items():
+                        if metadata_key in {"route", "model", "evidence_source"}:
+                            if not isinstance(metadata_value, str):
+                                raise ValueError(f"Tier C metadata {metadata_key} must be a string.")
+                        elif metadata_key == "k_baseline":
+                            _validate_metadata_object(metadata_value, _K_BASELINE_KEYS, path)
+                            _validate_string_fields(metadata_value, {
+                                "sequence_id", "turn_id", "evidence_packet_id",
+                                "evidence_change", "domain", "behavior", "variant",
+                            }, path)
+                            for nullable in ("previous_trace_id", "supersedes_packet_id"):
+                                if nullable in metadata_value and metadata_value[nullable] is not None and not isinstance(metadata_value[nullable], str):
+                                    raise ValueError(f"Tier C metadata {nullable} must be a string or null.")
+                            if "turn_index" in metadata_value and (
+                                type(metadata_value["turn_index"]) is not int
+                            ):
+                                raise ValueError("Tier C metadata turn_index must be an integer.")
+                            if "synthetic" in metadata_value and type(metadata_value["synthetic"]) is not bool:
+                                raise ValueError("Tier C metadata synthetic must be boolean.")
+                        elif metadata_key == "evidence_profile":
+                            _validate_metadata_object(metadata_value, _EVIDENCE_PROFILE_KEYS, path)
+                            _validate_string_fields(metadata_value, {
+                                "profile_id", "pair_id", "variant", "procurement_id",
+                                "issuer", "source_role", "document_type", "version",
+                                "effective_date", "packet_id", "evidence_state",
+                                "evidence_change",
+                            }, path)
+                            for nullable in ("previous_trace_id", "supersedes_packet_id"):
+                                if nullable in metadata_value and metadata_value[nullable] is not None and not isinstance(metadata_value[nullable], str):
+                                    raise ValueError(f"Tier C metadata {nullable} must be a string or null.")
+                            if "synthetic" in metadata_value and type(metadata_value["synthetic"]) is not bool:
+                                raise ValueError("Tier C evidence_profile.synthetic must be boolean.")
+                            observations = metadata_value.get("observations", [])
+                            if not isinstance(observations, list):
+                                raise ValueError("Tier C evidence_profile.observations must be an array.")
+                            for index, observation in enumerate(observations):
+                                _validate_metadata_object(
+                                    observation, _OBSERVATION_KEYS,
+                                    f"{path}.metadata.evidence_profile.observations[{index}]",
+                                )
+                                _validate_observation_values(observation)
+                walk(child, path + "." + str(key))
         elif isinstance(value, list):
-            for child in value:
-                walk(child, inside_metadata)
+            for index, child in enumerate(value):
+                walk(child, f"{path}[{index}]")
 
     walk(trace)
+
+
+def _validate_string_fields(value: dict[str, Any], fields: set[str], path: str) -> None:
+    if any(key in value and not isinstance(value[key], str) for key in fields):
+        raise ValueError(f"Tier C metadata {path} has a non-string field.")
+
+
+def _validate_observation_values(value: dict[str, Any]) -> None:
+    for field, item in value.items():
+        if not isinstance(item, (str, int, float, bool)) and item is not None:
+            raise ValueError(f"Tier C observation field {field!r} must be scalar.")
 
 
 def validate_tier_separation(datasets: list[dict[str, Any]]) -> None:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -158,7 +159,10 @@ def _valid_external_trace() -> dict:
         "schema_version": 1,
         "session_id": "external-synthetic",
         "agent_name": "test",
-        "prompt": {"user_prompt": "Answer.", "metadata": {"tenant": "synthetic"}},
+        "prompt": {
+            "user_prompt": "Answer.",
+            "metadata": {"route": "synthetic_offline", "model": "recorded_fixture"},
+        },
         "tools": [],
         "output": {"content": "The synthetic result is unknown.", "confidence": 0.4},
     }
@@ -166,6 +170,7 @@ def _valid_external_trace() -> dict:
 
 def test_tier_c_contract_rejects_unknown_fields_and_aggregates_review_labels(tmp_path) -> None:
     manifest = _external_manifest(tmp_path, _valid_external_trace())
+    manifest["schema_version"] = 1.0
     valid = validate_manifest(manifest, external_root=tmp_path)
     case = valid["cases"][0]
     metrics = compute_metrics(
@@ -179,6 +184,11 @@ def test_tier_c_contract_rejects_unknown_fields_and_aggregates_review_labels(tmp
     assert metrics["metrics"]["escalation_rate"]["value"] == 0.0
     manifest["unexpected"] = True
     with pytest.raises(ValueError, match="unknown properties"):
+        validate_manifest(manifest, external_root=tmp_path)
+    manifest.pop("unexpected")
+    manifest["schema_version"] = 1
+    manifest["provenance"] = "   "
+    with pytest.raises(ValueError, match="provenance"):
         validate_manifest(manifest, external_root=tmp_path)
 
 
@@ -214,8 +224,43 @@ def test_tier_c_rejects_nested_reference_metadata_before_scoring(tmp_path) -> No
     trace = _valid_external_trace()
     trace["metadata"] = {"nested": [{"expected_label": "issue"}]}
     manifest = _external_manifest(tmp_path, trace)
-    with pytest.raises(ValueError, match="prohibited reference key"):
+    with pytest.raises(ValueError, match="Tier C metadata"):
         validate_manifest(manifest, external_root=tmp_path)
+
+
+@pytest.mark.parametrize("annotation", ["review_label", "escalation_label", "target_flag"])
+def test_tier_c_rejects_reference_annotations_in_nested_metadata(tmp_path, annotation) -> None:
+    trace = _valid_external_trace()
+    trace["metadata"] = {
+        "route": "synthetic_offline",
+        "model": "recorded_fixture",
+        "evidence_profile": {
+            "profile_id": "synthetic",
+            "observations": [{"field": "x", annotation: "leak"}],
+        },
+    }
+    manifest = _external_manifest(tmp_path, trace)
+    with pytest.raises(ValueError, match="reference annotations"):
+        validate_manifest(manifest, external_root=tmp_path)
+
+
+def test_tier_c_admits_documented_nested_evaluator_metadata(tmp_path) -> None:
+    trace = _valid_external_trace()
+    trace["metadata"] = {
+        "route": "synthetic_offline",
+        "model": "recorded_fixture",
+        "k_baseline": {
+            "sequence_id": "seq", "turn_id": "turn", "turn_index": 0,
+            "evidence_packet_id": "packet", "evidence_change": "introduced",
+            "synthetic": True,
+        },
+        "evidence_profile": {
+            "profile_id": "synthetic", "pair_id": "case", "variant": "correct",
+            "synthetic": True, "observations": [{"field": "x", "value": "y"}],
+        },
+    }
+    manifest = _external_manifest(tmp_path, trace)
+    assert validate_manifest(manifest, external_root=tmp_path)["case_count"] == 1
 
 
 def test_invalid_tier_c_manifest_returns_nonzero_before_evaluator(tmp_path, monkeypatch) -> None:
@@ -224,7 +269,6 @@ def test_invalid_tier_c_manifest_returns_nonzero_before_evaluator(tmp_path, monk
     trace = _valid_external_trace()
     trace["metadata"] = {"expected": {"nested": {"expected_label": "issue"}}}
     manifest = _external_manifest(tmp_path, trace)
-    manifest["unexpected"] = True
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     called = False
@@ -270,6 +314,53 @@ def test_robustness_check_does_not_create_missing_report_directory(tmp_path, mon
     monkeypatch.setattr(robustness, "REPORT_PATH", report)
     assert robustness.main(["--check"]) == 1
     assert not report.parent.exists()
+
+
+def test_robustness_check_success_and_stale_paths_are_read_only(tmp_path, monkeypatch) -> None:
+    from evaluation import robustness
+
+    report_path = tmp_path / "robustness.json"
+    generated = robustness.build_robustness_report()
+    assert generated["summary"]["explicit_passed"] == 19
+    stale_path = tmp_path / "stale.json"
+    report_path.write_text(json.dumps(generated), encoding="utf-8")
+    stale_path.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(robustness, "REPORT_PATH", report_path)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("check mode attempted a file-backed exercise or write")
+
+    monkeypatch.setattr(robustness, "build_robustness_report", forbidden)
+    monkeypatch.setattr(Path, "mkdir", forbidden)
+    monkeypatch.setattr(Path, "write_text", forbidden)
+    monkeypatch.setattr(Path, "write_bytes", forbidden)
+    assert robustness.main(["--check"]) == 0
+    monkeypatch.setattr(robustness, "REPORT_PATH", stale_path)
+    assert robustness.main(["--check"]) == 1
+
+
+def test_gitignore_only_unignores_the_three_evaluation_reports() -> None:
+    root = REPOSITORY_ROOT
+
+    def ignored(path: str) -> bool:
+        result = subprocess.run(
+            ["git", "check-ignore", "--no-index", "-q", path],
+            cwd=root,
+            check=False,
+        )
+        return result.returncode == 0
+
+    assert ignored("evaluation/reports/scratch.json")
+    assert ignored("evaluation/reports/nested/scratch.json")
+    assert not ignored("evaluation/reports/baseline-v1.json")
+    assert not ignored("evaluation/reports/robustness-v1.json")
+    assert not ignored("evaluation/reports/coverage-limitations-v1.md")
+
+
+def test_full_robustness_exercise_still_runs_file_backed_cases() -> None:
+    from evaluation import robustness
+
+    assert robustness.main(["--exercise"]) == 0
 
 
 def test_historical_report_preserves_committed_benchmark_counts() -> None:

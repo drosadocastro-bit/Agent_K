@@ -64,6 +64,9 @@ live in `evaluation/`. Run `python -m evaluation.build_manifests --check`,
 robustness results, historical metrics, and the separate evidence-profile
 replay. The protocol and denominator rules are in
 `evaluation/protocol.md`; supported behavior is intentionally narrow.
+`robustness --check` only reads the committed report; run
+`python -m evaluation.robustness --exercise` to execute the file-backed cases
+and compare their deterministic output without rewriting artifacts.
 
 Tier A is the preserved historical 26-trace benchmark and 48-case profile
 matrix. Tier B contains visible synthetic development fixtures. Tier C is an
