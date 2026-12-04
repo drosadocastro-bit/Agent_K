@@ -124,4 +124,5 @@ py -3.13 -m examples.k_baseline_profiles.audit_coverage `
 checked conflicting-evidence decisions using only a declared
 `evidence_state`. It now also validates that structured records differ on a
 declared value within the same scope before the response decision is checked.
-It still does not authenticate or rank sources.
+It still does not authenticate or rank sources. The current coverage snapshot
+is in `COVERAGE_AUDIT.md`.

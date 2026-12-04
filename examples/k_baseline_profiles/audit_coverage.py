@@ -214,6 +214,20 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
+            "### Matrix coverage by behavior",
+            "",
+            "| Behavior | SUPPORTED | MANUAL | NOT COVERED |",
+            "|---|---:|---:|---:|",
+        ]
+    )
+    for behavior, counts in report["matrix"]["by_behavior"].items():
+        lines.append(
+            f"| {behavior} | {counts.get('SUPPORTED', 0)} | {counts.get('MANUAL', 0)} | "
+            f"{counts.get('NOT COVERED', 0)} |"
+        )
+    lines.extend(
+        [
+            "",
             "## Declarative profiles",
             "",
             "| Profile | SUPPORTED | MANUAL | NOT COVERED | Cases |",
@@ -231,6 +245,63 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"| Total | {profile_total.get('SUPPORTED', 0)} | {profile_total.get('MANUAL', 0)} | "
         f"{profile_total.get('NOT COVERED', 0)} | {report['profiles']['case_count']} |"
     )
+    lines.extend(
+        [
+            "",
+            "## Combined case records",
+            "",
+            "Counts are registered rows across packs, not deduplicated scenarios.",
+            "",
+            "| Scope | SUPPORTED | MANUAL | NOT COVERED | Cases |",
+            "|---|---:|---:|---:|---:|",
+        ]
+    )
+    for scope, counts in (
+        ("Matrix", matrix_total),
+        ("Profiles", profile_total),
+        ("All registered rows", report["combined_case_records"]["coverage"]),
+    ):
+        total = (
+            report["combined_case_records"]["case_count"]
+            if scope == "All registered rows"
+            else sum(counts.values())
+        )
+        lines.append(
+            f"| {scope} | {counts.get('SUPPORTED', 0)} | {counts.get('MANUAL', 0)} | "
+            f"{counts.get('NOT COVERED', 0)} | {total} |"
+        )
+    profile_names = list(report["profiles"]["by_profile"])
+    check_types = sorted(
+        {
+            check_type
+            for row in report["profiles"]["by_profile"].values()
+            for check_type in row["check_type_counts"]
+        }
+    )
+    lines.extend(
+        [
+            "",
+            "## Generic check declarations",
+            "",
+            "| Check type | "
+            + " | ".join(profile_names)
+            + " | Total |",
+            "|---|"
+            + "---:|" * (len(profile_names) + 1),
+        ]
+    )
+    for check_type in check_types:
+        counts = [
+            report["profiles"]["by_profile"][name]["check_type_counts"].get(
+                check_type, 0
+            )
+            for name in profile_names
+        ]
+        lines.append(
+            f"| `{check_type}` | "
+            + " | ".join(str(count) for count in counts)
+            + f" | {sum(counts)} |"
+        )
     lines.extend(
         [
             "",
