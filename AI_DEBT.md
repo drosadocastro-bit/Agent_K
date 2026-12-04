@@ -8,7 +8,7 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 ## Audit Baseline
 
 - Command: `py -3.13 -m pytest -ra`
-- Result: `136 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
+- Result: `138 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
 - Benchmark: `benchmarks/measure_accuracy.py --check` matched committed generated results
 - Packaging smoke: wheel built with `--no-build-isolation`, installed into a
   temporary target, and imported as version `0.1.0`; sdist and cross-platform
@@ -20,22 +20,6 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
   `subprocess.run`, `shell=False`, and a 30-second timeout.
 
 ## Open Items
-
-### AK-D1: Duplicate HTTP Runner Plumbing
-
-- Status: open
-- Severity: low
-- Area: maintainability
-- Found in:
-  - `src/agent_k/agents/ollama.py`
-  - `src/agent_k/agents/manatuabon.py`
-- What was found: both live runners still decode provider-specific JSON and
-  shape errors separately, but share host validation, same-origin redirect
-  policy, body limits, and timeout validation in `agents/network.py`.
-- Why it matters: provider-specific parsing can still drift even though the
-  transport boundary is more consistent.
-- Fix: consider a small shared JSON-response helper if it can preserve the
-  provider-specific error contract without adding a runtime dependency.
 
 ### AK-D4: Memory-ID Citations Are Not Grounded
 
@@ -186,3 +170,14 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
   but concurrent service-level quotas are absent; report storage retention and deployment
   isolation remain operator responsibilities; filesystem race resistance is
   not a substitute for OS-level sandboxing.
+
+### AK-C6: Duplicate HTTP Runner JSON Plumbing
+
+- Status: fixed
+- Severity: low
+- Area: maintainability
+- What was found: Ollama and Manatuabon duplicated JSON request encoding,
+  response parsing, finite-number handling, and response-shape checks.
+- Fix applied: added shared `encode_json_body` and `parse_json_response`
+  helpers in `agents/network.py`. Provider-specific exceptions and actionable
+  HTTP/timeout messages remain at the runner boundary.

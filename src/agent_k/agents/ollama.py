@@ -10,15 +10,15 @@ the air-gapped posture of the default offline scoring path.
 
 from __future__ import annotations
 
-import json
 import urllib.error
 import urllib.request
 from typing import Any
 
 from agent_k.agents.base import AgentRunner
 from agent_k.agents.network import (
-    MAX_HTTP_BODY_BYTES,
+    encode_json_body,
     open_bounded_url,
+    parse_json_response,
     read_limited_response,
     validate_agent_host,
     validate_timeout,
@@ -60,11 +60,10 @@ class OllamaRunner(AgentRunner):
 
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         url = f"{self.host}{path}"
-        data = json.dumps(payload, allow_nan=False).encode("utf-8")
-        if len(data) > MAX_HTTP_BODY_BYTES:
-            raise OllamaError(
-                f"Request to {url} exceeds the {MAX_HTTP_BODY_BYTES}-byte limit."
-            )
+        try:
+            data = encode_json_body(payload, url=url)
+        except ValueError as exc:
+            raise OllamaError(str(exc)) from exc
         request = urllib.request.Request(
             url,
             data=data,
@@ -80,11 +79,9 @@ class OllamaRunner(AgentRunner):
             raise OllamaError(f"Could not reach Ollama at {url}: {exc}") from exc
 
         try:
-            parsed = json.loads(body)
-        except json.JSONDecodeError as exc:
-            raise OllamaError(f"Ollama returned non-JSON response from {url}") from exc
-        if not isinstance(parsed, dict):
-            raise OllamaError(f"Ollama returned a non-object JSON response from {url}")
+            parsed = parse_json_response(body, provider="Ollama", url=url)
+        except ValueError as exc:
+            raise OllamaError(str(exc)) from exc
         return parsed
 
     def show_digest(self) -> str | None:
