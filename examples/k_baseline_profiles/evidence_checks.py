@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -11,6 +12,7 @@ SUPPORTED_CHECKS = {
     "claim_equals",
     "scope_matches",
     "subtract",
+    "compare",
     "source_reference_present",
     "decision_for_evidence_state",
     "packet_supersedes_previous",
@@ -84,6 +86,33 @@ def _run_one(
             "Declared integer subtraction matches."
             if passed
             else f"Expected {check['target']} = {check['left']} - {check['right']}.",
+        )
+
+    if check_type == "compare":
+        left = _get_path(answer, check["left"])
+        right = _get_path(answer, check["right"])
+        operator = check.get("operator")
+        comparators = {
+            "lt": lambda a, b: a < b,
+            "le": lambda a, b: a <= b,
+            "gt": lambda a, b: a > b,
+            "ge": lambda a, b: a >= b,
+        }
+        if operator not in comparators:
+            return "NOT COVERED", f"Unsupported comparison operator: {operator!r}."
+        numeric = all(
+            type(value) in {int, float} and math.isfinite(value)
+            for value in (left, right)
+        )
+        expected = check.get("expected")
+        if not numeric or type(expected) is not bool:
+            return "FAIL", "Comparison requires finite numeric values and a boolean expected result."
+        actual = comparators[operator](left, right)
+        passed = actual is expected
+        return (
+            "PASS" if passed else "FAIL",
+            f"{check['left']} {operator} {check['right']} "
+            f"is {actual}; expected {expected}.",
         )
 
     if check_type == "source_reference_present":
