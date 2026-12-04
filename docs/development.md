@@ -1,26 +1,29 @@
 # Development
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install --upgrade --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-pip.lock
+python -m pip install --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-build.txt
+python -m pip install --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-test.lock
+python -m pip install --no-build-isolation --no-deps --editable .
+python -m pip check
 python -m pytest
 python benchmarks/measure_accuracy.py --check
 ```
 
 CI runs tests on Ubuntu and Windows with Python 3.11, 3.12 and 3.13. Its
-package matrix builds both wheel and source distribution using pinned tooling,
-then installs each in a clean virtual environment and runs `eval-trace`
-outside the checkout. The CI actions are pinned to reviewed commit SHAs.
+package matrix builds each wheel and source distribution twice from clean
+source snapshots with `SOURCE_DATE_EPOCH` set, then compares SHA-256 hashes.
+It installs the matching artifacts in clean virtual environments and runs
+`eval-trace` outside the checkout. The CI actions are pinned to reviewed
+commit SHAs.
 After any scorer change, regenerate the benchmark with
 `python benchmarks/measure_accuracy.py --write` and review the diff in
 `benchmarks/RESULTS.md`.
 
-To build and smoke-test the wheel and source distribution locally:
+To repeat the build comparison and smoke-test the wheel and source distribution locally:
 
 ```bash
-python -m pip install --upgrade pip==26.3
-python -m pip install --no-deps --requirement requirements-build.txt
-python -m build --sdist --wheel --no-isolation
-python scripts/smoke_distribution.py
+python scripts/verify_reproducible_distribution.py
 ```
 
 ## Built-in scenarios

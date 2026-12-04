@@ -7,13 +7,13 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 
 ## Audit Baseline
 
-- Command: `py -3.13 -m pytest -ra`
+- Command: `python -m pytest -ra` with Python 3.13 and `requirements-test.lock`
 - Result: `138 passed, 1 skipped` (Windows did not permit creating a directory symlink for the containment test)
 - Benchmark: `benchmarks/measure_accuracy.py --check` matched committed generated results
-- Packaging smoke: on Windows/Python 3.13, built wheel and source distribution
-  with pinned tools and installed both into clean virtual environments; each
-  ran `eval-trace` outside the checkout. The expanded CI matrix is configured
-  but still needs remote validation.
+- Packaging verification: Windows/Python 3.13 matched wheel and normalized
+  sdist hashes across two clean builds; both artifacts installed in clean
+  virtual environments and ran `eval-trace`. Hash-locked bootstrap/build/test
+  inputs and the expanded CI matrix are in place; remote validation is pending.
 - Runtime dependencies: none
 - Dev dependencies: `pytest==9.2.0`
 - The package evaluator does not execute trace content. The example profile
@@ -84,19 +84,24 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
 - Fix: define the intended operational population and thresholds, then evaluate
   on a separately maintained holdout with adversarial and regression cases.
 
-### AK-D9: Build And Release Provenance Is Not Reproducible Yet
+### AK-D9: Release Attestation And Cross-Platform Identity Remain Open
 
 - Status: open
 - Severity: medium
 - Area: packaging / supply chain
-- What was found: direct build frontend/backend, pytest, pip, and CI action
-  versions are pinned. A local wheel/sdist smoke passed, and CI is configured
-  to repeat it across the supported OS/Python matrix.
-- Remaining: dependency hashes/signatures and repeated artifact-hash comparison
-  are not in place, so bit-for-bit reproducibility and release provenance are
-  not established.
-- Fix: introduce a reviewed hash lock and compare independently rebuilt,
-  immutable release artifacts before claiming reproducible builds.
+- What was found: bootstrap pip, build tooling, and test dependencies have
+  SHA-256-locked universal wheels verified against PyPI metadata. CI builds
+  from two clean source snapshots with a commit-derived `SOURCE_DATE_EPOCH`,
+  normalizes sdist metadata, compares wheel/sdist hashes, and smoke-installs
+  the artifacts in each supported OS/Python job. The same comparison passed
+  locally on Windows/Python 3.13.
+- Remaining: this verifies repeated builds within each matrix environment,
+  not cross-platform byte identity. Signed release attestations and provenance
+  are not implemented, and this branch's expanded CI matrix still needs remote
+  validation.
+- Fix: validate the matrix, compare cross-platform artifacts if universal
+  byte identity is required, and add signed build provenance before making
+  release-authenticity claims.
 
 ### AK-D10: No Authenticated Service Boundary
 

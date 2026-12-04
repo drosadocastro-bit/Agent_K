@@ -19,9 +19,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Pin pip
-        run: python -m pip install --upgrade pip==26.3
-      - name: Install
-        run: python -m pip install -e ".[dev]"
+        run: python -m pip install --upgrade --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-pip.lock
+      - name: Install hash-locked build and test tools
+        run: |
+          python -m pip install --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-build.txt
+          python -m pip install --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-test.lock
+      - name: Install package without resolving an isolated build environment
+        run: python -m pip install --no-build-isolation --no-deps --editable .
+      - name: Verify locked dependency closure
+        run: python -m pip check
       - name: Test
         run: python -m pytest
       - name: Benchmark matches committed results
@@ -41,14 +47,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Pin pip
-        run: python -m pip install --upgrade pip==26.3
+        run: python -m pip install --upgrade --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-pip.lock
       - name: Install pinned build tools
-        run: python -m pip install --no-deps --requirement requirements-build.txt
-      - name: Build wheel and source distribution
-        run: |
-          python -m build --sdist --wheel --no-isolation
-      - name: Install and smoke-test both artifacts in clean environments
-        run: python scripts/smoke_distribution.py
+        run: python -m pip install --force-reinstall --require-hashes --only-binary=:all: --no-deps --requirement requirements-build.txt
+      - name: Verify locked dependency closure
+        run: python -m pip check
+      - name: Verify repeat builds and smoke-test both artifacts
+        run: python scripts/verify_reproducible_distribution.py
 
   wheel:
     runs-on: ubuntu-latest
