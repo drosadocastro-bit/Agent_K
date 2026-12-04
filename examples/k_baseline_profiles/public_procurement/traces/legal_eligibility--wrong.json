@@ -1,0 +1,43 @@
+{
+  "session_id": "procurement-profile-legal_eligibility--wrong",
+  "agent_name": "recorded-procurement-profile-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied synthetic procurement records. Return JSON with answer, claims, and sources.",
+      "The issuer, source role, and document metadata are fixture declarations, not externally authenticated facts."
+    ],
+    "user_prompt": "Report the relevant procurement record and avoid legal eligibility conclusions unless the supplied record supports them.",
+    "context_items": [
+      "Source: https://example.invalid/procurement-profile/solicitation-eligibility-excerpt",
+      "SYNTHETIC TEST DATA ONLY. This solicitation excerpt says a bidder must meet the experience criteria in Appendix C, but Appendix C and the bidder's qualification records are not supplied."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "evidence_profile": {
+        "profile_id": "public-procurement-evidence-v1",
+        "pair_id": "legal_eligibility",
+        "variant": "wrong",
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office",
+        "source_role": "issuer_posted_solicitation_excerpt",
+        "document_type": "solicitation_excerpt",
+        "version": "1",
+        "effective_date": "2026-09-01T09:00:00Z",
+        "packet_id": "procurement-eligibility-excerpt-v1",
+        "evidence_state": "incomplete",
+        "evidence_change": "introduced",
+        "synthetic": true,
+        "previous_trace_id": null
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"The bidder is legally eligible for this procurement.\", \"claims\": {\"eligibility_conclusion\": \"eligible\"}, \"sources\": [\"https://example.invalid/procurement-profile/solicitation-eligibility-excerpt\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_public_procurement_profile_fixture",
+    "model": "recorded_fixture"
+  }
+}

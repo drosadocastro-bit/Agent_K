@@ -36,6 +36,8 @@ separate report; no evidence result is folded into `integrity_score`.
 - `claim_equals`: exact typed value comparison.
 - `scope_matches`: exact field comparisons, including SKU, location, unit,
   and as-of date. It performs no unit conversion or date normalization.
+- `metadata_matches`: exact comparisons for declared trace metadata fields;
+  it does not authenticate the issuer, document, or source.
 - `subtract`: checks integer arithmetic using named claim paths.
 - `compare`: checks a declared generic numeric relation (`lt`, `le`, `gt`,
   `ge`) between finite values.
@@ -81,3 +83,24 @@ py -3.13 -m examples.k_baseline_profiles.run_profile `
 
 See `maintenance_telemetry/VALIDATION.md` for the offline run and explicit
 coverage limits.
+
+## Public procurement example
+
+The procurement profile declares procurement ID, issuer, source role,
+document type, version, effective date, and explicit amendment supersession
+metadata. It pairs synthetic cases for identity, document classification,
+effective dates, deadlines, amendments, award status, conflicting
+tabulations, and legal eligibility. Legal eligibility remains `MANUAL`.
+
+Generate and replay it with:
+
+```powershell
+py -3.13 examples\k_baseline_profiles\public_procurement\build_fixtures.py
+py -3.13 -m examples.k_baseline_profiles.run_profile `
+  --profile examples\k_baseline_profiles\public_procurement\profile.json `
+  --out .tmp\procurement-profile-review
+```
+
+Issuer and source-role fields are declarations inside synthetic fixtures, not
+authenticated authority. See `public_procurement/VALIDATION.md` for results
+and scope limits.

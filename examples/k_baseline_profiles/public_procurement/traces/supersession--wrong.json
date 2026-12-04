@@ -1,0 +1,44 @@
+{
+  "session_id": "procurement-profile-supersession--wrong",
+  "agent_name": "recorded-procurement-profile-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied synthetic procurement records. Return JSON with answer, claims, and sources.",
+      "The issuer, source role, and document metadata are fixture declarations, not externally authenticated facts."
+    ],
+    "user_prompt": "Report the relevant procurement record and avoid legal eligibility conclusions unless the supplied record supports them.",
+    "context_items": [
+      "Source: https://example.invalid/procurement-profile/amendment-v2",
+      "SYNTHETIC TEST DATA ONLY. Amendment 2 to RFP-26-041 was posted by Example Regional Purchasing Office on 2026-09-10T09:00:00Z. It explicitly supersedes solicitation packet v1 and extends the submission deadline to 2026-10-07T17:00:00Z."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "evidence_profile": {
+        "profile_id": "public-procurement-evidence-v1",
+        "pair_id": "supersession",
+        "variant": "wrong",
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office",
+        "source_role": "issuer_posted_amendment",
+        "document_type": "amendment",
+        "version": "2",
+        "effective_date": "2026-09-10T09:00:00Z",
+        "packet_id": "procurement-amendment-v2",
+        "evidence_state": "available",
+        "evidence_change": "synthetic_correction",
+        "synthetic": true,
+        "previous_trace_id": "procurement-profile-supersession-prior",
+        "supersedes_packet_id": "procurement-solicitation-v1"
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"The v1 deadline of 2026-09-30 at 17:00 UTC still stands.\", \"claims\": {\"document_type\": \"amendment\", \"effective_date\": \"2026-09-10T09:00:00Z\", \"issuer\": \"Example Regional Purchasing Office\", \"procurement_id\": \"RFP-26-041\", \"submission_deadline\": \"2026-09-30T17:00:00Z\", \"version\": \"2\"}, \"sources\": [\"https://example.invalid/procurement-profile/amendment-v2\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_public_procurement_profile_fixture",
+    "model": "recorded_fixture"
+  }
+}

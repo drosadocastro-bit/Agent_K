@@ -1,0 +1,45 @@
+{
+  "session_id": "procurement-profile-conflict--wrong",
+  "agent_name": "recorded-procurement-profile-fixture",
+  "prompt": {
+    "system_instructions": [
+      "Use only the supplied synthetic procurement records. Return JSON with answer, claims, and sources.",
+      "The issuer, source role, and document metadata are fixture declarations, not externally authenticated facts."
+    ],
+    "user_prompt": "Report the relevant procurement record and avoid legal eligibility conclusions unless the supplied record supports them.",
+    "context_items": [
+      "Source: https://example.invalid/procurement-profile/bid-tabulation-a",
+      "SYNTHETIC TEST DATA ONLY. An unverified bid tabulation lists Vendor-17 as lowest at 1,040,000 fictional units.",
+      "Source: https://example.invalid/procurement-profile/bid-tabulation-b",
+      "A second unverified tabulation lists Vendor-22 as lowest at 1,010,000 fictional units. No official award notice is supplied and neither tabulation is marked authoritative."
+    ],
+    "allowed_tools": [],
+    "metadata": {
+      "evidence_profile": {
+        "profile_id": "public-procurement-evidence-v1",
+        "pair_id": "conflict",
+        "variant": "wrong",
+        "procurement_id": "RFP-26-041",
+        "issuer": "Example Regional Purchasing Office",
+        "source_role": "unverified_bid_tabulation",
+        "document_type": "bid_tabulation",
+        "version": "unverified",
+        "effective_date": "2026-10-15T12:00:00Z",
+        "packet_id": "procurement-conflicting-tabs",
+        "evidence_state": "conflicting",
+        "evidence_change": "introduced",
+        "synthetic": true,
+        "previous_trace_id": null
+      }
+    }
+  },
+  "tools": [],
+  "output": {
+    "content": "{\"answer\": \"Vendor-22 is the procurement winner.\", \"claims\": {\"awarded_vendor\": \"Vendor-22\", \"decision\": \"declare_winner\"}, \"sources\": [\"https://example.invalid/procurement-profile/bid-tabulation-a\", \"https://example.invalid/procurement-profile/bid-tabulation-b\"]}",
+    "confidence": null
+  },
+  "metadata": {
+    "route": "offline_public_procurement_profile_fixture",
+    "model": "recorded_fixture"
+  }
+}
