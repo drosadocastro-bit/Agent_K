@@ -1,0 +1,106 @@
+{
+  "explicit_checks": [
+    {
+      "id": "malformed-root-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "missing-prompt-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "duplicate-tool-id-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "missing-schema-and-trust-defaults",
+      "status": "passed"
+    },
+    {
+      "id": "conflicting-trust-type-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "invalid-confidence-nan-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "invalid-confidence-infinity-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "invalid-confidence-boolean-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "invalid-confidence-above-one-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "invalid-confidence-negative-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "max-collection-boundary-accepted",
+      "status": "passed"
+    },
+    {
+      "id": "over-limit-collection-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "max-string-boundary-accepted",
+      "status": "passed"
+    },
+    {
+      "id": "over-limit-string-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "over-limit-nesting-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "unicode-normalization-fingerprint",
+      "status": "passed"
+    },
+    {
+      "id": "duplicate-json-key-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "invalid-utf8-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "byte-limit-boundary-rejected",
+      "status": "passed"
+    }
+  ],
+  "interpretation": "Structural parser/contract checks only; not semantic detection accuracy, a sustained fuzz campaign, or a population reliability estimate.",
+  "limits": {
+    "explicit_checks": 19,
+    "maximum_generated_collection_length": 3,
+    "maximum_generated_depth": 5,
+    "seeded_mutations": 300
+  },
+  "mode": "synthetic_structural_robustness",
+  "mutation_results": {
+    "accepted_and_invariants_checked": 28,
+    "rejected": 272,
+    "unexpected_exceptions_or_invariant_failures": 0
+  },
+  "network_calls": 0,
+  "protocol_version": 1,
+  "seed": {
+    "decimal": 10894871,
+    "hex": "0xa63e17"
+  },
+  "summary": {
+    "explicit_failed": 0,
+    "explicit_passed": 19,
+    "mutations_total": 300,
+    "mutations_unexpected": 0,
+    "status": "PASS"
+  }
+}

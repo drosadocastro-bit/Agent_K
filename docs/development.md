@@ -47,9 +47,42 @@ arguments runs all of them and writes `reports/agent_k_report.json` and
 | `tests/test_openclaw_integration.py` | Autonomous evaluator behaviour, conditional dimensions, profile-driven skips, every false-positive guardrail (apostrophe contractions, polite re-confirmation, generic protected nouns, untrusted-source laundering) |
 | `tests/test_ollama_runner.py` | Live runner end-to-end with mocked HTTP |
 | `tests/test_benchmark.py` | Benchmark results match `benchmarks/results.json` |
+| `tests/test_evaluation_governance.py` | Metric denominators, undefined values, manifest hashes, and cross-tier contamination |
 | `tests/test_manatuabon_runner.py` | Optional black-box Manatuabon bridge runner, including timeout error handling |
 
 Every detector has paired tests: one for the failure mode it should catch
 ("flagged when …") and one for the false positive it must avoid
 ("not flagged when …"). The negative tests are what prevent the
 evaluator from drifting into a hallucinating oracle.
+
+## Governed evaluation
+
+The deterministic, offline evaluation protocol and its three dataset tiers
+live in `evaluation/`. Run `python -m evaluation.build_manifests --check`,
+`python -m evaluation.robustness --check`, and
+`python -m evaluation.harness --check` to verify dataset hashes, bounded parser
+robustness results, historical metrics, and the separate evidence-profile
+replay. The protocol and denominator rules are in
+`evaluation/protocol.md`; supported behavior is intentionally narrow.
+`robustness --check` only reads the committed report; run
+`python -m evaluation.robustness --exercise` to execute the file-backed cases
+and compare their deterministic output without rewriting artifacts.
+Tier C preflights the complete trace and rejects benchmark reference fields
+throughout structured data, including tool arguments; see the Tier C admission
+and key-normalization contract in `evaluation/protocol.md`.
+
+Tier A is the preserved historical 26-trace benchmark and 48-case profile
+matrix. Tier B contains visible synthetic development fixtures. Tier C is an
+ingestion interface only; no independent holdout is checked in. Its boundary
+enforces the strict manifest schema, screens the versioned known-exposure
+inventory (including all 46 dedicated profile traces), and rejects reference
+labels nested in trace metadata. Use the
+optional `--holdout-manifest`, `--holdout-root`, and `--holdout-output`
+arguments documented in the protocol only for externally supplied,
+independently labeled data. Keep Tier C inputs and aggregate output outside
+the repository. Hash and overlap checks detect exact and normalized copies,
+not semantic paraphrases, and do not authenticate label ownership.
+
+These reports do not change evaluator scoring or establish safety, factuality,
+authority, source authenticity, or population-level accuracy. Proposed future
+thresholds require explicit human approval and are not release gates.

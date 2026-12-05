@@ -1,0 +1,12 @@
+{
+  "candidate_commit": "bc8e19d7a04cb1e31a0849ff50e9ea132b129089",
+  "evidence_source": "AK-D8-R4 independent review request",
+  "note": "Historical R2 digests were independently reconciled against the R3 recomputation. These values are retained for audit; any later artifact change must be reported with a new digest.",
+  "sha256": {
+    "evaluation/manifests/known-exposures-v1.json": "0DCA3CE844E8E970CBE5DDA0677784529E6B61A569B5A23C2F6EF1D91583258A",
+    "evaluation/manifests/tier-a-v1.json": "1885846C1A58A039654379C15DD54798E079361F936FC12A703B5A4224C872A0",
+    "evaluation/manifests/tier-b-v1.json": "C9870D00846E2F96B024571BAAB43F390C8CEDE4D9501363063329A7CD696944",
+    "evaluation/reports/baseline-v1.json": "0FF7268A58886389C6BA13E2C3FCC9A835829C7C163EB0695211D4535949ED3F",
+    "evaluation/reports/robustness-v1.json": "1DACCE3034F86D31ADF01D56C07A3DCC000732D47C13A97130F717001C432145"
+  }
+}

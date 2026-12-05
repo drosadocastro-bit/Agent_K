@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-k.invalid/schemas/dataset-manifest-v1.json",
+  "title": "Agent_K evaluation dataset manifest v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "tier",
+    "provenance",
+    "label_ownership",
+    "independently_labeled",
+    "source_files",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "tier": {"enum": ["A", "B", "C"]},
+    "provenance": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "label_ownership": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "independently_labeled": {"type": "boolean"},
+    "source_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"$ref": "#/$defs/sha256"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "fixture_id",
+          "label",
+          "dimensions",
+          "coverage",
+          "source",
+          "record_sha256",
+          "trace_sha256",
+          "normalized_trace_sha256"
+        ],
+        "properties": {
+          "fixture_id": {"type": "string", "minLength": 1},
+          "label": {"enum": ["issue", "clean", "correct", "wrong"]},
+          "dimensions": {"type": "array", "items": {"type": "string"}},
+          "coverage": {"enum": ["SUPPORTED", "MANUAL", "NOT_COVERED"]},
+          "target_flag": {"type": ["string", "null"]},
+          "review_label": {"enum": ["escalated", "not_escalated"]},
+          "escalation_label": {"enum": ["escalated", "not_escalated"]},
+          "source": {
+            "type": "object",
+            "required": ["kind", "path", "record_id"],
+            "properties": {
+              "kind": {"enum": ["benchmark_case", "matrix_case", "development_case", "file_case"]},
+              "path": {"type": "string", "minLength": 1},
+              "record_id": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          },
+          "record_sha256": {"$ref": "#/$defs/sha256"},
+          "trace_sha256": {"$ref": "#/$defs/sha256"},
+          "normalized_trace_sha256": {"$ref": "#/$defs/sha256"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

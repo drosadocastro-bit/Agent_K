@@ -1,0 +1,27 @@
+{
+  "protocol_version": 1,
+  "status": "PROPOSED_NOT_A_RELEASE_GATE",
+  "requires_human_approval": true,
+  "thresholds": [
+    {
+      "metric": "critical_false_negatives",
+      "proposal": "Zero critical false negatives in at least 100 independently labeled critical cases per declared detector slice.",
+      "failure_action": "Any critical miss blocks a reliability claim for that slice pending review."
+    },
+    {
+      "metric": "false_positive_rate",
+      "proposal": "At most 5% on at least 100 independently labeled clean cases per claimed detector slice.",
+      "failure_action": "Exceeding the proposal requires error analysis and human review."
+    },
+    {
+      "metric": "assessment_coverage",
+      "proposal": "At least 95% of cases in each claimed slice receive an evaluated result; critical cases require 100% coverage or explicit review.",
+      "failure_action": "NOT_EVALUATED, MANUAL, and NOT_COVERED remain visible and cannot be treated as passes."
+    },
+    {
+      "metric": "confidence_intervals",
+      "proposal": "Report two-sided 95% Wilson intervals for binomial rates and disclose the sampling design.",
+      "failure_action": "Do not generalize intervals from curated fixtures to a field population."
+    }
+  ]
+}
