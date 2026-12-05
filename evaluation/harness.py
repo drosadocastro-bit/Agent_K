@@ -17,6 +17,7 @@ from evaluation.governance import (
     TIER_A_MANIFEST,
     TIER_B_MANIFEST,
     EXPOSURE_INVENTORY,
+    SOURCE_REFERENCE_EXPOSURE_INVENTORY,
     build_known_exposure_inventory,
     pinned_repository_manifests,
     read_json,
@@ -334,7 +335,13 @@ def _run_external_holdout(
     exposure_inventory = read_json(REPOSITORY_ROOT / EXPOSURE_INVENTORY)
     if exposure_inventory != build_known_exposure_inventory():
         raise ValueError("Known-exposure inventory is stale or has been altered.")
-    validate_known_exposure(external, exposure_inventory)
+    validate_known_exposure(
+        external,
+        exposure_inventory,
+        supplemental_inventories=[
+            read_json(REPOSITORY_ROOT / SOURCE_REFERENCE_EXPOSURE_INVENTORY)
+        ],
+    )
     rows: list[dict[str, Any]] = []
     for case in external["cases"]:
         if case["label"] not in {"issue", "clean"}:

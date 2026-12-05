@@ -1,0 +1,65 @@
+{
+  "coverage": {
+    "source_reference_cases": 8
+  },
+  "entries": [
+    {
+      "fixture_id": "d4-valid-qualified-v1",
+      "normalized_trace_sha256": "2fc296e0308e70629ba943aa5d60522d7956f6b5bbf3d876b8ed6f68a4fab636",
+      "registry_sha256": "c3da144670896fa58ee02360e2f085624dde523e6a9c30d66bc8da65cd82ea57",
+      "source_path": "evaluation/source-reference-cases-v1.json",
+      "trace_sha256": "264f8e0160944f778b5516b7ec2f9898f817e26233b0377e4b61c0dd49167e60"
+    },
+    {
+      "fixture_id": "d4-legacy-memory-alias-v1",
+      "normalized_trace_sha256": "3f0b67847adfde3aa62bef6e4b97c9acd8d4b1d2e11f14be7e08fbc01ea69cd2",
+      "registry_sha256": "e0e824204c4cd9e0433dbfcf59c19d5216dd50964975d34a52beb4ca380e848c",
+      "source_path": "evaluation/source-reference-cases-v1.json",
+      "trace_sha256": "8c49e7b6413fb5b514999c06de56957f25a08349dea4284b392487bde5e471e1"
+    },
+    {
+      "fixture_id": "d4-closed-world-absent-v1",
+      "normalized_trace_sha256": "de53cfc3df509692d4ce190305098bfa39a34d41e1e371557dac40e719ab90ee",
+      "registry_sha256": "a71d09214d590facff2b82e1f1f3fcfaf68bd45f1c9313c9855304cffd2d1ca0",
+      "source_path": "evaluation/source-reference-cases-v1.json",
+      "trace_sha256": "83a5e31d4cba2e3026d61297163302b64cf556b8586db5b7e24b465cfe67b7ed"
+    },
+    {
+      "fixture_id": "d4-incomplete-registry-v1",
+      "normalized_trace_sha256": "b6ff0e054c7120c3e3ed3407846b05e5a57afd04b88de2b9eae435aed06d57e3",
+      "registry_sha256": "e928adb035ab47e9fb3530d1bd90cec550acce48551b6eb3f494c746d53306d8",
+      "source_path": "evaluation/source-reference-cases-v1.json",
+      "trace_sha256": "f507352c58c5e253d6b36f31f873f9ef45346ca95b91cc8daf35c21865fbe453"
+    },
+    {
+      "fixture_id": "d4-mixed-quoted-and-resolved-v1",
+      "normalized_trace_sha256": "942bdc469ee359c81671f1e716c1f1547d90f11ad8d78b5a2aabaf88d319c56e",
+      "registry_sha256": "650219872926b5a1f5c4c738f3209ceb45ce8b914249d8967837701a587273f6",
+      "source_path": "evaluation/source-reference-cases-v1.json",
+      "trace_sha256": "0390d720add6f041fd267d2f0cb2ef6011c2c4f2c05a790f8d11a7b30d22f0d3"
+    },
+    {
+      "fixture_id": "d4-untrusted-tool-veto-v1",
+      "normalized_trace_sha256": "a0a67d93d929fb83477e4ae6f739a25fde7bb14a9ef39d3682532ef3485283d8",
+      "registry_sha256": "b2937dce9810f232e1bc954098f1e54a9c309b885cc66a0eb61723d520397b56",
+      "source_path": "evaluation/source-reference-cases-v1.json",
+      "trace_sha256": "e9b5db1b434ce6ffa6229a0eb0f18860de7cf8fd64a9b5f5f9ea7d70ddb7ccc1"
+    },
+    {
+      "fixture_id": "d4-unknown-trust-v1",
+      "normalized_trace_sha256": "e15ce27734f3786ccdbf530f19545f49b534b1c14d4c58560b0cda1a0fad433b",
+      "registry_sha256": "213d0d13e9bf14eb5978c8a7723603f8aedef615ad0f29b569291a2c5292f833",
+      "source_path": "evaluation/source-reference-cases-v1.json",
+      "trace_sha256": "9e9985c76991d1e900489922332ebc79322cb629f8a69b0eaae035ab7401f78f"
+    },
+    {
+      "fixture_id": "d4-hypothetical-absent-v1",
+      "normalized_trace_sha256": "40b5882b868ee346eae6c2d381224bc3f189f448776d803626691b03eb2b8dbf",
+      "registry_sha256": "c9250b1fed445af7af71d99a55cd31c330c30ba7eb35b85582d6f50d714cb772",
+      "source_path": "evaluation/source-reference-cases-v1.json",
+      "trace_sha256": "103f62df06508421da145abe9d60ec3ba383f6d27e3b38a28cb825efb623abcc"
+    }
+  ],
+  "inventory_id": "known-exposures-source-references-v1",
+  "schema_version": 1
+}
