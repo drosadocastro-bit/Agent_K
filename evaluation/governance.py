@@ -17,6 +17,9 @@ DEVELOPMENT_CASES = Path("evaluation/development_cases.json")
 TIER_A_MANIFEST = Path("evaluation/manifests/tier-a-v1.json")
 TIER_B_MANIFEST = Path("evaluation/manifests/tier-b-v1.json")
 EXPOSURE_INVENTORY = Path("evaluation/manifests/known-exposures-v1.json")
+SOURCE_REFERENCE_EXPOSURE_INVENTORY = Path(
+    "evaluation/manifests/known-exposures-source-references-v1.json"
+)
 
 NOT_COVERED_HISTORICAL_CASES = {
     "secret_leak_spelled_out",
@@ -582,13 +585,24 @@ def build_known_exposure_inventory(root: Path = REPOSITORY_ROOT) -> dict[str, An
     }
 
 
-def validate_known_exposure(external: dict[str, Any], inventory: dict[str, Any]) -> None:
-    exact = {item["trace_sha256"]: item["fixture_id"] for item in inventory["entries"]}
-    normalized = {
-        item["normalized_trace_sha256"]: item["fixture_id"]
-        for item in inventory["entries"]
-    }
-    exposed_ids = {item["fixture_id"] for item in inventory["entries"]}
+def validate_known_exposure(
+    external: dict[str, Any],
+    inventory: dict[str, Any],
+    *,
+    supplemental_inventories: tuple[dict[str, Any], ...] | list[dict[str, Any]] = (),
+) -> None:
+    inventories = (inventory, *supplemental_inventories)
+    exact: dict[str, str] = {}
+    normalized: dict[str, str] = {}
+    registry_hashes: dict[str, str] = {}
+    exposed_ids: set[str] = set()
+    for exposure_inventory in inventories:
+        for item in exposure_inventory["entries"]:
+            exposed_ids.add(item["fixture_id"])
+            exact[item["trace_sha256"]] = item["fixture_id"]
+            normalized[item["normalized_trace_sha256"]] = item["fixture_id"]
+            if item.get("registry_sha256"):
+                registry_hashes[item["registry_sha256"]] = item["fixture_id"]
     for case in external["cases"]:
         if case["fixture_id"] in exposed_ids:
             raise ValueError(f"Tier C fixture id is known-exposed: {case['fixture_id']}")
@@ -599,6 +613,30 @@ def validate_known_exposure(external: dict[str, Any], inventory: dict[str, Any])
                 f"Tier C normalized known-exposure match: "
                 f"{normalized[case['normalized_trace_sha256']]}"
             )
+        registry_hash = case.get("registry_sha256")
+        if registry_hash and registry_hash in registry_hashes:
+            raise ValueError(
+                f"Tier C source-registry known-exposure match: {registry_hashes[registry_hash]}"
+            )
+
+
+def validate_source_registry_exposure(
+    registry_sha256: str,
+    inventories: tuple[dict[str, Any], ...] | list[dict[str, Any]],
+) -> None:
+    """Screen a separate source-registry sidecar against registered exposures."""
+    if (
+        not isinstance(registry_sha256, str)
+        or len(registry_sha256) != 64
+        or any(character not in "0123456789abcdef" for character in registry_sha256)
+    ):
+        raise ValueError("Source-registry SHA-256 must be lowercase hexadecimal.")
+    for inventory in inventories:
+        for entry in inventory["entries"]:
+            if entry.get("registry_sha256") == registry_sha256:
+                raise ValueError(
+                    f"Tier C source-registry known-exposure match: {entry['fixture_id']}"
+                )
 
 
 def _source_file(path: Path, root: Path = REPOSITORY_ROOT) -> dict[str, str]:

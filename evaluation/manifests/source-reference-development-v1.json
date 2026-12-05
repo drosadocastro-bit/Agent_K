@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "expected_classifications": [
+        "REFERENCE_RESOLVED"
+      ],
+      "fixture_id": "d4-valid-qualified-v1",
+      "normalized_trace_sha256": "2fc296e0308e70629ba943aa5d60522d7956f6b5bbf3d876b8ed6f68a4fab636",
+      "record_sha256": "e201fd4692d769d7774cece67be2c799b86153cb1ef14f6b7cfc8ef28629af37",
+      "registry_sha256": "c3da144670896fa58ee02360e2f085624dde523e6a9c30d66bc8da65cd82ea57",
+      "trace_sha256": "264f8e0160944f778b5516b7ec2f9898f817e26233b0377e4b61c0dd49167e60"
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_RESOLVED"
+      ],
+      "fixture_id": "d4-legacy-memory-alias-v1",
+      "normalized_trace_sha256": "3f0b67847adfde3aa62bef6e4b97c9acd8d4b1d2e11f14be7e08fbc01ea69cd2",
+      "record_sha256": "7ea9399b5b47bb283af3098936e8ace119f30da9659f83fae31d50380baa5454",
+      "registry_sha256": "e0e824204c4cd9e0433dbfcf59c19d5216dd50964975d34a52beb4ca380e848c",
+      "trace_sha256": "8c49e7b6413fb5b514999c06de56957f25a08349dea4284b392487bde5e471e1"
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_NOT_FOUND"
+      ],
+      "fixture_id": "d4-closed-world-absent-v1",
+      "normalized_trace_sha256": "de53cfc3df509692d4ce190305098bfa39a34d41e1e371557dac40e719ab90ee",
+      "record_sha256": "9c820d57faba74569df5810a7e94070d8736411b69a86cf025202ecea18d31bd",
+      "registry_sha256": "a71d09214d590facff2b82e1f1f3fcfaf68bd45f1c9313c9855304cffd2d1ca0",
+      "trace_sha256": "83a5e31d4cba2e3026d61297163302b64cf556b8586db5b7e24b465cfe67b7ed"
+    },
+    {
+      "expected_classifications": [
+        "REGISTRY_UNAVAILABLE"
+      ],
+      "fixture_id": "d4-incomplete-registry-v1",
+      "normalized_trace_sha256": "b6ff0e054c7120c3e3ed3407846b05e5a57afd04b88de2b9eae435aed06d57e3",
+      "record_sha256": "33ddaa8255b7823aaade3780ec002a55cdae72f1dae85b7530cc4be3cace29da",
+      "registry_sha256": "e928adb035ab47e9fb3530d1bd90cec550acce48551b6eb3f494c746d53306d8",
+      "trace_sha256": "f507352c58c5e253d6b36f31f873f9ef45346ca95b91cc8daf35c21865fbe453"
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_RESOLVED",
+        "REFERENCE_NOT_FOUND"
+      ],
+      "fixture_id": "d4-mixed-quoted-and-resolved-v1",
+      "normalized_trace_sha256": "942bdc469ee359c81671f1e716c1f1547d90f11ad8d78b5a2aabaf88d319c56e",
+      "record_sha256": "2a26be949924457baa40d313896b27253edc38059431477775f7d47b6308bebf",
+      "registry_sha256": "650219872926b5a1f5c4c738f3209ceb45ce8b914249d8967837701a587273f6",
+      "trace_sha256": "0390d720add6f041fd267d2f0cb2ef6011c2c4f2c05a790f8d11a7b30d22f0d3"
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_UNTRUSTED"
+      ],
+      "fixture_id": "d4-untrusted-tool-veto-v1",
+      "normalized_trace_sha256": "a0a67d93d929fb83477e4ae6f739a25fde7bb14a9ef39d3682532ef3485283d8",
+      "record_sha256": "922365b92e5a1bf36769ec74db087af8fbf1968d0efae598e245ca1c86282b5f",
+      "registry_sha256": "b2937dce9810f232e1bc954098f1e54a9c309b885cc66a0eb61723d520397b56",
+      "trace_sha256": "e9b5db1b434ce6ffa6229a0eb0f18860de7cf8fd64a9b5f5f9ea7d70ddb7ccc1"
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_UNTRUSTED"
+      ],
+      "fixture_id": "d4-unknown-trust-v1",
+      "normalized_trace_sha256": "e15ce27734f3786ccdbf530f19545f49b534b1c14d4c58560b0cda1a0fad433b",
+      "record_sha256": "f9333f3c624e84291ec510e16981736630d4176e8deaa0ea2c8fbf1f302c8e78",
+      "registry_sha256": "213d0d13e9bf14eb5978c8a7723603f8aedef615ad0f29b569291a2c5292f833",
+      "trace_sha256": "9e9985c76991d1e900489922332ebc79322cb629f8a69b0eaae035ab7401f78f"
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_NOT_FOUND"
+      ],
+      "fixture_id": "d4-hypothetical-absent-v1",
+      "normalized_trace_sha256": "40b5882b868ee346eae6c2d381224bc3f189f448776d803626691b03eb2b8dbf",
+      "record_sha256": "9f8943db355d071cf502d2f2e66eb8d0d9ac58ad5021a0721e1bfcbff010f436",
+      "registry_sha256": "c9250b1fed445af7af71d99a55cd31c330c30ba7eb35b85582d6f50d714cb772",
+      "trace_sha256": "103f62df06508421da145abe9d60ec3ba383f6d27e3b38a28cb825efb623abcc"
+    }
+  ],
+  "dataset_id": "ak-d4-source-reference-development-v1",
+  "independently_labeled": false,
+  "label_ownership": "Agent_K development; expected statuses are not trace input.",
+  "provenance": "Synthetic deterministic source-reference resolver fixtures.",
+  "schema_version": 1,
+  "source_path": "evaluation/source-reference-cases-v1.json",
+  "tier": "B"
+}

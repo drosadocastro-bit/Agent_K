@@ -39,6 +39,7 @@ jobs:
           python -m evaluation.build_manifests --check
           python -m evaluation.robustness --exercise
           python -m evaluation.robustness --check
+          python -m evaluation.source_reference_development --check
       - name: Verify governed evaluation report
         run: python -m evaluation.harness --check
 

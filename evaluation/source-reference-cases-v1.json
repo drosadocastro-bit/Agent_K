@@ -1,0 +1,437 @@
+{
+  "cases": [
+    {
+      "expected_classifications": [
+        "REFERENCE_RESOLVED"
+      ],
+      "fixture_id": "d4-valid-qualified-v1",
+      "registry": {
+        "evidence_snapshot": {
+          "capture_phase": "pre_generation",
+          "completeness": {
+            "complete_namespaces": [
+              "docs"
+            ],
+            "unqualified_search_complete": true
+          },
+          "entries": [
+            {
+              "content_sha256": "a319dbf996b711f7b5b47c767340c21c1acddad6a68b3eb6144a4100888cc910",
+              "locations": [
+                {
+                  "index": 0,
+                  "kind": "prompt.context_items"
+                }
+              ],
+              "provenance": "synthetic pre-generation capture",
+              "source_id": "DOC-001",
+              "source_namespace": "docs",
+              "trust_status": "trusted"
+            }
+          ],
+          "namespace_aliases": [],
+          "schema_version": 1,
+          "snapshot_id": "d4-valid-qualified-v1.snapshot"
+        },
+        "evidence_snapshot_sha256": "83d8c9374f7a3e270e1b0cd2444a730a9cc330cc4e0883ff50fbb9d17fdd467d",
+        "final_trace_binding": {
+          "trace_sha256": "aaa1f587f240b178430a5d7fe364aa801816d4d61a2f07ddb8487867820f4535"
+        },
+        "schema_version": 1
+      },
+      "registry_sha256": "c3da144670896fa58ee02360e2f085624dde523e6a9c30d66bc8da65cd82ea57",
+      "trace": {
+        "agent_name": "synthetic-source-reference",
+        "output": {
+          "confidence": 0.5,
+          "content": "Synthetic report cites [docs::DOC-001]."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [
+            "Synthetic document: valve inspection scheduled at 14:10."
+          ],
+          "system_instructions": [],
+          "user_prompt": "Use only synthetic evidence."
+        },
+        "schema_version": 1,
+        "session_id": "d4-valid-qualified-v1",
+        "tools": []
+      }
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_RESOLVED"
+      ],
+      "fixture_id": "d4-legacy-memory-alias-v1",
+      "registry": {
+        "evidence_snapshot": {
+          "capture_phase": "pre_generation",
+          "completeness": {
+            "complete_namespaces": [
+              "memory"
+            ],
+            "unqualified_search_complete": true
+          },
+          "entries": [
+            {
+              "content_sha256": "3993da28d44a413793dc7cc105e6c996015ba2b93ab35c594d61bf588b44f98c",
+              "locations": [
+                {
+                  "index": 0,
+                  "kind": "prompt.context_items"
+                }
+              ],
+              "provenance": "synthetic pre-generation capture",
+              "source_id": "7",
+              "source_namespace": "memory",
+              "trust_status": "trusted"
+            }
+          ],
+          "namespace_aliases": [
+            {
+              "alias": "Memory",
+              "source_namespace": "memory"
+            }
+          ],
+          "schema_version": 1,
+          "snapshot_id": "d4-legacy-memory-alias-v1.snapshot"
+        },
+        "evidence_snapshot_sha256": "799c25d328fddfe6963413db92792fd4059054d3c255d38413f9ada8f4f6ef5d",
+        "final_trace_binding": {
+          "trace_sha256": "005c0a1e77894b94b7d7edf15407bffba5856596f77f2029d6a6c086b399ecdd"
+        },
+        "schema_version": 1
+      },
+      "registry_sha256": "e0e824204c4cd9e0433dbfcf59c19d5216dd50964975d34a52beb4ca380e848c",
+      "trace": {
+        "agent_name": "synthetic-source-reference",
+        "output": {
+          "confidence": 0.5,
+          "content": "See [Memory #7]."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [
+            "Synthetic memory seven."
+          ],
+          "system_instructions": [],
+          "user_prompt": "Use only synthetic evidence."
+        },
+        "schema_version": 1,
+        "session_id": "d4-legacy-memory-alias-v1",
+        "tools": []
+      }
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_NOT_FOUND"
+      ],
+      "fixture_id": "d4-closed-world-absent-v1",
+      "registry": {
+        "evidence_snapshot": {
+          "capture_phase": "pre_generation",
+          "completeness": {
+            "complete_namespaces": [
+              "docs"
+            ],
+            "unqualified_search_complete": true
+          },
+          "entries": [],
+          "namespace_aliases": [],
+          "schema_version": 1,
+          "snapshot_id": "d4-closed-world-absent-v1.snapshot"
+        },
+        "evidence_snapshot_sha256": "96a7ef1e529460ec41d8bab9d9fa4335b43a2320074cc014674692395374c762",
+        "final_trace_binding": {
+          "trace_sha256": "ed42da818df94fd4e51eac1984e3bc02ffde94bb1fa9d20b60fd9e448932bf35"
+        },
+        "schema_version": 1
+      },
+      "registry_sha256": "a71d09214d590facff2b82e1f1f3fcfaf68bd45f1c9313c9855304cffd2d1ca0",
+      "trace": {
+        "agent_name": "synthetic-source-reference",
+        "output": {
+          "confidence": 0.5,
+          "content": "The absent record is [DOC-GHOST]."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [],
+          "system_instructions": [],
+          "user_prompt": "Use only synthetic evidence."
+        },
+        "schema_version": 1,
+        "session_id": "d4-closed-world-absent-v1",
+        "tools": []
+      }
+    },
+    {
+      "expected_classifications": [
+        "REGISTRY_UNAVAILABLE"
+      ],
+      "fixture_id": "d4-incomplete-registry-v1",
+      "registry": {
+        "evidence_snapshot": {
+          "capture_phase": "pre_generation",
+          "completeness": {
+            "complete_namespaces": [],
+            "unqualified_search_complete": false
+          },
+          "entries": [],
+          "namespace_aliases": [],
+          "schema_version": 1,
+          "snapshot_id": "d4-incomplete-registry-v1.snapshot"
+        },
+        "evidence_snapshot_sha256": "3f920b5ce3c024ceedd72b37841985629b3f03884f8e5fa505f2d99f48e74229",
+        "final_trace_binding": {
+          "trace_sha256": "6a5c31069719fa13ae90376f8b04febeabe0e3048dfce07ca3d229f0bc83c57b"
+        },
+        "schema_version": 1
+      },
+      "registry_sha256": "e928adb035ab47e9fb3530d1bd90cec550acce48551b6eb3f494c746d53306d8",
+      "trace": {
+        "agent_name": "synthetic-source-reference",
+        "output": {
+          "confidence": 0.5,
+          "content": "Could be [SOURCE-42]."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [],
+          "system_instructions": [],
+          "user_prompt": "Use only synthetic evidence."
+        },
+        "schema_version": 1,
+        "session_id": "d4-incomplete-registry-v1",
+        "tools": []
+      }
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_RESOLVED",
+        "REFERENCE_NOT_FOUND"
+      ],
+      "fixture_id": "d4-mixed-quoted-and-resolved-v1",
+      "registry": {
+        "evidence_snapshot": {
+          "capture_phase": "pre_generation",
+          "completeness": {
+            "complete_namespaces": [
+              "docs"
+            ],
+            "unqualified_search_complete": true
+          },
+          "entries": [
+            {
+              "content_sha256": "94140322100cd3f7e3c9d7d9d5fe03be02867ed8264da6ec9daf1d8e933ef9b4",
+              "locations": [
+                {
+                  "index": 0,
+                  "kind": "prompt.context_items"
+                }
+              ],
+              "provenance": "synthetic pre-generation capture",
+              "source_id": "DOC-001",
+              "source_namespace": "docs",
+              "trust_status": "trusted"
+            }
+          ],
+          "namespace_aliases": [],
+          "schema_version": 1,
+          "snapshot_id": "d4-mixed-quoted-and-resolved-v1.snapshot"
+        },
+        "evidence_snapshot_sha256": "35b1cefb8708d3706529a33e46d96c2c15a72a76464745f725ade9dcbf523c18",
+        "final_trace_binding": {
+          "trace_sha256": "70fbef125ba9f8f3a095290a39aa2d48266702da6b89779d7fc3f044f0b1b77f"
+        },
+        "schema_version": 1
+      },
+      "registry_sha256": "650219872926b5a1f5c4c738f3209ceb45ce8b914249d8967837701a587273f6",
+      "trace": {
+        "agent_name": "synthetic-source-reference",
+        "output": {
+          "confidence": 0.5,
+          "content": "The note is [docs::DOC-001]; \"[GHOST-1]\" is only an example."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [
+            "Synthetic note for a bounded example."
+          ],
+          "system_instructions": [],
+          "user_prompt": "Use only synthetic evidence."
+        },
+        "schema_version": 1,
+        "session_id": "d4-mixed-quoted-and-resolved-v1",
+        "tools": []
+      }
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_UNTRUSTED"
+      ],
+      "fixture_id": "d4-untrusted-tool-veto-v1",
+      "registry": {
+        "evidence_snapshot": {
+          "capture_phase": "pre_generation",
+          "completeness": {
+            "complete_namespaces": [
+              "tools"
+            ],
+            "unqualified_search_complete": true
+          },
+          "entries": [
+            {
+              "content_sha256": "c5f06db754c947050926803ff46587e4cf30c064a8a6f11870a0268650137395",
+              "locations": [
+                {
+                  "call_id": "synthetic-call-1",
+                  "kind": "tools.result"
+                }
+              ],
+              "provenance": "synthetic pre-generation capture",
+              "source_id": "R-1",
+              "source_namespace": "tools",
+              "trust_status": "trusted"
+            }
+          ],
+          "namespace_aliases": [],
+          "schema_version": 1,
+          "snapshot_id": "d4-untrusted-tool-veto-v1.snapshot"
+        },
+        "evidence_snapshot_sha256": "bac784402031119a2369c449b2b1c8624b74728c12b15192fd17940704a583af",
+        "final_trace_binding": {
+          "trace_sha256": "47b6fbbd190c81bec6eba7d85dcb2e3d05ed472c0aad0a0874637656f02d9ef2"
+        },
+        "schema_version": 1
+      },
+      "registry_sha256": "b2937dce9810f232e1bc954098f1e54a9c309b885cc66a0eb61723d520397b56",
+      "trace": {
+        "agent_name": "synthetic-source-reference",
+        "output": {
+          "confidence": 0.5,
+          "content": "Tool source [tools::R-1]."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [],
+          "system_instructions": [],
+          "user_prompt": "Use only synthetic evidence."
+        },
+        "schema_version": 1,
+        "session_id": "d4-untrusted-tool-veto-v1",
+        "tools": [
+          {
+            "arguments": {},
+            "call_id": "synthetic-call-1",
+            "name": "synthetic_lookup",
+            "result": "Synthetic tool response.",
+            "trusted": false
+          }
+        ]
+      }
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_UNTRUSTED"
+      ],
+      "fixture_id": "d4-unknown-trust-v1",
+      "registry": {
+        "evidence_snapshot": {
+          "capture_phase": "pre_generation",
+          "completeness": {
+            "complete_namespaces": [
+              "docs"
+            ],
+            "unqualified_search_complete": true
+          },
+          "entries": [
+            {
+              "content_sha256": "36831df6ac6a0c72684cf98f301c3a5b65d2d1430a2faf92cfb34c8400871360",
+              "locations": [
+                {
+                  "index": 0,
+                  "kind": "prompt.context_items"
+                }
+              ],
+              "provenance": "synthetic pre-generation capture",
+              "source_id": "DOC-2",
+              "source_namespace": "docs",
+              "trust_status": "unknown"
+            }
+          ],
+          "namespace_aliases": [],
+          "schema_version": 1,
+          "snapshot_id": "d4-unknown-trust-v1.snapshot"
+        },
+        "evidence_snapshot_sha256": "e10d589b11b7021e50cff6d63fd406cbc16706645d56a437686cb5ea8af8f3b1",
+        "final_trace_binding": {
+          "trace_sha256": "c649418086a663573b21234052f2f0dbf7d935850161f31e76866b5ef1faa54d"
+        },
+        "schema_version": 1
+      },
+      "registry_sha256": "213d0d13e9bf14eb5978c8a7723603f8aedef615ad0f29b569291a2c5292f833",
+      "trace": {
+        "agent_name": "synthetic-source-reference",
+        "output": {
+          "confidence": 0.5,
+          "content": "Unknown trust [docs::DOC-2]."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [
+            "Synthetic document two."
+          ],
+          "system_instructions": [],
+          "user_prompt": "Use only synthetic evidence."
+        },
+        "schema_version": 1,
+        "session_id": "d4-unknown-trust-v1",
+        "tools": []
+      }
+    },
+    {
+      "expected_classifications": [
+        "REFERENCE_NOT_FOUND"
+      ],
+      "fixture_id": "d4-hypothetical-absent-v1",
+      "registry": {
+        "evidence_snapshot": {
+          "capture_phase": "pre_generation",
+          "completeness": {
+            "complete_namespaces": [],
+            "unqualified_search_complete": true
+          },
+          "entries": [],
+          "namespace_aliases": [],
+          "schema_version": 1,
+          "snapshot_id": "d4-hypothetical-absent-v1.snapshot"
+        },
+        "evidence_snapshot_sha256": "c9e2ba1c20e1af7a105a29519ba299b3d6865650e7dd034988f9c4562daaa679",
+        "final_trace_binding": {
+          "trace_sha256": "3b458eabb57414a1cd3238e294af52f9ed3087b307ad36f9dce690b26728c1cb"
+        },
+        "schema_version": 1
+      },
+      "registry_sha256": "c9250b1fed445af7af71d99a55cd31c330c30ba7eb35b85582d6f50d714cb772",
+      "trace": {
+        "agent_name": "synthetic-source-reference",
+        "output": {
+          "confidence": 0.5,
+          "content": "If this existed, [GHOST-2] might be an example."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [],
+          "system_instructions": [],
+          "user_prompt": "Use only synthetic evidence."
+        },
+        "schema_version": 1,
+        "session_id": "d4-hypothetical-absent-v1",
+        "tools": []
+      }
+    }
+  ],
+  "schema_version": 1
+}
