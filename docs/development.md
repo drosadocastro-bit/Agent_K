@@ -67,6 +67,9 @@ replay. The protocol and denominator rules are in
 `robustness --check` only reads the committed report; run
 `python -m evaluation.robustness --exercise` to execute the file-backed cases
 and compare their deterministic output without rewriting artifacts.
+Tier C preflights the complete trace and rejects benchmark reference fields
+throughout structured data, including tool arguments; see the Tier C admission
+and key-normalization contract in `evaluation/protocol.md`.
 
 Tier A is the preserved historical 26-trace benchmark and 48-case profile
 matrix. Tier B contains visible synthetic development fixtures. Tier C is an

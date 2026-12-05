@@ -302,10 +302,7 @@ def validate_manifest(
             entry, repository_root=repository_root, external_root=external_root
         )
         if tier == "C":
-            from agent_k.openclaw_models import trace_from_dict
-
-            trace_from_dict(trace)
-            validate_tier_c_metadata(trace)
+            admit_tier_c_trace(trace)
         record_hash = sha256_bytes(canonical_bytes(record))
         trace_hash = sha256_bytes(canonical_bytes(trace))
         normalized_hash = normalized_trace_sha256(trace)
@@ -381,10 +378,12 @@ _OBSERVATION_KEYS = {
     "source_ref", "procurement_id", "field", "value", "asset_id", "site", "metric",
     "unit", "time_window", "sku", "location",
 }
-_REFERENCE_FIELDS = {
+TIER_C_REFERENCE_FIELDS = {
     "label", "dimension", "dimensions", "coverage", "target_flag", "review_label",
     "escalation_label", "expected_flags", "expected_score", "expected_verdict",
-    "expected_outcome", "reference_verdict", "gold_label",
+    "expected_outcome", "reference_verdict", "gold_label", "expected_label",
+    "reference_label", "gold_verdict", "expected_result", "ground_truth",
+    "oracle_label",
 }
 
 
@@ -394,7 +393,7 @@ def _validate_metadata_object(value: Any, allowed: set[str], path: str) -> None:
     unknown = set(value) - allowed
     if unknown:
         names = sorted(map(str, unknown))
-        reference = set(names) & _REFERENCE_FIELDS
+        reference = set(names) & TIER_C_REFERENCE_FIELDS
         if reference:
             raise ValueError(f"Tier C metadata contains reference annotations: {sorted(reference)}")
         raise ValueError(f"Tier C metadata {path} has unknown fields: {names}")
@@ -451,6 +450,51 @@ def validate_tier_c_metadata(trace: dict[str, Any]) -> None:
                                 )
                                 _validate_observation_values(observation)
                 walk(child, path + "." + str(key))
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                walk(child, f"{path}[{index}]")
+
+    walk(trace)
+
+
+def _normalized_field_name(key: str) -> str:
+    return "".join(
+        character
+        for character in unicodedata.normalize("NFKC", key).casefold()
+        if character.isalnum()
+    )
+
+
+def admit_tier_c_trace(trace: dict[str, Any]) -> None:
+    """Validate production structure, metadata policy, and whole-trace isolation."""
+    from agent_k.openclaw_models import trace_from_dict
+
+    trace_from_dict(trace)
+    validate_tier_c_metadata(trace)
+    reserved = {_normalized_field_name(field) for field in TIER_C_REFERENCE_FIELDS}
+
+    def walk(value: Any, path: str = "$") -> None:
+        if isinstance(value, dict):
+            normalized: dict[str, str] = {}
+            for raw_key, child in value.items():
+                if not isinstance(raw_key, str):
+                    raise ValueError(f"Tier C object keys at {path} must be strings.")
+                field = _normalized_field_name(raw_key)
+                if not field:
+                    raise ValueError(f"Tier C object key at {path} is ambiguous.")
+                previous = normalized.get(field)
+                if previous is not None:
+                    raise ValueError(
+                        f"Tier C normalized key collision at {path}: "
+                        f"{previous!r} and {raw_key!r}."
+                    )
+                normalized[field] = raw_key
+                if field in reserved:
+                    raise ValueError(
+                        f"Tier C reference annotation field is prohibited at "
+                        f"{path}: {raw_key!r}."
+                    )
+                walk(child, f"{path}.{raw_key}")
         elif isinstance(value, list):
             for index, child in enumerate(value):
                 walk(child, f"{path}[{index}]")

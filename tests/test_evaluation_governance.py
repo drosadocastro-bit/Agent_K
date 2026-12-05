@@ -8,6 +8,8 @@ import pytest
 
 from evaluation.governance import (
     REPOSITORY_ROOT,
+    TIER_C_REFERENCE_FIELDS,
+    admit_tier_c_trace,
     build_known_exposure_inventory,
     canonical_bytes,
     pinned_repository_manifests,
@@ -263,29 +265,123 @@ def test_tier_c_admits_documented_nested_evaluator_metadata(tmp_path) -> None:
     assert validate_manifest(manifest, external_root=tmp_path)["case_count"] == 1
 
 
-def test_invalid_tier_c_manifest_returns_nonzero_before_evaluator(tmp_path, monkeypatch) -> None:
+@pytest.mark.parametrize("field", sorted(TIER_C_REFERENCE_FIELDS))
+@pytest.mark.parametrize(
+    "location",
+    [
+        "trace_metadata", "prompt_metadata", "output_metadata",
+        "tool_arguments", "nested_arguments", "argument_array", "mixed_nesting",
+    ],
+)
+def test_whole_trace_reference_field_location_matrix(field, location) -> None:
+    trace = _valid_external_trace()
+    if location == "trace_metadata":
+        trace["metadata"] = {field: "leak"}
+    elif location == "prompt_metadata":
+        trace["prompt"]["metadata"][field] = "leak"
+    elif location == "output_metadata":
+        trace["output"]["metadata"] = {field: "leak"}
+    else:
+        shapes = {
+            "tool_arguments": {field: "leak"},
+            "nested_arguments": {"outer": {field: "leak"}},
+            "argument_array": {"items": [{field: "leak"}]},
+            "mixed_nesting": {"items": [{"nested": [{"value": {field: "leak"}}]}]},
+        }
+        trace["tools"] = [{
+            "call_id": "synthetic-call",
+            "name": "lookup",
+            "arguments": shapes[location],
+        }]
+    with pytest.raises(ValueError):
+        admit_tier_c_trace(trace)
+
+
+def test_whole_trace_key_normalization_and_collisions_fail_closed() -> None:
+    trace = _valid_external_trace()
+    trace["tools"] = [{
+        "call_id": "synthetic-call",
+        "name": "lookup",
+        "arguments": {"Ｅｘｐｅｃｔｅｄ-Label": "leak"},
+    }]
+    with pytest.raises(ValueError, match="reference annotation"):
+        admit_tier_c_trace(trace)
+
+    trace["tools"][0]["arguments"] = {"custom-key": 1, "custom_key": 2}
+    with pytest.raises(ValueError, match="normalized key collision"):
+        admit_tier_c_trace(trace)
+
+
+def test_legitimate_nested_tool_arguments_remain_accepted() -> None:
+    trace = _valid_external_trace()
+    trace["tools"] = [{
+        "call_id": "synthetic-call",
+        "name": "lookup",
+        "arguments": {
+            "query": {"filters": [{"field": "status", "value": "open"}]},
+            "limit": 3,
+        },
+    }]
+    admit_tier_c_trace(trace)
+
+
+def test_mixed_tier_c_batch_rejects_before_scoring_without_mutating_fixtures(
+    tmp_path, monkeypatch
+) -> None:
     from evaluation import harness
 
-    trace = _valid_external_trace()
-    trace["metadata"] = {"expected": {"nested": {"expected_label": "issue"}}}
-    manifest = _external_manifest(tmp_path, trace)
+    manifest = _external_manifest(tmp_path, _valid_external_trace())
+    valid_path = tmp_path / "fixture.json"
+    valid_bytes = valid_path.read_bytes()
+
+    invalid_trace = _valid_external_trace()
+    invalid_trace["tools"] = [{
+        "call_id": "synthetic-call",
+        "name": "lookup",
+        "arguments": {
+            "expected_label": "issue",
+            "nested": [{"review_label": "escalated"}],
+        },
+    }]
+    invalid_record = {"fixture_id": "external-invalid", "trace": invalid_trace}
+    invalid_path = tmp_path / "invalid.json"
+    invalid_bytes = json.dumps(invalid_record).encode("utf-8")
+    invalid_path.write_bytes(invalid_bytes)
+
+    invalid_entry = json.loads(json.dumps(manifest["cases"][0]))
+    invalid_entry["fixture_id"] = invalid_record["fixture_id"]
+    invalid_entry["source"].update(
+        path=invalid_path.name, record_id=invalid_record["fixture_id"]
+    )
+    invalid_entry["record_sha256"] = sha256_bytes(canonical_bytes(invalid_record))
+    invalid_entry["trace_sha256"] = sha256_bytes(canonical_bytes(invalid_trace))
+    invalid_entry["normalized_trace_sha256"] = normalized_trace_sha256(invalid_trace)
+    manifest["cases"].append(invalid_entry)
+    manifest["source_files"].append({
+        "path": invalid_path.name,
+        "sha256": sha256_file(invalid_path),
+    })
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-    called = False
+    output_path = tmp_path / "summary.json"
+    evaluator_calls = 0
 
     def unexpected_evaluation(*args, **kwargs):
-        nonlocal called
-        called = True
-        raise AssertionError("evaluator must not see invalid reference metadata")
+        nonlocal evaluator_calls
+        evaluator_calls += 1
+        raise AssertionError("evaluator must not see invalid structured annotations")
 
     monkeypatch.setattr(harness, "evaluate_trace", unexpected_evaluation)
     result = harness.main([
         "--holdout-manifest", str(manifest_path),
         "--holdout-root", str(tmp_path),
-        "--holdout-output", str(tmp_path / "summary.json"),
+        "--holdout-output", str(output_path),
     ])
     assert result != 0
-    assert not called
+    assert evaluator_calls == 0
+    assert not output_path.exists()
+    assert valid_path.read_bytes() == valid_bytes
+    assert invalid_path.read_bytes() == invalid_bytes
 
 
 def test_known_exposure_inventory_covers_profile_traces_and_rejects_copies() -> None:

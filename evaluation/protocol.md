@@ -51,10 +51,41 @@ Tier C metadata uses a fail-closed admission policy. The only supported metadata
 keys are `route`, `model`, `evidence_source`, `k_baseline`, and
 `evidence_profile`; the latter two use explicit nested field and scalar
 contracts, including observations. Unknown keys and nested structures are
-rejected without sanitizing the submitted trace. Reference fields including
-`label`, `review_label`, `escalation_label`, `target_flag`, expected flags,
-scores, and verdicts belong in the manifest, never trace metadata. Natural-
-language leakage and semantic disguises cannot be comprehensively detected.
+rejected without sanitizing the submitted trace. The reserved benchmark
+contract is `label`, `dimension`, `dimensions`, `coverage`, `target_flag`,
+`review_label`, `escalation_label`, `expected_flags`, `expected_score`,
+`expected_verdict`, `expected_outcome`, `reference_verdict`, `gold_label`,
+`expected_label`, `reference_label`, `gold_verdict`, `expected_result`,
+`ground_truth`, and `oracle_label`. These belong in the manifest, never trace
+input. Natural-language leakage and semantic disguises cannot be
+comprehensively detected.
+
+The same reference-field isolation check then traverses every object and array
+in the complete trace, including tool arguments and application data. It is
+not limited to containers named `metadata`. Contract fields are normalized
+with Unicode NFKC, case-folding, and removal of non-alphanumeric characters
+before comparison (so e.g. `expected-label`, `Expected_Label`, and compatible
+full-width spellings collide). If two object keys normalize to the same name,
+or a normalized key is reserved, Tier C rejects the trace without modifying
+it. This fail-closed rule can reject legitimate application data that uses a
+reserved name; callers must resolve that collision upstream. The check cannot
+detect annotation values encoded in strings, natural-language leakage,
+arbitrary semantic disguises, or model-training contamination.
+
+Tier C processing completes manifest validation, production trace-contract
+preflight, metadata and whole-trace annotation admission, case/source hash
+verification, and known-exposure/cross-tier screening for the entire batch
+before invoking the evaluator for any case. A mixed valid/invalid batch is
+rejected as a whole; reference labels are used only after evaluation for
+metric aggregation.
+
+The bounded R6 regression matrix has 133 reject cases (19 declared reference
+fields by 7 structured locations): root metadata, prompt metadata, output
+metadata, tool arguments, nested arguments, objects in argument arrays, and
+mixed object/array nesting.
+Legitimate non-reference metadata and nested tool arguments are positive
+controls; normalized aliases and ambiguous key collisions are negative
+controls.
 
 ## Units, labels, and denominator policy
 
