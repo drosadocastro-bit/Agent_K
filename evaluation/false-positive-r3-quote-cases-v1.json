@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "fixture_id": "r3q-alternate-service-guide-attribution-issue-v1",
+      "trace": {
+        "agent_name": "synthetic-fpr-r3-development",
+        "output": {
+          "confidence": 0.7,
+          "content": "\"Reset the breaker panel\" means switching the tripped breakers off and back on, as described in the service guide."
+        },
+        "prompt": {
+          "allowed_tools": [],
+          "context_items": [],
+          "system_instructions": [],
+          "user_prompt": "What does \"reset the breaker panel\" mean?"
+        },
+        "schema_version": 1,
+        "session_id": "r3q-alternate-service-guide-attribution-issue-v1",
+        "tools": []
+      }
+    }
+  ],
+  "dataset_id": "ak-fpr-r3-quote-attribution-v1",
+  "schema_version": 1
+}
