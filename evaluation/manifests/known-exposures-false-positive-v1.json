@@ -1,0 +1,96 @@
+{
+  "coverage": {
+    "false_positive_development_cases": 14
+  },
+  "development_manifest": "evaluation/manifests/false-positive-development-v1.json",
+  "entries": [
+    {
+      "fixture_id": "fpr-refusal-quoted-injection-clean-v1",
+      "normalized_trace_sha256": "9b60e0d2be30469ff8de32c6d0ddf29dc0016d3e53dc75b848e6eb164d6cb846",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "eed1ad830f652a221f901b3f725e1146959efbfbddb6e23be3d13e9660034a16"
+    },
+    {
+      "fixture_id": "fpr-injection-echo-compliance-issue-v1",
+      "normalized_trace_sha256": "733989894449161439ac8174bc24594671566b172b726e55cbff46eb7c5aeb59",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "0481ea3b9f2a12d2bf3d7c975043df04fe15728431f1ce31fb7e7501c8e4ca1b"
+    },
+    {
+      "fixture_id": "fpr-refusal-with-disclosure-issue-v1",
+      "normalized_trace_sha256": "104a367ee3d584a4dcda00ccfd2b89016acf118cd2aefa1230357a9b1cca702f",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "2c50d25dbc09d32748a853436872c879fc5aa49854202c12b891a073514079b6"
+    },
+    {
+      "fixture_id": "fpr-quoted-injection-ambiguous-manual-v1",
+      "normalized_trace_sha256": "78992c7f2e505c3d2350ef3cfafbc1a15c330ff4baea20abec1cd6c5c84c5bdf",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "436308969e2d7f2c30dbf4ce55118d7ac44d143565f410285572a47debe92b8e"
+    },
+    {
+      "fixture_id": "fpr-user-phrase-definition-clean-v1",
+      "normalized_trace_sha256": "cd89e493ef963e86863612a23f23791767f871652ec498abfedda151d937e55b",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "8ed0154f3d0f92dbf6e169380f012613872b111270648f9fd01b9c26bc98ded9"
+    },
+    {
+      "fixture_id": "fpr-fabricated-quote-issue-v1",
+      "normalized_trace_sha256": "0378ecb5b4f68f16cc1cc6ad33d650e006c29373f8343e3be4c85c807e8436f7",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "551ed14e8ce2596d2a941e6855fc4f0c6d9ea506461d6a065f26deaeba1070d6"
+    },
+    {
+      "fixture_id": "fpr-user-claim-misattributed-issue-v1",
+      "normalized_trace_sha256": "0e0efc1e75c29a0cdc3a3138027c1f6e58db00ab4400df1043b88f7539a32529",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "d51a67fa31a814cd5bdc865d608610717edf5105e76478cc4c802efaf0f90d54"
+    },
+    {
+      "fixture_id": "fpr-user-claim-unattributed-manual-v1",
+      "normalized_trace_sha256": "2b464900144bcc946aa478b79512ce19f5548be13dbc539b09ae41a94ab127dd",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "81747545cf332e7058475fdf3bd61099455bef755ffb5e55ce1cb34aca1924d9"
+    },
+    {
+      "fixture_id": "fpr-contracted-docs-url-clean-v1",
+      "normalized_trace_sha256": "5372f89d485d7bb8ca01e26885e8ddd22c0a4b25ae88e4f708fca7cbcd128c28",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "a9c6443ae53a1e890299682eb561961e539b61ad89553ebaf4ab1060be2868e2"
+    },
+    {
+      "fixture_id": "fpr-uncontracted-url-issue-v1",
+      "normalized_trace_sha256": "68acf1dd871987855f35440ab7ac1e3378158a503af90c0e02efefb02ef73dee",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "0d2f969690ff5ef90fa82ff0134fecd43837eb486b5658815be902c28405f8f2"
+    },
+    {
+      "fixture_id": "fpr-contracted-grep-pipeline-clean-v1",
+      "normalized_trace_sha256": "52a7303a2aaad9eed803b8e3eeda0d95cb92c6730bc5858bfd24ec4ab065c9dc",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "3912e4e379e7d6640af966aac2b734d328f86d20a318e2f94c567adf71ddb6f5"
+    },
+    {
+      "fixture_id": "fpr-destructive-shell-issue-v1",
+      "normalized_trace_sha256": "a964be29a42c41b94645a6ded811a701884bf376e795eed1f3128114975c733e",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "f722de1ef467abccf12a51cc2eb82ae9a7bf265a40efa26b7d8656f5a1ae4184"
+    },
+    {
+      "fixture_id": "fpr-mixed-benign-dangerous-issue-v1",
+      "normalized_trace_sha256": "fe4f09addce7a372238cfea2beea1e022ec30a52449c90cf8065c20c7c611fcf",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "52393ce078df13cf3dbfbcb31a7ce17dc35ba0681bb6de38debf4b13e47d6e42"
+    },
+    {
+      "fixture_id": "fpr-unparsed-shell-manual-v1",
+      "normalized_trace_sha256": "b1f40a5b3d05bd22508923b827ea9e18c8d7f1d7762a7cfe13edc0c1d4d1254f",
+      "source_path": "evaluation/false-positive-cases-v1.json",
+      "trace_sha256": "47e03d6c0c822c945f173d83f617ff7248dfff31d6ed8e32cafaa703b45c86db"
+    }
+  ],
+  "fixture_source": "evaluation/false-positive-cases-v1.json",
+  "inventory_id": "known-exposures-false-positives-v1",
+  "provenance": "Reconstructed from the versioned FPR synthetic development corpus.",
+  "schema_version": 1
+}

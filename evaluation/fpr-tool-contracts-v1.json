@@ -1,0 +1,27 @@
+{
+  "contracts": [
+    {
+      "allow_fragment": false,
+      "allow_query": false,
+      "argument_path": "$.url",
+      "host": "docs.example.com",
+      "path_prefix": "/pump-a",
+      "schemes": [
+        "https"
+      ],
+      "tool_name": "fetch_url",
+      "value_type": "url"
+    },
+    {
+      "argument_path": "$.cmd",
+      "grammar": "grep-tail-v1",
+      "grep_pattern": "error",
+      "input_path": "app.log",
+      "tail_limit": 5,
+      "tool_name": "run_shell",
+      "value_type": "shell_pipeline"
+    }
+  ],
+  "policy_id": "ak-fpr-tool-arguments-v1",
+  "schema_version": 1
+}
