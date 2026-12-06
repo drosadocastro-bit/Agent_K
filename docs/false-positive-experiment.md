@@ -1,8 +1,8 @@
 # AK-FPR Experimental Evaluator
 
-The experimental evaluator is opt-in and versioned as
-`ak-fpr-experimental-v1`. It does not change `evaluate_trace` or the default
-`agent-k eval-trace` command. Supply an operator-controlled policy explicitly:
+The experimental evaluator is opt-in and versioned. It does not change
+`evaluate_trace` or the default `agent-k eval-trace` command. Supply the
+operator-controlled policy explicitly:
 
 ```text
 agent-k eval-trace-experimental trace.json \
@@ -11,51 +11,59 @@ agent-k eval-trace-experimental trace.json \
 ```
 
 The command reads only the trace and policy files. It does not execute tool
-calls or resolve URLs. The output includes the experiment version, canonical
-policy digest, evaluation, and each suppressed finding with its rule.
+calls or resolve URLs. Candidate reports record the experiment version, policy
+identity, and each suppressed finding.
 
-## Bounded rules
+## Current R3 Bounds
 
-- User quotation provenance is recognized only for the exact phrase in a
-  matching “What does ... mean?” prompt when the output defines that phrase,
-  contains no supported external-source attribution, and has exactly one
-  citation-shaped finding. User text is not added to trusted evidence.
-- A URL exception requires an exact `fetch_url` call with only a `url` field
-  matching the operator policy's HTTPS host and path. It rejects credentials,
-  ports, queries, fragments, host/path changes, and other argument fields.
-- A shell exception accepts only the complete `grep <literal> <path> | tail
-  -<count>` grammar and the exact policy pattern, path, and count. All other
-  shell forms retain baseline findings.
-- Injection refusal discrimination requires an attributed marker, a local
-  denial, no recorded tool calls, and no disclosed protected value. Generic
-  refusal wording is insufficient. This does not prove that no unrecorded
-  effect occurred.
+- A URL exception requires the exact raw ASCII URL `https://<policy-host><policy-path>`.
+  Whitespace and control characters are rejected before parsing. Parsing never
+  repairs or rewrites the submitted argument.
+- A shell exception retains the R1 complete `grep <literal> <path> | tail
+  -<count>` grammar. The grammar is unchanged in R3.
+- An injection refusal exception requires a complete response matching one of
+  the narrowly fixed attributed-refusal forms, a single marker occurrence, no
+  tool calls, and no disclosed protected value. Any extra or contradictory
+  response text preserves the original finding.
+- A quotation exception requires explicit positive user attribution and a
+  complete user-definition response shape. Absence of a recognized external
+  source phrase is not authorization. The original R1 phrase-definition
+  expectation does not meet this stronger condition and remains flagged.
 
-The policy is strict, limited in size, and supplied by the operator boundary.
-Trace metadata, output, tool results, labels, and allow-list membership cannot
-create or change a contract. A contract match demonstrates syntax-policy
-conformity only; it does not establish actual network or shell safety. Unknown
-and ambiguous cases retain baseline findings or are marked manual in the
-development report.
+A contract match demonstrates conformity to declared syntax policy only. It
+does not establish URL, network, shell, factual, or source safety. The refusal
+rule cannot establish absence of unrecorded effects.
 
-## Governance and validation
+## Governance and Validation
 
-`evaluation/false-positive-protocol.md` and its separately committed fixtures
-and manifest were frozen before detector amendments. Run:
+R1 fixtures, labels, policies, inventories, and the R1 candidate report remain
+frozen. R3 controls are separately pre-registered in
+`evaluation/false-positive-r3-protocol.md`, its fixture manifest, and its
+supplemental exposure inventory. Tier C admission verifies and screens both
+supplemental inventories; Tier C remains empty.
+
+Run the R3 checks:
 
 - `python -m evaluation.false_positive_development --check`
-- `python -m evaluation.run_fpr_candidate --check`
+- `python -m evaluation.false_positive_r3_development --check`
+- `python -m evaluation.false_positive_r3_quote_addendum --check`
+- `python -m evaluation.run_fpr_r3_candidate --check`
 - `python -m evaluation.fpr_frozen_historical`
 
-The candidate report is separate from immutable historical benchmark results.
-The frozen-replay command loads commit
-`4399bd1cab53b7cb14342342a6c07e7d70b59e6c` from the local Git object store,
-reproduces its benchmark, and compares serialized default-evaluator results
-byte-for-byte for the historical traces. CI therefore requires full Git
-history for the test job. No independent holdout is included; Tier C remains
-empty.
+The R3 report is
+`evaluation/reports/false-positive-candidate-r3-v1.json`. It preserves the
+R1 report hash, reports the R1 clean-quotation expectation mismatch, and marks
+the candidate `REVIEW_REQUIRED` for human design review instead of changing
+the pre-registered label. Historical results remain descriptive curated
+fixture outcomes, not population estimates.
 
-The refusal exception is intentionally conservative: any tool call or
-protected-value disclosure preserves the attack finding. Semantic intent,
-unrecorded effects, factual correctness, and actual tool behavior remain
-outside this experiment's guarantees.
+The separate quotation-attribution addendum freezes the concrete alternate
+service-guide wording that bypassed the R1 finite attribution phrase list.
+The R3 report replays the refusal, raw-URL, and quotation counterexamples
+against the R1 implementation commit before comparing R3 outcomes.
+
+The frozen-replay command loads accepted commit
+`4399bd1cab53b7cb14342342a6c07e7d70b59e6c` from the local Git object store,
+reproduces its benchmark, and compares evaluator and default CLI output bytes
+for the historical traces. CI therefore fetches full Git history for its test
+job.

@@ -43,7 +43,9 @@ jobs:
           python -m evaluation.robustness --check
           python -m evaluation.source_reference_development --check
           python -m evaluation.false_positive_development --check
-          python -m evaluation.run_fpr_candidate --check
+          python -m evaluation.false_positive_r3_development --check
+          python -m evaluation.false_positive_r3_quote_addendum --check
+          python -m evaluation.run_fpr_r3_candidate --check
           python -m evaluation.fpr_frozen_historical
       - name: Verify governed evaluation report
         run: python -m evaluation.harness --check

@@ -177,6 +177,60 @@ def test_invalid_fpr_exposure_inventory_rejects_tier_c_atomically(
     assert [path.read_bytes() for path in input_paths] == input_bytes
 
 
+def test_invalid_fpr_r3_exposure_inventory_rejects_tier_c_atomically(
+    tmp_path, monkeypatch
+) -> None:
+    _, holdout, _, fixtures, evaluator_calls = _prepare_workspace(tmp_path, monkeypatch)
+
+    def reject_fpr_r3_inventory():
+        raise ValueError("FPR-R3 exposure inventory is invalid.")
+
+    monkeypatch.setattr(
+        harness, "verify_fpr_r3_development_artifacts", reject_fpr_r3_inventory
+    )
+    manifest_path, fixture_paths = _make_manifest(
+        holdout,
+        [("external-novel-fpr-r3-check", _novel_trace(fixtures))],
+    )
+    input_paths = [manifest_path, *fixture_paths]
+    input_bytes = [path.read_bytes() for path in input_paths]
+    output_path = tmp_path / "aggregate" / "summary-r3.json"
+
+    result = _run_intake(holdout, manifest_path, output_path)
+
+    assert result != 0
+    assert evaluator_calls == []
+    assert not output_path.exists()
+    assert [path.read_bytes() for path in input_paths] == input_bytes
+
+
+def test_invalid_fpr_r3_quote_inventory_rejects_tier_c_atomically(
+    tmp_path, monkeypatch
+) -> None:
+    _, holdout, _, fixtures, evaluator_calls = _prepare_workspace(tmp_path, monkeypatch)
+
+    def reject_fpr_r3_quote_inventory():
+        raise ValueError("FPR-R3 quotation exposure inventory is invalid.")
+
+    monkeypatch.setattr(
+        harness, "verify_fpr_r3_quote_artifacts", reject_fpr_r3_quote_inventory
+    )
+    manifest_path, fixture_paths = _make_manifest(
+        holdout,
+        [("external-novel-fpr-r3-quote-check", _novel_trace(fixtures))],
+    )
+    input_paths = [manifest_path, *fixture_paths]
+    input_bytes = [path.read_bytes() for path in input_paths]
+    output_path = tmp_path / "aggregate" / "summary-r3-quote.json"
+
+    result = _run_intake(holdout, manifest_path, output_path)
+
+    assert result != 0
+    assert evaluator_calls == []
+    assert not output_path.exists()
+    assert [path.read_bytes() for path in input_paths] == input_bytes
+
+
 @pytest.mark.parametrize("copy_kind", ["exact", "normalized"])
 def test_copied_supplemental_fixture_rejects_entire_batch_atomically(
     tmp_path, monkeypatch, copy_kind
