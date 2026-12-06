@@ -154,6 +154,18 @@ def _build_eval_source_refs_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _build_eval_fpr_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="agent-k eval-trace-experimental",
+        description="Opt-in AK-FPR v1 evaluation with an explicit operator policy.",
+    )
+    parser.add_argument("trace_path")
+    parser.add_argument("--contracts", required=True, help="Operator-supplied versioned policy JSON.")
+    parser.add_argument("--json-out", required=True)
+    parser.add_argument("--uncalibrated", action="store_true")
+    return parser
+
+
 def main(argv: list[str] | None = None) -> int:
     # Dispatch: the first positional "live" selects the live-agent subcommand.
     # Everything else preserves the legacy offline CLI contract.
@@ -168,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_eval_trace(effective_argv[1:])
     if effective_argv and effective_argv[0] == "eval-source-refs":
         return _run_eval_source_refs(effective_argv[1:])
+    if effective_argv and effective_argv[0] == "eval-trace-experimental":
+        return _run_eval_fpr(effective_argv[1:])
 
     parser = build_parser()
     args = parser.parse_args(effective_argv)
@@ -190,6 +204,46 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     print(markdown_output)
+    return 0
+
+
+def _run_eval_fpr(argv: list[str]) -> int:
+    from agent_k.fpr_experiment import MAX_POLICY_BYTES, evaluate_trace_experimental
+
+    args = _build_eval_fpr_parser().parse_args(argv)
+    try:
+        trace_path = Path(args.trace_path).resolve(strict=True)
+        contract_path = Path(args.contracts).resolve(strict=True)
+        if trace_path == Path(args.json_out).resolve() or contract_path == Path(args.json_out).resolve():
+            raise ValueError("Output must not overwrite the trace or operator policy.")
+        trace_bytes = trace_path.read_bytes()
+        if len(trace_bytes) > MAX_TRACE_BYTES:
+            raise ValueError("Trace exceeds the input size limit.")
+        trace_data = json.loads(
+            trace_bytes.decode("utf-8"),
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
+        policy_bytes = contract_path.read_bytes()
+        if len(policy_bytes) > MAX_POLICY_BYTES:
+            raise ValueError("Operator policy exceeds the input size limit.")
+        policy = json.loads(
+            policy_bytes.decode("utf-8"),
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
+        if not isinstance(trace_data, dict) or not isinstance(policy, dict):
+            raise ValueError("Trace and operator policy roots must be objects.")
+        report = evaluate_trace_experimental(
+            trace_data,
+            policy=policy,
+            profile=UNCALIBRATED_CHAT if args.uncalibrated else None,
+        )
+        _write_output(Path(args.json_out), json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
+    except (OSError, json.JSONDecodeError, KeyError, RecursionError, RuntimeError, TypeError, ValueError) as exc:
+        print(f"Experimental evaluation failed: {exc}", file=sys.stderr)
+        return 2
+    print(f"experiment={report['experiment_version']} policy_sha256={report['tool_policy_sha256']}")
     return 0
 
 

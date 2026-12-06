@@ -19,6 +19,7 @@ SOURCE = Path("evaluation/false-positive-cases-v1.json")
 CONTRACTS = Path("evaluation/fpr-tool-contracts-v1.json")
 MANIFEST = Path("evaluation/manifests/false-positive-development-v1.json")
 EXPOSURES = Path("evaluation/manifests/known-exposures-false-positive-v1.json")
+MAX_ARTIFACT_BYTES = 4 * 1024 * 1024
 
 
 def _trace(
@@ -313,7 +314,9 @@ def verify_artifacts() -> dict[str, Any]:
     paths = (SOURCE, CONTRACTS, MANIFEST, EXPOSURES)
     for relative, value in zip(paths, expected, strict=True):
         path = REPOSITORY_ROOT / relative
-        if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != _render(value):
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_ARTIFACT_BYTES:
+            raise ValueError(f"FPR pre-registration artifact is missing or unsafe: {relative}")
+        if path.read_text(encoding="utf-8") != _render(value):
             raise ValueError(f"FPR pre-registration artifact is missing or altered: {relative}")
     return expected[3]
 

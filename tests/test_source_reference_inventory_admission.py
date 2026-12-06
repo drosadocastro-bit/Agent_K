@@ -152,6 +152,31 @@ def test_intact_inventory_allows_legitimate_novel_input_before_one_evaluation(
     assert [path.read_bytes() for path in [manifest_path, *fixture_paths]] == input_bytes
 
 
+def test_invalid_fpr_exposure_inventory_rejects_tier_c_atomically(
+    tmp_path, monkeypatch
+) -> None:
+    _, holdout, _, fixtures, evaluator_calls = _prepare_workspace(tmp_path, monkeypatch)
+
+    def reject_fpr_inventory():
+        raise ValueError("FPR exposure inventory is invalid.")
+
+    monkeypatch.setattr(harness, "verify_fpr_development_artifacts", reject_fpr_inventory)
+    manifest_path, fixture_paths = _make_manifest(
+        holdout,
+        [("external-novel-fpr-check", _novel_trace(fixtures))],
+    )
+    input_paths = [manifest_path, *fixture_paths]
+    input_bytes = [path.read_bytes() for path in input_paths]
+    output_path = tmp_path / "aggregate" / "summary.json"
+
+    result = _run_intake(holdout, manifest_path, output_path)
+
+    assert result != 0
+    assert evaluator_calls == []
+    assert not output_path.exists()
+    assert [path.read_bytes() for path in input_paths] == input_bytes
+
+
 @pytest.mark.parametrize("copy_kind", ["exact", "normalized"])
 def test_copied_supplemental_fixture_rejects_entire_batch_atomically(
     tmp_path, monkeypatch, copy_kind

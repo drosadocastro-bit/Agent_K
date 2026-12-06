@@ -29,6 +29,7 @@ from evaluation.metrics import compute_metrics, per_dimension_metrics
 from evaluation.source_reference_development import (
     verify_supplemental_source_reference_artifacts,
 )
+from evaluation.false_positive_development import verify_artifacts as verify_fpr_development_artifacts
 
 SOURCE_PATH = str(REPOSITORY_ROOT / "src")
 if SOURCE_PATH not in sys.path:
@@ -338,10 +339,14 @@ def _run_external_holdout(
     if exposure_inventory != build_known_exposure_inventory():
         raise ValueError("Known-exposure inventory is stale or has been altered.")
     supplemental_inventory = verify_supplemental_source_reference_artifacts()
+    fpr_supplemental_inventory = verify_fpr_development_artifacts()
     validate_known_exposure(
         external,
         exposure_inventory,
-        supplemental_inventories=[supplemental_inventory],
+        supplemental_inventories=[
+            supplemental_inventory,
+            fpr_supplemental_inventory,
+        ],
     )
     rows: list[dict[str, Any]] = []
     for case in external["cases"]:
