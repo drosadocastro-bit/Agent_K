@@ -1,6 +1,6 @@
 # Agent K AI Debt Register
 
-Last audit: 2026-12-04
+Last audit: 2026-12-05
 
 This file tracks known integrity, safety, maintenance, and auditability debt in
 Agent K. Each item records what was found, why it matters, and the intended fix.
@@ -35,8 +35,15 @@ Agent K. Each item records what was found, why it matters, and the intended fix.
   bracketed memory references such as `[Memory #7]`.
 - Why it matters: RAG systems commonly cite internal memory/document IDs. Agent
   K currently records `citation_grounding` as skipped for those references.
-- Fix: add a conditional `memory_reference_grounding` dimension or extend
-  citation grounding with explicit source-id metadata in the trace.
+- Experimental work: the isolated `eval-source-refs` diagnostic accepts a
+  versioned external registry, checks an independently hashed pre-generation
+  evidence snapshot against the completed trace, and reports exact identity
+  and declared-trust outcomes without calling the scorer.
+- Boundary: registry declarations and hashes do not authenticate chronology,
+  source origin, relevance, entailment, or factual correctness. This feature
+  does not change production scoring or the default CLI. Independent review
+  remains required before any further integration.
+- Status: AK-D4 remains open pending independent review and human authorization.
 
 ### AK-D6: Optional Bridge Runner Couples Agent K To Manatuabon
 

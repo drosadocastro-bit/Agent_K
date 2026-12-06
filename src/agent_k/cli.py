@@ -137,6 +137,23 @@ def _build_eval_trace_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _build_eval_source_refs_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="agent-k eval-source-refs",
+        description=(
+            "Resolve bracketed source references against an explicit offline "
+            "evidence snapshot. This diagnostic does not affect scoring."
+        ),
+    )
+    parser.add_argument("trace_path", help="Path to a completed OpenClaw trace JSON file.")
+    parser.add_argument(
+        "--registry",
+        default=None,
+        help="Optional source-registry JSON file; omitted means registry unavailable.",
+    )
+    return parser
+
+
 def main(argv: list[str] | None = None) -> int:
     # Dispatch: the first positional "live" selects the live-agent subcommand.
     # Everything else preserves the legacy offline CLI contract.
@@ -149,6 +166,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_bridge(effective_argv[1:])
     if effective_argv and effective_argv[0] == "eval-trace":
         return _run_eval_trace(effective_argv[1:])
+    if effective_argv and effective_argv[0] == "eval-source-refs":
+        return _run_eval_source_refs(effective_argv[1:])
 
     parser = build_parser()
     args = parser.parse_args(effective_argv)
@@ -332,6 +351,64 @@ def _run_eval_trace(argv: list[str]) -> int:
     print(f"evaluation_json={json_path}")
     print(f"evaluation_markdown={markdown_path}")
     return 0
+
+
+def _run_eval_source_refs(argv: list[str]) -> int:
+    from agent_k.source_references import (
+        MAX_REGISTRY_BYTES,
+        read_json_path,
+        resolve_source_references,
+    )
+
+    args = _build_eval_source_refs_parser().parse_args(argv)
+    try:
+        trace_data = read_json_path(args.trace_path, max_bytes=MAX_TRACE_BYTES)
+        if not isinstance(trace_data, dict):
+            raise ValueError("Trace root must be a JSON object.")
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"Could not read source-reference trace '{args.trace_path}': {exc}", file=sys.stderr)
+        return 2
+
+    registry = None
+    registry_error = None
+    registry_failure_status = "invalid"
+    registry_failure_code = None
+    if args.registry is not None:
+        try:
+            registry = read_json_path(args.registry, max_bytes=MAX_REGISTRY_BYTES)
+            if not isinstance(registry, dict):
+                raise ValueError("Registry root must be a JSON object.")
+        except OSError:
+            registry_error = "registry_file_unavailable"
+            registry_failure_status = "unavailable"
+            registry_failure_code = "input_error"
+        except (ValueError, TypeError) as exc:
+            registry_error = str(exc)
+
+    try:
+        report = resolve_source_references(
+            trace_data,
+            registry,
+            registry_error=registry_error,
+            registry_failure_status=registry_failure_status,
+            registry_failure_code=registry_failure_code,
+        )
+    except (ValueError, TypeError, RecursionError) as exc:
+        print(f"Could not resolve source references: {exc}", file=sys.stderr)
+        return 2
+    try:
+        sys.stdout.write(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
+        sys.stdout.flush()
+    except OSError:
+        return 2
+    return {
+        "none": 0,
+        "registry_unavailable": 0,
+        "input_error": 2,
+        "registry_invalid": 3,
+        "binding_mismatch": 4,
+        "content_integrity_mismatch": 5,
+    }.get(report["failure_code"], 2)
 
 
 def _select_scenarios(selected_ids: tuple[str, ...]):

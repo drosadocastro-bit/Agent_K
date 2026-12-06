@@ -87,6 +87,45 @@ Legitimate non-reference metadata and nested tool arguments are positive
 controls; normalized aliases and ambiguous key collisions are negative
 controls.
 
+## AK-D4 source-reference diagnostic
+
+The isolated resolver contract is documented in
+`docs/source-reference-resolution.md`. `agent-k eval-source-refs` is an
+explicit offline diagnostic with separate registry and report schemas. It does
+not invoke `evaluate_trace`, modify scoring, or change default CLI behavior.
+The pre-generation evidence snapshot digest and final trace digest are
+independently checked; those hashes establish supplied-byte consistency, not
+authenticated chronology or source authenticity.
+
+The visible synthetic cases are registered separately in
+`manifests/source-reference-development-v1.json`; expected classifications
+remain outside each trace and source-registry input. The supplementary
+`manifests/known-exposures-source-references-v1.json` is checked in addition to
+the unchanged `known-exposures-v1.json` during Tier C admission. Before any
+Tier C scoring, intake reconstructs and compares the source fixtures, separate
+development manifest, and complete supplemental inventory. It rejects
+tampering without repairing or regenerating these artifacts. It does not
+replace or rewrite the existing 135-entry exposure inventory or the 17 Tier B
+fixtures. Tier C remains empty.
+
+## AK-D4 source-reference diagnostic
+
+The isolated resolver contract is documented in
+`docs/source-reference-resolution.md`. `agent-k eval-source-refs` is an
+explicit offline diagnostic with separate registry and report schemas. It does
+not invoke `evaluate_trace`, modify scoring, or change default CLI behavior.
+The pre-generation evidence snapshot digest and final trace digest are
+independently checked; those hashes establish supplied-byte consistency, not
+authenticated chronology or source authenticity.
+
+The visible synthetic cases are registered separately in
+`manifests/source-reference-development-v1.json`; expected classifications
+remain outside each trace and source-registry input. The supplementary
+`manifests/known-exposures-source-references-v1.json` is checked in addition to
+the unchanged `known-exposures-v1.json` during Tier C admission. It does not
+replace or rewrite the existing 135-entry exposure inventory or the 17 Tier B
+fixtures. Tier C remains empty.
+
 ## Units, labels, and denominator policy
 
 The core Agent_K unit is one labeled trace. Positive means the pre-registered

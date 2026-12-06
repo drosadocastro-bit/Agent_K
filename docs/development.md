@@ -59,7 +59,8 @@ evaluator from drifting into a hallucinating oracle.
 
 The deterministic, offline evaluation protocol and its three dataset tiers
 live in `evaluation/`. Run `python -m evaluation.build_manifests --check`,
-`python -m evaluation.robustness --check`, and
+`python -m evaluation.robustness --check`,
+`python -m evaluation.source_reference_development --check`, and
 `python -m evaluation.harness --check` to verify dataset hashes, bounded parser
 robustness results, historical metrics, and the separate evidence-profile
 replay. The protocol and denominator rules are in
@@ -70,6 +71,14 @@ and compare their deterministic output without rewriting artifacts.
 Tier C preflights the complete trace and rejects benchmark reference fields
 throughout structured data, including tool arguments; see the Tier C admission
 and key-normalization contract in `evaluation/protocol.md`.
+
+The experimental `python -m agent_k eval-source-refs TRACE [--registry FILE]`
+command resolves bracketed source IDs from an explicit, local registry and
+prints a versioned diagnostic JSON report. It performs no network access,
+retrieval, model call, or scoring. See
+`docs/source-reference-resolution.md` and the schemas under `evaluation/`.
+Its synthetic corpus and supplemental exposure inventory are separate from the
+existing Tier A/B manifests and 135-entry known-exposure inventory.
 
 Tier A is the preserved historical 26-trace benchmark and 48-case profile
 matrix. Tier B contains visible synthetic development fixtures. Tier C is an

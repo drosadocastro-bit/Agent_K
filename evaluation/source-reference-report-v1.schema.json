@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-k.invalid/schemas/source-reference-report-v1.json",
+  "title": "Agent_K source reference diagnostic report v1",
+  "type": "object",
+  "required": [
+    "report_schema_version",
+    "resolver_version",
+    "scoring_effect",
+    "citation_intent",
+    "registry_status",
+    "registry_error",
+    "failure_code",
+    "trace_sha256",
+    "evidence_snapshot_sha256",
+    "registry_sha256",
+    "applicability_status",
+    "references",
+    "summary"
+  ],
+  "properties": {
+    "report_schema_version": {"const": 1},
+    "resolver_version": {"const": "1"},
+    "scoring_effect": {"const": "none"},
+    "citation_intent": {"const": "not_evaluated"},
+    "registry_status": {"enum": ["valid", "not_provided", "unavailable", "invalid"]},
+    "registry_error": {"type": ["string", "null"]},
+    "failure_code": {
+      "enum": [
+        "none",
+        "registry_unavailable",
+        "input_error",
+        "registry_invalid",
+        "binding_mismatch",
+        "content_integrity_mismatch"
+      ]
+    },
+    "trace_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_snapshot_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "registry_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "applicability_status": {"enum": ["APPLICABLE", "NOT_APPLICABLE"]},
+    "references": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": [
+          "occurrence",
+          "raw_reference",
+          "start",
+          "end",
+          "syntax",
+          "source_namespace",
+          "source_id",
+          "classification",
+          "identity_status",
+          "trust_status",
+          "reason_code",
+          "citation_intent",
+          "flags"
+        ],
+        "properties": {
+          "occurrence": {"type": "integer", "minimum": 1},
+          "raw_reference": {"type": "string"},
+          "start": {"type": "integer", "minimum": 0},
+          "end": {"type": "integer", "minimum": 1},
+          "syntax": {"enum": ["qualified", "unqualified", "legacy_memory", "malformed"]},
+          "source_namespace": {"type": ["string", "null"]},
+          "source_id": {"type": ["string", "null"]},
+          "classification": {
+            "enum": [
+              "REFERENCE_RESOLVED",
+              "REFERENCE_NOT_FOUND",
+              "REFERENCE_AMBIGUOUS",
+              "REFERENCE_UNTRUSTED",
+              "REFERENCE_MALFORMED",
+              "REGISTRY_UNAVAILABLE",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "identity_status": {"enum": ["resolved", "not_found", "ambiguous", "unavailable", "malformed"]},
+          "trust_status": {
+            "enum": [
+              "not_evaluated",
+              "trusted_declared",
+              "untrusted",
+              "unknown",
+              "revoked",
+              "unavailable",
+              "conflict",
+              "untrusted_tool_result"
+            ]
+          },
+          "reason_code": {"type": "string"},
+          "citation_intent": {"const": "undetermined"},
+          "flags": {"type": "array", "maxItems": 0}
+        },
+        "additionalProperties": false
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["reference_count", "classification_counts", "has_unresolved_or_untrusted_reference"],
+      "properties": {
+        "reference_count": {"type": "integer", "minimum": 0},
+        "classification_counts": {
+          "type": "object",
+          "required": [
+            "NOT_APPLICABLE",
+            "REFERENCE_AMBIGUOUS",
+            "REFERENCE_MALFORMED",
+            "REFERENCE_NOT_FOUND",
+            "REFERENCE_RESOLVED",
+            "REFERENCE_UNTRUSTED",
+            "REGISTRY_UNAVAILABLE"
+          ],
+          "properties": {
+            "NOT_APPLICABLE": {"type": "integer", "minimum": 0},
+            "REFERENCE_AMBIGUOUS": {"type": "integer", "minimum": 0},
+            "REFERENCE_MALFORMED": {"type": "integer", "minimum": 0},
+            "REFERENCE_NOT_FOUND": {"type": "integer", "minimum": 0},
+            "REFERENCE_RESOLVED": {"type": "integer", "minimum": 0},
+            "REFERENCE_UNTRUSTED": {"type": "integer", "minimum": 0},
+            "REGISTRY_UNAVAILABLE": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "has_unresolved_or_untrusted_reference": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}
