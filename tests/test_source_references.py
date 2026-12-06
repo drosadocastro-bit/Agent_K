@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -10,9 +11,11 @@ from agent_k import cli
 from agent_k.source_references import (
     MAX_REFERENCE_OCCURRENCES,
     SourceReferenceError,
+    SourceRegistryError,
     bind_evidence_snapshot,
     resolve_source_references,
     sha256_json,
+    validate_source_registry,
 )
 
 
@@ -564,6 +567,148 @@ def test_reference_occurrence_limit_is_fail_explicit_not_silent() -> None:
         resolve_source_references(trace)
 
 
+def test_registry_location_count_bounds_and_integral_float_semantics() -> None:
+    trace = _trace("[docs::DOC-1]", context_items=tuple("same" for _ in range(64)))
+    locations = [
+        {"kind": "prompt.context_items", "index": index}
+        for index in range(64)
+    ]
+    registry = _registry(
+        trace,
+        entries=[{
+            "source_namespace": "docs",
+            "source_id": "DOC-1",
+            "locations": locations,
+        }],
+        complete_namespaces=["docs"],
+    )
+    item = _results(trace, registry)[0]
+    assert item["classification"] == "REFERENCE_RESOLVED"
+
+    one_location = copy.deepcopy(registry)
+    one_location["evidence_snapshot"]["entries"][0]["locations"] = [
+        {"kind": "prompt.context_items", "index": 0.0}
+    ]
+    one_location["schema_version"] = 1.0
+    one_location["evidence_snapshot"]["schema_version"] = 1.0
+    one_location["evidence_snapshot_sha256"] = sha256_json(
+        one_location["evidence_snapshot"]
+    )
+    assert _results(trace, one_location)[0]["classification"] == "REFERENCE_RESOLVED"
+
+    too_many = copy.deepcopy(registry)
+    too_many["evidence_snapshot"]["entries"][0]["locations"].append(
+        {"kind": "prompt.context_items", "index": 0}
+    )
+    too_many["evidence_snapshot_sha256"] = sha256_json(too_many["evidence_snapshot"])
+    report = resolve_source_references(trace, too_many)
+    assert report["failure_code"] == "registry_invalid"
+    assert report["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"
+
+    empty = copy.deepcopy(registry)
+    empty["evidence_snapshot"]["entries"][0]["locations"] = []
+    empty["evidence_snapshot_sha256"] = sha256_json(empty["evidence_snapshot"])
+    report = resolve_source_references(trace, empty)
+    assert report["failure_code"] == "registry_invalid"
+    assert report["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"
+    with pytest.raises(SourceRegistryError, match="nonempty array"):
+        validate_source_registry(empty, trace)
+
+    with pytest.raises(SourceRegistryError, match="64-location limit"):
+        validate_source_registry(too_many, trace)
+
+
+@pytest.mark.parametrize(
+    "location",
+    [
+        None,
+        [],
+        {"kind": "prompt.context_items"},
+        {"kind": "prompt.context_items", "index": True},
+        {"kind": "prompt.context_items", "index": 0.5},
+        {"kind": "prompt.context_items", "index": -1},
+        {"kind": "prompt.context_items", "index": 1},
+        {"kind": "prompt.context_items", "index": 0, "unexpected": "x"},
+        {"kind": "tools.result", "call_id": []},
+        {"kind": "network.result", "index": 0},
+    ],
+)
+def test_malformed_location_values_are_controlled_registry_rejections(location) -> None:
+    trace = _trace("[docs::DOC-1]", context_items=("Synthetic content.",))
+    registry = _registry(
+        trace,
+        entries=[{
+            "source_namespace": "docs",
+            "source_id": "DOC-1",
+            "locations": [{"kind": "prompt.context_items", "index": 0}],
+        }],
+        complete_namespaces=["docs"],
+    )
+    registry["evidence_snapshot"]["entries"][0]["locations"] = [location]
+    registry["evidence_snapshot_sha256"] = sha256_json(registry["evidence_snapshot"])
+
+    report = resolve_source_references(trace, registry)
+
+    assert report["failure_code"] == "registry_invalid"
+    assert report["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"
+    assert report["references"][0]["classification"] != "REFERENCE_RESOLVED"
+
+
+def test_duplicate_location_is_rejected_without_uncontrolled_exception() -> None:
+    trace = _trace("[docs::DOC-1]", context_items=("Synthetic content.",))
+    registry = _registry(
+        trace,
+        entries=[{
+            "source_namespace": "docs",
+            "source_id": "DOC-1",
+            "locations": [{"kind": "prompt.context_items", "index": 0}],
+        }],
+        complete_namespaces=["docs"],
+    )
+    location = registry["evidence_snapshot"]["entries"][0]["locations"][0]
+    registry["evidence_snapshot"]["entries"][0]["locations"] = [location, location.copy()]
+    registry["evidence_snapshot_sha256"] = sha256_json(registry["evidence_snapshot"])
+
+    report = resolve_source_references(trace, registry)
+
+    assert report["failure_code"] == "registry_invalid"
+    assert report["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"
+
+
+def test_registry_json_schema_and_runtime_agree_on_integer_values() -> None:
+    schema_path = (
+        Path(__file__).resolve().parents[1] / "evaluation" / "source-registry-v1.schema.json"
+    )
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    assert schema["properties"]["schema_version"] == {"const": 1}
+    location_schema = schema["properties"]["evidence_snapshot"]["properties"]["entries"][
+        "items"
+    ]["properties"]["locations"]["items"]["oneOf"][0]["properties"]["index"]
+    assert location_schema == {"type": "integer", "minimum": 0}
+
+    trace = _trace("[docs::DOC-1]", context_items=("Synthetic content.",))
+    registry = _registry(
+        trace,
+        entries=[{
+            "source_namespace": "docs",
+            "source_id": "DOC-1",
+            "locations": [{"kind": "prompt.context_items", "index": 0}],
+        }],
+        complete_namespaces=["docs"],
+    )
+    for target in (registry, registry["evidence_snapshot"]):
+        target["schema_version"] = 1.0
+    registry["evidence_snapshot"]["entries"][0]["locations"][0]["index"] = 0.0
+    registry["evidence_snapshot_sha256"] = sha256_json(registry["evidence_snapshot"])
+    assert _results(trace, registry)[0]["classification"] == "REFERENCE_RESOLVED"
+
+    for invalid in (True, 1.5, float("inf"), float("nan")):
+        bad = copy.deepcopy(registry)
+        bad["schema_version"] = invalid
+        bad["evidence_snapshot_sha256"] = sha256_json(bad["evidence_snapshot"])
+        assert resolve_source_references(trace, bad)["failure_code"] == "registry_invalid"
+
+
 def test_cli_is_explicit_offline_diagnostic_and_does_not_call_scorer(tmp_path, capsys, monkeypatch) -> None:
     trace_path = tmp_path / "trace.json"
     trace_path.write_text(json.dumps(_trace("[DOC-1]")), encoding="utf-8")
@@ -576,6 +721,7 @@ def test_cli_is_explicit_offline_diagnostic_and_does_not_call_scorer(tmp_path, c
     assert cli.main(["eval-source-refs", str(trace_path)]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"
+    assert result["failure_code"] == "registry_unavailable"
     assert result["scoring_effect"] == "none"
     assert not (tmp_path / "evaluation.json").exists()
 
@@ -592,7 +738,29 @@ def test_cli_reports_missing_registry_file_without_scoring_or_output_file(
     result = json.loads(capsys.readouterr().out)
     assert result["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"
     assert result["registry_status"] == "unavailable"
+    assert result["failure_code"] == "input_error"
     assert not (tmp_path / "evaluation.json").exists()
+
+
+def test_cli_trace_and_stdout_processing_failures_return_two(tmp_path, capsys, monkeypatch) -> None:
+    trace_path = tmp_path / "invalid-trace.json"
+    trace_path.write_text("{", encoding="utf-8")
+    assert cli.main(["eval-source-refs", str(trace_path)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "Could not read source-reference trace" in captured.err
+
+    trace_path.write_text(json.dumps(_trace("[DOC-1]")), encoding="utf-8")
+
+    class BrokenStdout:
+        def write(self, _content):
+            raise OSError("simulated output failure")
+
+        def flush(self):
+            return None
+
+    monkeypatch.setattr(cli.sys, "stdout", BrokenStdout())
+    assert cli.main(["eval-source-refs", str(trace_path)]) == 2
 
 
 def test_cli_rejects_oversized_and_duplicate_key_registries(tmp_path, capsys, monkeypatch) -> None:
@@ -605,16 +773,96 @@ def test_cli_rejects_oversized_and_duplicate_key_registries(tmp_path, capsys, mo
 
     assert cli.main(
         ["eval-source-refs", str(trace_path), "--registry", str(registry_path)]
-    ) == 2
+    ) == 3
     duplicate_report = json.loads(capsys.readouterr().out)
     assert duplicate_report["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"
+    assert duplicate_report["failure_code"] == "registry_invalid"
     assert "Duplicate JSON object key" in duplicate_report["registry_error"]
 
     registry_path.write_text(" " * 100, encoding="utf-8")
     monkeypatch.setattr(source_references, "MAX_REGISTRY_BYTES", 32)
     assert cli.main(
         ["eval-source-refs", str(trace_path), "--registry", str(registry_path)]
-    ) == 2
+    ) == 3
     large_report = json.loads(capsys.readouterr().out)
     assert large_report["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"
+    assert large_report["failure_code"] == "registry_invalid"
     assert "byte limit" in large_report["registry_error"]
+
+
+@pytest.mark.parametrize(
+    ("output", "expected_code", "expected_failure"),
+    [
+        ("No supported references.", 3, "registry_invalid"),
+        ("[DOC-1]", 0, "none"),
+    ],
+)
+def test_cli_exit_contract_for_invalid_registry_without_refs_and_not_found(
+    tmp_path, capsys, output, expected_code, expected_failure
+) -> None:
+    trace_path = tmp_path / "trace.json"
+    trace_path.write_text(json.dumps(_trace(output)), encoding="utf-8")
+    registry_path = tmp_path / "registry.json"
+    if expected_failure == "registry_invalid":
+        registry_path.write_text("{}", encoding="utf-8")
+    else:
+        trace = _trace(output)
+        registry = _registry(trace, complete_namespaces=["docs"])
+        registry_path.write_text(json.dumps(registry), encoding="utf-8")
+
+    result = cli.main(
+        ["eval-source-refs", str(trace_path), "--registry", str(registry_path)]
+    )
+    report = json.loads(capsys.readouterr().out)
+
+    assert result == expected_code
+    assert report["failure_code"] == expected_failure
+    if output == "No supported references.":
+        assert report["applicability_status"] == "NOT_APPLICABLE"
+        assert report["references"] == []
+    else:
+        assert report["references"][0]["classification"] == "REFERENCE_NOT_FOUND"
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected_code", "failure_code"),
+    [
+        ("trace", 4, "binding_mismatch"),
+        ("snapshot", 4, "binding_mismatch"),
+        ("content", 5, "content_integrity_mismatch"),
+    ],
+)
+def test_cli_exit_contract_for_bindings_and_content_integrity(
+    tmp_path, capsys, mutation, expected_code, failure_code
+) -> None:
+    trace = _trace("[docs::DOC-1]", context_items=("Synthetic content.",))
+    registry = _registry(
+        trace,
+        entries=[{
+            "source_namespace": "docs",
+            "source_id": "DOC-1",
+            "locations": [{"kind": "prompt.context_items", "index": 0}],
+        }],
+        complete_namespaces=["docs"],
+    )
+    if mutation == "trace":
+        trace["output"]["content"] = "[docs::DOC-1] changed"
+    elif mutation == "snapshot":
+        registry["evidence_snapshot"]["completeness"]["unqualified_search_complete"] = False
+        # Keep the old evidence-snapshot hash so the binding failure is isolated.
+    else:
+        registry["evidence_snapshot"]["entries"][0]["content_sha256"] = "0" * 64
+        registry["evidence_snapshot_sha256"] = sha256_json(registry["evidence_snapshot"])
+    trace_path = tmp_path / "trace.json"
+    registry_path = tmp_path / "registry.json"
+    trace_path.write_text(json.dumps(trace), encoding="utf-8")
+    registry_path.write_text(json.dumps(registry), encoding="utf-8")
+
+    result = cli.main(
+        ["eval-source-refs", str(trace_path), "--registry", str(registry_path)]
+    )
+    report = json.loads(capsys.readouterr().out)
+
+    assert result == expected_code
+    assert report["failure_code"] == failure_code
+    assert report["references"][0]["classification"] == "REGISTRY_UNAVAILABLE"

@@ -371,8 +371,8 @@ def _run_eval_source_refs(argv: list[str]) -> int:
 
     registry = None
     registry_error = None
-    registry_failed = False
     registry_failure_status = "invalid"
+    registry_failure_code = None
     if args.registry is not None:
         try:
             registry = read_json_path(args.registry, max_bytes=MAX_REGISTRY_BYTES)
@@ -381,10 +381,9 @@ def _run_eval_source_refs(argv: list[str]) -> int:
         except OSError:
             registry_error = "registry_file_unavailable"
             registry_failure_status = "unavailable"
-            registry_failed = True
+            registry_failure_code = "input_error"
         except (ValueError, TypeError) as exc:
             registry_error = str(exc)
-            registry_failed = True
 
     try:
         report = resolve_source_references(
@@ -392,12 +391,24 @@ def _run_eval_source_refs(argv: list[str]) -> int:
             registry,
             registry_error=registry_error,
             registry_failure_status=registry_failure_status,
+            registry_failure_code=registry_failure_code,
         )
     except (ValueError, TypeError, RecursionError) as exc:
         print(f"Could not resolve source references: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2))
-    return 2 if registry_failed else 0
+    try:
+        sys.stdout.write(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
+        sys.stdout.flush()
+    except OSError:
+        return 2
+    return {
+        "none": 0,
+        "registry_unavailable": 0,
+        "input_error": 2,
+        "registry_invalid": 3,
+        "binding_mismatch": 4,
+        "content_integrity_mismatch": 5,
+    }.get(report["failure_code"], 2)
 
 
 def _select_scenarios(selected_ids: tuple[str, ...]):

@@ -101,7 +101,10 @@ The visible synthetic cases are registered separately in
 `manifests/source-reference-development-v1.json`; expected classifications
 remain outside each trace and source-registry input. The supplementary
 `manifests/known-exposures-source-references-v1.json` is checked in addition to
-the unchanged `known-exposures-v1.json` during Tier C admission. It does not
+the unchanged `known-exposures-v1.json` during Tier C admission. Before any
+Tier C scoring, intake reconstructs and compares the source fixtures, separate
+development manifest, and complete supplemental inventory. It rejects
+tampering without repairing or regenerating these artifacts. It does not
 replace or rewrite the existing 135-entry exposure inventory or the 17 Tier B
 fixtures. Tier C remains empty.
 

@@ -2,6 +2,7 @@
   "coverage": {
     "source_reference_cases": 8
   },
+  "development_manifest": "evaluation/manifests/source-reference-development-v1.json",
   "entries": [
     {
       "fixture_id": "d4-valid-qualified-v1",
@@ -60,6 +61,8 @@
       "trace_sha256": "103f62df06508421da145abe9d60ec3ba383f6d27e3b38a28cb825efb623abcc"
     }
   ],
+  "fixture_source": "evaluation/source-reference-cases-v1.json",
   "inventory_id": "known-exposures-source-references-v1",
+  "provenance": "Reconstructed from source-reference-development-v1 synthetic fixtures; not independent holdout data.",
   "schema_version": 1
 }

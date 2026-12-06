@@ -19,6 +19,7 @@ from evaluation.governance import (
 SOURCE = Path("evaluation/source-reference-cases-v1.json")
 MANIFEST = Path("evaluation/manifests/source-reference-development-v1.json")
 EXPOSURES = Path("evaluation/manifests/known-exposures-source-references-v1.json")
+MAX_DEVELOPMENT_ARTIFACT_BYTES = 4 * 1024 * 1024
 
 _CASES = (
     {
@@ -240,10 +241,55 @@ def build_artifacts() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     inventory = {
         "schema_version": 1,
         "inventory_id": "known-exposures-source-references-v1",
+        "provenance": (
+            "Reconstructed from source-reference-development-v1 synthetic fixtures; "
+            "not independent holdout data."
+        ),
+        "development_manifest": MANIFEST.as_posix(),
+        "fixture_source": SOURCE.as_posix(),
         "coverage": {"source_reference_cases": len(exposures)},
         "entries": exposures,
     }
     return fixture_file, manifest, inventory
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON object key: {key!r}.")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_json(value: str) -> None:
+    raise ValueError(f"Non-finite JSON value {value!r} is not allowed.")
+
+
+def verify_supplemental_source_reference_artifacts() -> dict[str, Any]:
+    """Reconstruct and verify every committed AK-D4 development artifact read-only."""
+    expected_artifacts = build_artifacts()
+    paths = (SOURCE, MANIFEST, EXPOSURES)
+    for relative, expected in zip(paths, expected_artifacts, strict=True):
+        path = REPOSITORY_ROOT / relative
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"AK-D4 development artifact is missing or unsafe: {relative}.")
+        raw = path.read_bytes()
+        if len(raw) > MAX_DEVELOPMENT_ARTIFACT_BYTES:
+            raise ValueError(f"AK-D4 development artifact exceeds its size limit: {relative}.")
+        try:
+            text = raw.decode("utf-8")
+            actual = json.loads(
+                text,
+                object_pairs_hook=_unique_json_object,
+                parse_constant=_reject_nonfinite_json,
+            )
+        except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
+            raise ValueError(f"AK-D4 development artifact is malformed: {relative}.") from exc
+        normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+        if actual != expected or normalized_text != _render(expected):
+            raise ValueError(f"AK-D4 development artifact is stale or altered: {relative}.")
+    return expected_artifacts[2]
 
 
 def _render(value: Any) -> str:

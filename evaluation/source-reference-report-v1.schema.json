@@ -10,6 +10,7 @@
     "citation_intent",
     "registry_status",
     "registry_error",
+    "failure_code",
     "trace_sha256",
     "evidence_snapshot_sha256",
     "registry_sha256",
@@ -24,6 +25,16 @@
     "citation_intent": {"const": "not_evaluated"},
     "registry_status": {"enum": ["valid", "not_provided", "unavailable", "invalid"]},
     "registry_error": {"type": ["string", "null"]},
+    "failure_code": {
+      "enum": [
+        "none",
+        "registry_unavailable",
+        "input_error",
+        "registry_invalid",
+        "binding_mismatch",
+        "content_integrity_mismatch"
+      ]
+    },
     "trace_sha256": {"$ref": "#/$defs/sha256"},
     "evidence_snapshot_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
     "registry_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},

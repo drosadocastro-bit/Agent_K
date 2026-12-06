@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import unicodedata
 from collections.abc import Mapping
@@ -70,10 +71,39 @@ _STATUSES = {
     "REGISTRY_UNAVAILABLE",
     "NOT_APPLICABLE",
 }
+_FAILURE_CODES = {
+    "none",
+    "registry_unavailable",
+    "input_error",
+    "registry_invalid",
+    "binding_mismatch",
+    "content_integrity_mismatch",
+}
 
 
 class SourceReferenceError(ValueError):
     """Raised when a trace or resolver input exceeds its supported contract."""
+
+
+class SourceRegistryError(SourceReferenceError):
+    """Raised for a malformed registry contract or source location."""
+
+
+class RegistryBindingError(SourceRegistryError):
+    """Raised when snapshot or final-trace bindings do not match."""
+
+
+class SourceContentIntegrityError(SourceRegistryError):
+    """Raised when an exposed source location does not match its digest."""
+
+
+def _json_integer(value: Any) -> int | None:
+    """Return a Python int for JSON Schema integer values, excluding booleans."""
+    if type(value) is int:
+        return value
+    if type(value) is float and math.isfinite(value) and value.is_integer():
+        return int(value)
+    return None
 
 
 def canonical_json_bytes(value: Any) -> bytes:
@@ -164,7 +194,9 @@ def _require_object(value: Any, path: str, required: set[str], allowed: set[str]
     if missing:
         raise SourceReferenceError(f"{path} is missing properties: {sorted(missing)}.")
     if unknown:
-        raise SourceReferenceError(f"{path} has unknown properties: {sorted(unknown)}.")
+        raise SourceReferenceError(
+            f"{path} has unknown properties: {sorted(map(str, unknown))}."
+        )
     return value
 
 
@@ -194,9 +226,9 @@ def _trace_location_content(
     kind = location.get("kind")
     if kind == "prompt.context_items":
         _require_object(location, path, {"kind", "index"}, {"kind", "index"})
-        index = location["index"]
+        index = _json_integer(location["index"])
         items = trace["prompt"]["context_items"]
-        if type(index) is not int or index < 0 or index >= len(items):
+        if index is None or index < 0 or index >= len(items):
             raise SourceReferenceError(f"{path}.index does not identify a context item.")
         return items[index], None
     if kind == "tools.result":
@@ -216,7 +248,7 @@ def validate_source_registry(
 ) -> tuple[dict[str, Any], dict[int, tuple[bool | None, ...]]]:
     """Validate the strict registry and bind every exposed-text digest to trace data."""
     _require_object(registry, "registry", _REGISTRY_FIELDS, _REGISTRY_FIELDS)
-    if type(registry["schema_version"]) is not int or registry["schema_version"] != 1:
+    if _json_integer(registry["schema_version"]) != 1:
         raise SourceReferenceError("registry.schema_version must be integer 1.")
 
     snapshot = _require_object(
@@ -225,7 +257,7 @@ def validate_source_registry(
         _SNAPSHOT_FIELDS,
         _SNAPSHOT_FIELDS,
     )
-    if type(snapshot["schema_version"]) is not int or snapshot["schema_version"] != 1:
+    if _json_integer(snapshot["schema_version"]) != 1:
         raise SourceReferenceError("evidence_snapshot.schema_version must be integer 1.")
     _require_nonblank(snapshot["snapshot_id"], "evidence_snapshot.snapshot_id", max_length=128)
     if snapshot["capture_phase"] != "pre_generation":
@@ -303,7 +335,9 @@ def validate_source_registry(
                 raise SourceReferenceError(f"{location_path} must be an object.")
             content, tool_trusted = _trace_location_content(final_trace, location, location_path)
             if hashlib.sha256(content.encode("utf-8")).hexdigest() != entry["content_sha256"]:
-                raise SourceReferenceError(f"{location_path} exposed-content hash mismatch.")
+                raise SourceContentIntegrityError(
+                    f"{location_path} exposed-content hash mismatch."
+                )
             identity = tuple(sorted(location.items()))
             if identity in seen_locations:
                 raise SourceReferenceError(f"{location_path} duplicates a source location.")
@@ -313,7 +347,7 @@ def validate_source_registry(
 
     expected_snapshot_hash = sha256_json(snapshot)
     if registry["evidence_snapshot_sha256"] != expected_snapshot_hash:
-        raise SourceReferenceError("evidence_snapshot_sha256 mismatch.")
+        raise RegistryBindingError("evidence_snapshot_sha256 mismatch.")
     binding = _require_object(
         registry["final_trace_binding"],
         "final_trace_binding",
@@ -322,7 +356,7 @@ def validate_source_registry(
     )
     expected_trace_hash = trace_sha256(final_trace)
     if binding["trace_sha256"] != expected_trace_hash:
-        raise SourceReferenceError("final_trace_binding.trace_sha256 mismatch.")
+        raise RegistryBindingError("final_trace_binding.trace_sha256 mismatch.")
 
     # Registry IDs are exact-match only. NFKC/case-fold collisions are tracked
     # separately and never used to resolve one identifier to another.
@@ -636,6 +670,7 @@ def resolve_source_references(
     *,
     registry_error: str | None = None,
     registry_failure_status: str = "invalid",
+    registry_failure_code: str | None = None,
 ) -> dict[str, Any]:
     """Resolve every supported bracket reference without scoring or rewriting."""
     trace = canonical_trace(trace_data)
@@ -649,6 +684,7 @@ def resolve_source_references(
     registry_status = "not_provided"
     registry_digest: str | None = None
     snapshot_digest: str | None = None
+    failure_code = "registry_unavailable"
 
     if registry is not None and registry_error is None:
         try:
@@ -661,14 +697,34 @@ def resolve_source_references(
             registry_index, location_trust = validate_source_registry(registry, trace)
             snapshot_digest = registry["evidence_snapshot_sha256"]
             registry_status = "valid"
+            failure_code = "none"
+        except SourceContentIntegrityError as exc:
+            registry_error = str(exc)
+            registry_status = "invalid"
+            failure_code = "content_integrity_mismatch"
+        except RegistryBindingError as exc:
+            registry_error = str(exc)
+            registry_status = "invalid"
+            failure_code = "binding_mismatch"
         except (SourceReferenceError, KeyError, TypeError) as exc:
             registry_error = str(exc)
             registry_status = "invalid"
+            failure_code = "registry_invalid"
     elif registry_error is not None:
         registry_status = (
             registry_failure_status
             if registry_failure_status in {"invalid", "unavailable"}
             else "invalid"
+        )
+        requested_failure_code = registry_failure_code or (
+            "registry_unavailable"
+            if registry_status == "unavailable"
+            else "registry_invalid"
+        )
+        failure_code = (
+            requested_failure_code
+            if requested_failure_code in _FAILURE_CODES
+            else "registry_invalid"
         )
 
     references = [
@@ -690,6 +746,7 @@ def resolve_source_references(
         "citation_intent": "not_evaluated",
         "registry_status": registry_status,
         "registry_error": registry_error,
+        "failure_code": failure_code,
         "trace_sha256": bound_trace_sha,
     "evidence_snapshot_sha256": snapshot_digest,
     "registry_sha256": registry_digest,
