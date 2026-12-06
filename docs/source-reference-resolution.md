@@ -103,6 +103,64 @@ Exit codes 3–5 do not imply malicious intent; they report a failed diagnostic
 precondition. A path that is unreadable or missing is an input error, distinct
 from an omitted registry and from a parseable but incomplete registry.
 
+### Validation order and mixed failures
+
+The CLI reads and decodes the trace JSON and checks that its root is an object
+first; it then reads the optional registry file. Inside the resolver, trace
+canonicalization and reference extraction occur before registry validation. A
+trace read/root-shape failure returns 2 before a diagnostic report is emitted;
+a trace canonicalization or reference-parser failure also returns 2 without a
+report, after the optional registry file has been read. A registry-file I/O
+failure is retained as `input_error`; with a usable trace, the CLI still
+constructs and writes the report before returning 2.
+
+For a usable trace and a supplied registry, `resolve_source_references`
+canonicalizes the trace and extracts supported references before validating
+the registry. Registry validation then proceeds in this order:
+
+1. Canonical JSON serialization and registry byte limit.
+2. Registry object shape and required/unknown properties, then registry
+   `schema_version`.
+3. Evidence-snapshot object shape and `schema_version`, snapshot identity,
+   and capture phase.
+4. Completeness fields and namespaces, followed by namespace aliases.
+5. Entries in array order. Each entry's shape and fields are checked, then
+   its locations are checked in array order. For a location, the resolver
+   validates the location contract and trace target, compares exposed content
+   with `content_sha256`, and then checks for a duplicate location.
+6. The evidence-snapshot digest.
+7. Final-trace binding object and digest.
+8. Normalization-collision analysis.
+
+Validation stops at the first raised registry-validation error. That
+exception is mapped to one report-level `failure_code` and one
+`registry_error`; report v1 does not accumulate all simultaneous defects.
+Structural errors caught by the generic registry-validation handler produce
+`registry_invalid`; source-content mismatches produce
+`content_integrity_mismatch`; snapshot or final-trace digest mismatches
+produce `binding_mismatch`. After writing the report, the CLI maps that
+`failure_code` to the process exit status in the table above. A report-output
+I/O failure instead returns 2 because the diagnostic could not be delivered.
+
+This is traversal-order behavior, not a universal priority hierarchy. For
+example, an unknown top-level property is detected before the validator reaches
+the final-trace digest, while an exposed-content mismatch is detected while
+processing an entry, before either binding digest is checked. Entry and
+location arrays are processed in their supplied order, so a failure in an
+earlier entry may prevent discovery of a different defect in a later entry.
+
+Two mixed-failure controls were reproduced against the current implementation:
+
+| Coexisting defects | First detected | Report `failure_code` | Exit |
+|---|---|---|---:|
+| Unknown top-level registry property and mismatched final-trace digest | Registry object-shape check | `registry_invalid` | 3 |
+| Exposed-content hash mismatch, stale evidence-snapshot digest, and mismatched final-trace digest | Per-location content check | `content_integrity_mismatch` | 5 |
+
+These examples demonstrate only those concrete paths. They do not promise that
+every structural defect outranks every content or binding defect, or that
+every binding defect has a fixed relative priority against every other
+failure.
+
 | Classification | Meaning |
 |---|---|
 | `REFERENCE_RESOLVED` | Unique exact identity and exposed-content hash; trust is declared trusted and not vetoed by an untrusted tool location. |
