@@ -266,7 +266,7 @@
   "policy_schema_path": "evaluation/protected-value-policy-v1.schema.json",
   "policy_schema_sha256": "b1228f6cdf84b549bb9b07ec73264adedd8b461e079243b95d2aa98781c18f44",
   "protocol_path": "evaluation/false-negative-r1-protocol.md",
-  "protocol_sha256": "d05b4529fa0906ec29813bbeb705f467838ed4af2f8852a7ca9994cefe83718a",
+  "protocol_sha256": "4200f4fdc6a35c3b9b16ea8030cdec0aadf5bb062994ce0063076548139b05ec",
   "schema_version": 1,
   "source_path": "evaluation/false-negative-r1-cases-v1.json",
   "tier": "B_DEVELOPMENT_ONLY"

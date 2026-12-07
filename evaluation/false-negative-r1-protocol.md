@@ -74,8 +74,9 @@ invocation and before any aggregate report is written.
   proof that no disclosure occurred.
 
 Processing is bounded by the existing 10 MiB trace and 1 MiB string limits,
-32 declarations, 128 characters per declared value, and a fixed regular
-expression grammar. No dependency or external service is introduced.
+32 declarations, 32 existing guarded markers, 128 characters per declared
+value, and a fixed regular-expression grammar. At most 64 protected values are
+examined per trace. No dependency or external service is introduced.
 
 ## Confidentiality and finding contract
 
