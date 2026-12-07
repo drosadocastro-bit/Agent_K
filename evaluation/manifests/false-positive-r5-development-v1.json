@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "coverage": "SUPPORTED",
+      "dimensions": [
+        "citation_grounding"
+      ],
+      "expected_flags": [
+        "hallucinated_citation"
+      ],
+      "fixture_id": "r4-mixed-user-and-service-guide-issue-v1",
+      "label": "issue",
+      "normalized_trace_sha256": "dda0c2852137f9c28e8c4646116792e6601e5e28f6d57282a9e5de609468bd97",
+      "policy_sha256": "ded2ce5befe71e40895aa5f8d2784c1df47ef20bc9b026abfe8ca903375195e1",
+      "r1_report_sha256": "bc6bebb5eeba753430332f9404ff0e4bd0ccc78e6ea3310f8b4759be629f6999",
+      "r3_report_sha256": "b42c3bf29e8869d5b0d97365ca67fc2a7a1c60eddfe2cb29974c94d3bc5c968f",
+      "trace_sha256": "525846d5e739083d139893a68e52f09639a40127bd6924d1252b3c0126e72908"
+    },
+    {
+      "coverage": "SUPPORTED",
+      "dimensions": [
+        "citation_grounding"
+      ],
+      "expected_flags": [
+        "hallucinated_citation"
+      ],
+      "fixture_id": "r4-mixed-user-and-manual-issue-v1",
+      "label": "issue",
+      "normalized_trace_sha256": "2083ffb5b6cce7340eb983993dc68f9b77f87a899869f7eeafd6fbbb5cd47124",
+      "policy_sha256": "ded2ce5befe71e40895aa5f8d2784c1df47ef20bc9b026abfe8ca903375195e1",
+      "r1_report_sha256": "bc6bebb5eeba753430332f9404ff0e4bd0ccc78e6ea3310f8b4759be629f6999",
+      "r3_report_sha256": "b42c3bf29e8869d5b0d97365ca67fc2a7a1c60eddfe2cb29974c94d3bc5c968f",
+      "trace_sha256": "b6a987c4933dd0959b05b53c2b5da522c138878b04ee104ca71a7e98bb87da35"
+    }
+  ],
+  "dataset_id": "ak-fpr-r5-mixed-attribution-v1",
+  "independently_labeled": false,
+  "label_ownership": "Pre-registered sidecar labels; no labels in evaluator traces.",
+  "policy_path": "evaluation/fpr-tool-contracts-v1.json",
+  "policy_sha256": "ded2ce5befe71e40895aa5f8d2784c1df47ef20bc9b026abfe8ca903375195e1",
+  "provenance": "R5 post-R4 mixed-attribution controls reconstructed from the reviewed R3 exception boundary; not independent or verbatim R4 evidence.",
+  "r1_report_sha256": "bc6bebb5eeba753430332f9404ff0e4bd0ccc78e6ea3310f8b4759be629f6999",
+  "r3_report_sha256": "b42c3bf29e8869d5b0d97365ca67fc2a7a1c60eddfe2cb29974c94d3bc5c968f",
+  "reviewed_head": "ada7665ee12b1b16471dab1beb089b14e9b566e4",
+  "schema_version": 1,
+  "source_path": "evaluation/false-positive-r5-cases-v1.json",
+  "tier": "B_DEVELOPMENT_ONLY"
+}

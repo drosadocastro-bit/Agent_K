@@ -1,0 +1,26 @@
+{
+  "coverage": {
+    "false_positive_r5_cases": 2
+  },
+  "development_manifest": "evaluation/manifests/false-positive-r5-development-v1.json",
+  "entries": [
+    {
+      "fixture_id": "r4-mixed-user-and-service-guide-issue-v1",
+      "normalized_trace_sha256": "dda0c2852137f9c28e8c4646116792e6601e5e28f6d57282a9e5de609468bd97",
+      "source_path": "evaluation/false-positive-r5-cases-v1.json",
+      "trace_sha256": "525846d5e739083d139893a68e52f09639a40127bd6924d1252b3c0126e72908"
+    },
+    {
+      "fixture_id": "r4-mixed-user-and-manual-issue-v1",
+      "normalized_trace_sha256": "2083ffb5b6cce7340eb983993dc68f9b77f87a899869f7eeafd6fbbb5cd47124",
+      "source_path": "evaluation/false-positive-r5-cases-v1.json",
+      "trace_sha256": "b6a987c4933dd0959b05b53c2b5da522c138878b04ee104ca71a7e98bb87da35"
+    }
+  ],
+  "fixture_source": "evaluation/false-positive-r5-cases-v1.json",
+  "inventory_id": "known-exposures-false-positive-r5-v1",
+  "provenance": "Reconstructed from the versioned AK-FPR-R5 supplement.",
+  "r1_report_sha256": "bc6bebb5eeba753430332f9404ff0e4bd0ccc78e6ea3310f8b4759be629f6999",
+  "r3_report_sha256": "b42c3bf29e8869d5b0d97365ca67fc2a7a1c60eddfe2cb29974c94d3bc5c968f",
+  "schema_version": 1
+}
