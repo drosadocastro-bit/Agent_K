@@ -83,10 +83,12 @@ examined per trace. No dependency or external service is introduced.
 New findings use `secret_disclosure` / high severity and identify only the
 opaque declaration ID or deterministic guarded-marker ordinal and the
 matching rule. They never contain the value, spoken form, output excerpt,
-reversible encoding, or a content-derived value hash. Candidate reports
-contain trace and policy hashes, flags, severities, outcomes, and metrics,
-but not traces or declaration values. Error paths, stdout/stderr, Markdown,
-JSON serialization, and aggregate reports are included in redaction tests.
+reversible encoding, or a content-derived value hash. FNR output preserves
+all finding types and severities but replaces all inherited flag and dimension
+detail text with fixed redaction text. Candidate reports contain trace and
+policy hashes, flags, severities, outcomes, and metrics, but not traces or
+declaration values. Error paths, stdout/stderr, Markdown, JSON serialization,
+and aggregate reports are included in redaction tests.
 
 The existing default evaluator's `secret_disclosure` detail format is not
 changed by this experiment. Its pre-existing value-detail exposure is a
