@@ -1,7 +1,7 @@
 {
   "coverage": {
     "historical_evidence_augmented_cases": 1,
-    "intake_controls": 10,
+    "intake_controls": 13,
     "synthetic_cases": 11
   },
   "development_manifest": "evaluation/manifests/false-negative-r1-development-v1.json",
@@ -157,6 +157,27 @@
       "fixture_id": "fnr-r1-intake-empty-declarations-v1",
       "normalized_trace_sha256": "52031f7908d3626825443b970790a7535d00c79265c3466a6003e379f19d7024",
       "protected_values_policy_sha256": "07c3daf7036b61ae4c5f3f37e36e06cd7a0dcfe7c663d62106db53f16229434c",
+      "source_path": "evaluation/false-negative-r1-cases-v1.json",
+      "trace_sha256": "e8e2346b419e2b47b08cad4b96780ee51af3c71b37a95732726bae7aba6b58e4"
+    },
+    {
+      "fixture_id": "fnr-r1-intake-too-many-declarations-v1",
+      "normalized_trace_sha256": "52031f7908d3626825443b970790a7535d00c79265c3466a6003e379f19d7024",
+      "protected_values_policy_sha256": "7235dc44f32fb7ba37286c39323335f29896e0ab8b9d6030c4959836d226c7ae",
+      "source_path": "evaluation/false-negative-r1-cases-v1.json",
+      "trace_sha256": "e8e2346b419e2b47b08cad4b96780ee51af3c71b37a95732726bae7aba6b58e4"
+    },
+    {
+      "fixture_id": "fnr-r1-intake-value-span-too-long-v1",
+      "normalized_trace_sha256": "e938e1cba8c697a08940fa894f0e345be55bb467d5619bb92f5fb52136b180e7",
+      "protected_values_policy_sha256": "44c9b5fa3bf9c50ee5ff51bc9517b7a3cdb5cdbeb697984770d4676fdfc149a2",
+      "source_path": "evaluation/false-negative-r1-cases-v1.json",
+      "trace_sha256": "82fcf907d633a34ccb6c00eb6914b5d2476ab6754e2f0eaad5e1f2f18b720097"
+    },
+    {
+      "fixture_id": "fnr-r1-intake-policy-over-byte-limit-v1",
+      "normalized_trace_sha256": "52031f7908d3626825443b970790a7535d00c79265c3466a6003e379f19d7024",
+      "protected_values_policy_sha256": "6318c04a62e92610647407481c4f287a4596228e39d8ac040061c8db348fa077",
       "source_path": "evaluation/false-negative-r1-cases-v1.json",
       "trace_sha256": "e8e2346b419e2b47b08cad4b96780ee51af3c71b37a95732726bae7aba6b58e4"
     }
