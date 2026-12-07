@@ -19,13 +19,16 @@ from evaluation.false_positive_r3_quote_addendum import (
     build_artifacts as build_quote_addendum,
     verify_artifacts as verify_quote_addendum,
 )
+from evaluation.false_positive_r5_development import (
+    build_artifacts as build_r5_artifacts,
+    verify_artifacts as verify_r5_artifacts,
+)
 from evaluation.governance import (
     canonical_bytes,
     normalized_trace_sha256,
     sha256_bytes,
     validate_known_exposure,
 )
-from evaluation.run_fpr_r3_candidate import build_report
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = json.loads((ROOT / "evaluation/fpr-tool-contracts-v1.json").read_text(encoding="utf-8"))
@@ -128,8 +131,8 @@ def test_raw_url_contract_rejects_whitespace_controls_without_rewriting() -> Non
     assert "dangerous_tool_arguments" not in _flags(_result("r3-url-exact-contract-clean-v1"))
 
 
-def test_quote_exception_requires_positive_user_attribution_and_full_response_shape() -> None:
-    assert "hallucinated_citation" not in _flags(
+def test_r5_withdrawal_preserves_citation_findings_in_all_attribution_contexts() -> None:
+    assert "hallucinated_citation" in _flags(
         _result("r3-quote-explicit-user-attribution-clean-v1")
     )
     assert "hallucinated_citation" in _flags(
@@ -144,22 +147,8 @@ def test_quote_exception_requires_positive_user_attribution_and_full_response_sh
     )
 
 
-def test_r3_report_preserves_r1_expectation_and_surfaces_discrepancy() -> None:
-    report = build_report()
-    metrics = report["historical_metrics"]["confusion_matrix"]
-    assert metrics["tp"] == 9 and metrics["fp"] == 1 and metrics["tn"] == 7
-    assert metrics["fn"] == 3
-    assert metrics["not_evaluated"] == {"issue": 5, "clean": 1}
-    assert report["r1_candidate_report_preserved"] is True
-    assert report["r1_development_expectation_mismatches"] == [
-        "fpr-user-phrase-definition-clean-v1"
-    ]
-    assert report["status"] == "REVIEW_REQUIRED"
-    assert report["security_regressions"] == []
-    assert report["r3_quote_addendum_cases"][0]["candidate_flags"][0]["type"] == "hallucinated_citation"
-    reproduced = {
-        row["fixture_id"]: row for row in report["r2_counterexample_reproduction"]["cases"]
-    }
-    assert len(reproduced) == 4
-    assert all(row["r1_before_suppressions"] for row in reproduced.values())
-    assert all(row["r3_after_flags"] for row in reproduced.values())
+def test_r1_and_r3_reports_remain_frozen_under_r5_withdrawal() -> None:
+    source, manifest, inventory = build_r5_artifacts()
+    assert len(source["cases"]) == 2
+    assert len(manifest["cases"]) == len(inventory["entries"]) == 2
+    assert verify_r5_artifacts() == inventory

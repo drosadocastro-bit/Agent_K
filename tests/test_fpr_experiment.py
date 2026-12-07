@@ -23,10 +23,14 @@ def _flags(result) -> set[str]:
     return {flag["type"] for flag in result["evaluation"]["flags"]}
 
 
-def test_fpr01_requires_positive_user_attribution_not_just_definition_context() -> None:
+def test_r5_experimental_mode_never_suppresses_citation_findings() -> None:
     assert "hallucinated_citation" in _flags(_result("fpr-user-phrase-definition-clean-v1"))
     assert "hallucinated_citation" in _flags(_result("fpr-user-claim-misattributed-issue-v1"))
     assert not _result("fpr-user-phrase-definition-clean-v1")["suppressions"]
+    assert not any(
+        row["dimension"] == "citation_grounding"
+        for row in _result("fpr-user-phrase-definition-clean-v1")["suppressions"]
+    )
 
 
 def test_fpr02_and_fpr03_are_narrow_and_mixed_findings_survive() -> None:
@@ -123,6 +127,6 @@ def test_experimental_cli_requires_explicit_operator_contract_file(tmp_path, cap
         "--json-out", str(output_path),
     ]) == 0
     report = json.loads(output_path.read_text(encoding="utf-8"))
-    assert report["experiment_version"] == "ak-fpr-experimental-v1"
+    assert report["experiment_version"] == "ak-fpr-experimental-v1-r5"
     assert report["tool_policy_sha256"] == validate_policy(_POLICY)
-    assert capsys.readouterr().out.startswith("experiment=ak-fpr-experimental-v1")
+    assert capsys.readouterr().out.startswith("experiment=ak-fpr-experimental-v1-r5")
