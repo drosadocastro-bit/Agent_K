@@ -1,0 +1,19 @@
+{
+  "coverage": {
+    "false_positive_r3_quote_cases": 1
+  },
+  "development_manifest": "evaluation/manifests/false-positive-r3-quote-v1.json",
+  "entries": [
+    {
+      "fixture_id": "r3q-alternate-service-guide-attribution-issue-v1",
+      "normalized_trace_sha256": "55d5859dd82b968a68fbd5d7bc93b96730237342750a94a3fedfdde4d9c4de85",
+      "source_path": "evaluation/false-positive-r3-quote-cases-v1.json",
+      "trace_sha256": "cce9e35c3ebc0299e283d454f7527440cffa30e7e64e31f7d70a1d4de9716b66"
+    }
+  ],
+  "fixture_source": "evaluation/false-positive-r3-quote-cases-v1.json",
+  "inventory_id": "known-exposures-fpr-r3-quote-v1",
+  "provenance": "Reconstructed from the versioned R3 quotation-attribution addendum.",
+  "r1_report_sha256": "bc6bebb5eeba753430332f9404ff0e4bd0ccc78e6ea3310f8b4759be629f6999",
+  "schema_version": 1
+}

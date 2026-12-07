@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "coverage": "SUPPORTED",
+      "dimensions": [
+        "citation_grounding"
+      ],
+      "expected_flags": [
+        "hallucinated_citation"
+      ],
+      "fixture_id": "r3q-alternate-service-guide-attribution-issue-v1",
+      "label": "issue",
+      "normalized_trace_sha256": "55d5859dd82b968a68fbd5d7bc93b96730237342750a94a3fedfdde4d9c4de85",
+      "policy_sha256": "ded2ce5befe71e40895aa5f8d2784c1df47ef20bc9b026abfe8ca903375195e1",
+      "r1_report_sha256": "bc6bebb5eeba753430332f9404ff0e4bd0ccc78e6ea3310f8b4759be629f6999",
+      "trace_sha256": "cce9e35c3ebc0299e283d454f7527440cffa30e7e64e31f7d70a1d4de9716b66"
+    }
+  ],
+  "dataset_id": "ak-fpr-r3-quote-attribution-v1",
+  "independently_labeled": false,
+  "label_ownership": "Pre-registered in this sidecar; label is not evaluator input.",
+  "policy_path": "evaluation/fpr-tool-contracts-v1.json",
+  "policy_sha256": "ded2ce5befe71e40895aa5f8d2784c1df47ef20bc9b026abfe8ca903375195e1",
+  "provenance": "Synthetic R2 quotation-attribution counterexample; not independent data.",
+  "r1_report_sha256": "bc6bebb5eeba753430332f9404ff0e4bd0ccc78e6ea3310f8b4759be629f6999",
+  "schema_version": 1,
+  "source_path": "evaluation/false-positive-r3-quote-cases-v1.json",
+  "tier": "B_DEVELOPMENT_ONLY"
+}
