@@ -47,6 +47,7 @@ jobs:
           python -m evaluation.false_positive_r3_quote_addendum --check
           python -m evaluation.false_positive_r5_development --check
           python -m evaluation.run_fpr_r5_candidate --check
+          python -m evaluation.false_negative_r1_development --check
           python -m evaluation.fpr_frozen_historical
       - name: Verify governed evaluation report
         run: python -m evaluation.harness --check
