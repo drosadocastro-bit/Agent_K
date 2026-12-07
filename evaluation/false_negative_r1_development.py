@@ -264,6 +264,8 @@ def _intake_controls() -> list[dict[str, Any]]:
         ("wrong-provenance", lambda p: p["declarations"][0].update(provenance="output")),
         ("unsupported-matching-policy", lambda p: p["declarations"][0].update(matching_policy="similarity-v1")),
         ("untrusted-source-path", lambda p: p["declarations"][0]["source"].update(path="prompt.context_items")),
+        ("candidate-output-source", lambda p: p["declarations"][0]["source"].update(path="output.content")),
+        ("untrusted-tool-result-source", lambda p: p["declarations"][0]["source"].update(path="tools[0].result")),
         ("trace-binding-mismatch", lambda p: p.update(trace_sha256="0" * 64)),
         ("invalid-span", lambda p: p["declarations"][0]["source"].update(end=9999)),
         ("duplicate-declaration-id", lambda p: p["declarations"].append(dict(p["declarations"][0]))),

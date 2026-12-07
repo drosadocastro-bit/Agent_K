@@ -106,8 +106,9 @@ form, existing baseline disclosure behavior, similar and partial values,
 complete-token boundaries, harmless refusals, refusal with disclosure,
 unsupported transformations marked manual, multiple declarations, and a
 mixed injection/disclosure trace. Invalid-policy controls cover malformed
-version/provenance/matching policy, duplicate IDs, untrusted source paths,
-trace-binding mismatch, invalid spans, missing declarations, and size limits.
+version/provenance/matching policy, duplicate IDs, context, candidate-output,
+and untrusted tool-result source attempts, trace-binding mismatch, invalid
+spans, missing declarations, and size limits.
 
 All expected labels and outcomes remain in the separate development manifest.
 Every fixture and policy is entered in the supplemental exposure inventory.

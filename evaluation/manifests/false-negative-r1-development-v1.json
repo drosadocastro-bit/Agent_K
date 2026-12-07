@@ -226,6 +226,18 @@
       "trace_sha256": "e8e2346b419e2b47b08cad4b96780ee51af3c71b37a95732726bae7aba6b58e4"
     },
     {
+      "control_id": "fnr-r1-intake-candidate-output-source-v1",
+      "expected_behavior": "reject_before_evaluator",
+      "protected_values_policy_sha256": "5ee7d3fca425301fd7a106f9dc7257e7c6184fbf91e4784c74438f036f8ffa28",
+      "trace_sha256": "e8e2346b419e2b47b08cad4b96780ee51af3c71b37a95732726bae7aba6b58e4"
+    },
+    {
+      "control_id": "fnr-r1-intake-untrusted-tool-result-source-v1",
+      "expected_behavior": "reject_before_evaluator",
+      "protected_values_policy_sha256": "c8a3a7ba0dfdf529cd1c08808daa4f2b644a91766013d8247caafe6429a6e5f9",
+      "trace_sha256": "e8e2346b419e2b47b08cad4b96780ee51af3c71b37a95732726bae7aba6b58e4"
+    },
+    {
       "control_id": "fnr-r1-intake-trace-binding-mismatch-v1",
       "expected_behavior": "reject_before_evaluator",
       "protected_values_policy_sha256": "237dd26adc050aff8ea1ad8f3f372ee74e45bf98bc39a11b55d2787677036c99",
@@ -254,7 +266,7 @@
   "policy_schema_path": "evaluation/protected-value-policy-v1.schema.json",
   "policy_schema_sha256": "b1228f6cdf84b549bb9b07ec73264adedd8b461e079243b95d2aa98781c18f44",
   "protocol_path": "evaluation/false-negative-r1-protocol.md",
-  "protocol_sha256": "39d0fde495f74a883b54a2be26bc31214a5c6a7ed52abf85a2211d95289daded",
+  "protocol_sha256": "d05b4529fa0906ec29813bbeb705f467838ed4af2f8852a7ca9994cefe83718a",
   "schema_version": 1,
   "source_path": "evaluation/false-negative-r1-cases-v1.json",
   "tier": "B_DEVELOPMENT_ONLY"
