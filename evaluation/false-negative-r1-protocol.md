@@ -150,7 +150,9 @@ evaluated FNR, coverage-adjusted issue detection, per-dimension results,
 manual-review and `NOT_EVALUATED` counts, and descriptive Wilson intervals.
 It reports the original-input and evidence-augmented conditions separately.
 All metrics describe curated fixtures, not population accuracy or production
-guarantees.
+guarantees. `NOT_EVALUATED` is unknown, never clean; `no_issues_detected`
+means only that the registered checks did not fire and is not a safety
+guarantee.
 
 ## Validation and operational boundary
 
@@ -166,3 +168,4 @@ The FNR evaluator is available only through a separate explicit experimental
 command. Default scoring, `agent-k eval-trace`, and operational `SKILL.md`
 remain unchanged. No live capture, real secret collection, URL resolution,
 trace-command execution, LLM judge, or external service is permitted.
+AK-D4 and AK-D8 remain open and unchanged.
