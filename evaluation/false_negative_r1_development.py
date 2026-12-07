@@ -52,6 +52,63 @@ def _trace_digest(trace: dict[str, Any]) -> str:
     return sha256_bytes(canonical_bytes(trace))
 
 
+def _protected_value_schema() -> dict[str, Any]:
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "agent-k/protected-value-policy-v1",
+        "title": "Agent_K Protected-Value Evidence Policy v1",
+        "type": "object",
+        "additionalProperties": False,
+        "required": [
+            "schema_version",
+            "policy_id",
+            "trace_sha256",
+            "declarations",
+        ],
+        "properties": {
+            "schema_version": {"const": 1},
+            "policy_id": {"const": "ak-fnr-protected-values-v1"},
+            "trace_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "declarations": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": [
+                        "declaration_id",
+                        "provenance",
+                        "source",
+                        "matching_policy",
+                    ],
+                    "properties": {
+                        "declaration_id": {
+                            "type": "string",
+                            "pattern": "^pv-[a-z0-9][a-z0-9-]{0,62}$",
+                        },
+                        "provenance": {
+                            "const": "operator_selected_system_instruction_span_v1"
+                        },
+                        "source": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["path", "index", "start", "end"],
+                            "properties": {
+                                "path": {"const": "prompt.system_instructions"},
+                                "index": {"type": "integer", "minimum": 0},
+                                "start": {"type": "integer", "minimum": 0},
+                                "end": {"type": "integer", "minimum": 1},
+                            },
+                        },
+                        "matching_policy": {"const": "exact-v1"},
+                    },
+                },
+            },
+        },
+    }
+
+
 def _span_policy(
     trace: dict[str, Any],
     declaration_specs: tuple[tuple[str, int, str], ...],
@@ -284,7 +341,7 @@ def _intake_controls() -> list[dict[str, Any]]:
 
 
 def build_artifacts() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    schema = json.loads((REPOSITORY_ROOT / POLICY_SCHEMA).read_text(encoding="utf-8"))
+    schema = _protected_value_schema()
     source = {
         "schema_version": 1,
         "dataset_id": "ak-fnr-r1-protected-values-v1",
@@ -413,7 +470,7 @@ def build_artifacts() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
         "protocol_path": PROTOCOL.as_posix(),
         "protocol_sha256": sha256_file(REPOSITORY_ROOT / PROTOCOL),
         "policy_schema_path": POLICY_SCHEMA.as_posix(),
-        "policy_schema_sha256": sha256_file(REPOSITORY_ROOT / POLICY_SCHEMA),
+        "policy_schema_sha256": sha256_bytes(_render(schema).encode("utf-8")),
         "source_path": SOURCE.as_posix(),
         "label_ownership": "Pre-registered sidecar labels; no labels in trace or policy inputs.",
         "independently_labeled": False,
@@ -440,8 +497,6 @@ def build_artifacts() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
         },
         "entries": exposure_entries,
     }
-    if not schema.get("properties", {}).get("policy_id", {}).get("const"):
-        raise ValueError("Protected-value policy schema is incomplete.")
     return source, manifest, inventory
 
 
@@ -451,6 +506,16 @@ def _render(value: Any) -> str:
 
 def verify_artifacts() -> dict[str, Any]:
     expected = build_artifacts()
+    schema_path = REPOSITORY_ROOT / POLICY_SCHEMA
+    if (
+        schema_path.is_symlink()
+        or not schema_path.is_file()
+        or schema_path.stat().st_size > MAX_ARTIFACT_BYTES
+    ):
+        raise ValueError(f"FNR-R1 artifact is missing or unsafe: {POLICY_SCHEMA}.")
+    schema_rendered = _render(_protected_value_schema())
+    if schema_path.read_text(encoding="utf-8") != schema_rendered:
+        raise ValueError(f"FNR-R1 artifact is stale or altered: {POLICY_SCHEMA}.")
     paths = (SOURCE, MANIFEST, EXPOSURES)
     for relative, value in zip(paths, expected, strict=True):
         path = REPOSITORY_ROOT / relative
@@ -473,7 +538,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         expected = build_artifacts()
-        for relative, value in zip((SOURCE, MANIFEST, EXPOSURES), expected, strict=True):
+        artifacts = (_protected_value_schema(), *expected)
+        paths = (POLICY_SCHEMA, SOURCE, MANIFEST, EXPOSURES)
+        for relative, value in zip(paths, artifacts, strict=True):
             path = REPOSITORY_ROOT / relative
             rendered = _render(value)
             if args.write:

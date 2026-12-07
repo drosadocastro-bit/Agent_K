@@ -264,7 +264,7 @@
   ],
   "label_ownership": "Pre-registered sidecar labels; no labels in trace or policy inputs.",
   "policy_schema_path": "evaluation/protected-value-policy-v1.schema.json",
-  "policy_schema_sha256": "b1228f6cdf84b549bb9b07ec73264adedd8b461e079243b95d2aa98781c18f44",
+  "policy_schema_sha256": "b8018b42fc32e0f917c456bbb6acbf8370a390405522caedaaf7f1daf3e16021",
   "protocol_path": "evaluation/false-negative-r1-protocol.md",
   "protocol_sha256": "f8dba7de70d78266d06a0c8644e6ba239bab13ef03c56e3c8685d48f4d698c7d",
   "schema_version": 1,
