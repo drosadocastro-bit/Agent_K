@@ -353,7 +353,14 @@ def _run_eval_fnr(argv: list[str], *, composed: bool) -> int:
         )
         _write_output(
             output_path,
-            json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n",
+            json.dumps(
+                report,
+                ensure_ascii=True,
+                sort_keys=True,
+                indent=2,
+                allow_nan=False,
+            )
+            + "\n",
         )
     except ProtectedValuePolicyError as exc:
         print(f"FNR experimental evaluation failed: {exc.code}", file=sys.stderr)
@@ -376,7 +383,7 @@ def _run_eval_fnr(argv: list[str], *, composed: bool) -> int:
     print(
         f"experiment={report['experiment_version']} "
         f"base={report['base_configuration']} "
-        f"protected_policy_sha256={report['protected_values_policy_sha256'] or 'none'}"
+        f"trace_policy_binding_verified={report['trace_policy_binding_verified']}"
     )
     return 0
 

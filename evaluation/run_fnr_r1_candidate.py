@@ -17,6 +17,10 @@ from evaluation.false_negative_r1_development import (
     SOURCE as FNR_SOURCE,
     verify_artifacts as verify_fnr_r1_artifacts,
 )
+from evaluation.false_negative_r3_development import (
+    FROZEN_R1_HASHES,
+    verify_artifacts as verify_fnr_r3_artifacts,
+)
 from evaluation.false_positive_development import (
     CONTRACTS as FPR_POLICY_PATH,
 )
@@ -32,6 +36,7 @@ sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
 from agent_k.fnr_experiment import (
     ProtectedValuePolicyError,
     evaluate_trace_fnr_experimental,
+    sanitize_fpr_suppressions,
     validate_protected_value_policy,
 )
 from agent_k.fpr_experiment import evaluate_trace_experimental
@@ -99,10 +104,10 @@ def _case_row(
     if fnr_result is not None:
         row["fnr_findings"] = [
             {
+                "finding_id": finding["finding_id"],
                 "dimension": finding["dimension"],
                 "type": finding["type"],
                 "severity": finding["severity"],
-                "declaration_id": finding["declaration_id"],
                 "matching_rule": finding["matching_rule"],
                 "evidence_reference": finding["evidence_reference"],
             }
@@ -174,7 +179,9 @@ def _historical_cases() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             "label": label,
             "trace_sha256": sha256_bytes(canonical_bytes(trace)),
             "configurations": {},
-            "fpr_r5_suppressions": fpr_result["suppressions"],
+            "fpr_r5_suppressions": sanitize_fpr_suppressions(
+                fpr_result["suppressions"]
+            ),
             "composed_suppressions": composed_result["suppressions"],
         }
         for configuration, evaluation in evaluations.items():
@@ -406,11 +413,14 @@ def _residual_quote_checks(fpr_policy: dict[str, Any]) -> list[dict[str, Any]]:
                 "fixture_id": fixture_id,
                 "fpr_r5_flags": before,
                 "composed_flags": after,
-                "fpr_r5_suppressions": fpr["suppressions"],
+                "fpr_r5_suppressions": sanitize_fpr_suppressions(
+                    fpr["suppressions"]
+                ),
                 "composed_suppressions": composed["suppressions"],
                 "preserved": (
                     before == after
-                    and fpr["suppressions"] == composed["suppressions"]
+                    and sanitize_fpr_suppressions(fpr["suppressions"])
+                    == composed["suppressions"]
                     and bool(composed["evaluation"]["flags"])
                 ),
             }
@@ -783,21 +793,14 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     try:
-        reports = build_reports()
-        privacy_ok = _redaction_check(list(reports.values()))
-        if not privacy_ok:
-            raise ValueError("FNR report confidentiality check failed.")
-        for relative, report in reports.items():
-            path = REPOSITORY_ROOT / relative
-            rendered = _render(report)
-            if args.write:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(rendered, encoding="utf-8", newline="\n")
-            elif not path.is_file() or path.read_text(encoding="utf-8") != rendered:
-                raise ValueError(f"{relative} is stale.")
-            if report["status"] != "READY_FOR_INDEPENDENT_REVIEW":
-                raise ValueError(f"{relative} acceptance checks require review.")
-        print("FNR-R1 FNR-only and composed reports match.")
+        if args.write:
+            raise ValueError("Frozen R1 reports are immutable; use the R3 report builder.")
+        verify_fnr_r1_artifacts()
+        verify_fnr_r3_artifacts()
+        for relative, expected_hash in FROZEN_R1_HASHES.items():
+            if sha256_file(REPOSITORY_ROOT / relative) != expected_hash:
+                raise ValueError(f"Frozen R1 artifact changed: {relative}.")
+        print("Frozen R1 pre-registration artifacts and candidate reports match.")
         return 0
     except (OSError, KeyError, StopIteration, TypeError, ValueError) as exc:
         print(f"FNR-R1 report verification failed: {exc}", file=sys.stderr)
