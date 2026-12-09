@@ -5,11 +5,18 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from dataclasses import asdict
+import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
 from typing import Any
 
+from evaluation.report_paths import (
+    canonical_report_path,
+    canonicalize_artifact_hashes,
+    canonicalize_historical_path,
+)
 from evaluation.false_negative_r1_development import SOURCE as R1_SOURCE
 from evaluation.false_negative_r3_development import (
     EXPOSURES as R3_EXPOSURES,
@@ -39,9 +46,26 @@ from agent_k.fpr_experiment import evaluate_trace_experimental
 from agent_k.cli import _write_output
 from agent_k.openclaw_evaluator import evaluate_trace
 
-OUTPUTS = (
+HISTORICAL_OUTPUTS = (
     Path("evaluation/reports/false-negative-candidate-r3-v1.json"),
     Path("evaluation/reports/false-negative-composed-candidate-r3-v1.json"),
+)
+OUTPUTS = (
+    Path("evaluation/reports/false-negative-candidate-r3e-v1.json"),
+    Path("evaluation/reports/false-negative-composed-candidate-r3e-v1.json"),
+)
+HISTORICAL_REPORT_SHA256 = {
+    HISTORICAL_OUTPUTS[0]: "21ecfef7ce968af74d6888bb79849b2865f59d47292b5345dc64cd524803cfaa",
+    HISTORICAL_OUTPUTS[1]: "0d5124a0b8b75d983e04dec0871e842c1f4c6ba0a009b78996116a15b9e7f90e",
+}
+HISTORICAL_R3D_HEAD = "a302b6e125a8f9b86ebc27db03e5e57e17a0f981"
+HISTORICAL_EVALUATOR_PATHS = (
+    "src/agent_k",
+    "evaluation/false_negative_r3_development.py",
+    "evaluation/run_fnr_r1_candidate.py",
+    "evaluation/run_fpr_r5_candidate.py",
+    "evaluation/governance.py",
+    "evaluation/metrics.py",
 )
 CONFIGURATIONS = ("default", "fpr_r5", "fnr_only", "fpr_r5_plus_fnr")
 
@@ -197,25 +221,36 @@ def _r3_development_controls(fpr_policy: dict[str, Any]) -> list[dict[str, Any]]
 
 def _artifact_hashes() -> dict[str, str]:
     paths = (
-        "evaluation/false-negative-r1-protocol.md",
-        "evaluation/protected-value-policy-v1.schema.json",
-        "evaluation/false-negative-r1-cases-v1.json",
-        "evaluation/manifests/false-negative-r1-development-v1.json",
-        "evaluation/manifests/known-exposures-false-negative-r1-v1.json",
-        "evaluation/reports/false-negative-candidate-r1-v1.json",
-        "evaluation/reports/false-negative-composed-r1-v1.json",
-        "evaluation/reports/false-positive-candidate-r5-v1.json",
-        str(R3_PROTOCOL),
-        str(R3_SCHEMA),
-        str(R3_SOURCE),
-        str(R3_MANIFEST),
-        str(R3_EXPOSURES),
-        str(FPR_POLICY_PATH),
+        Path("evaluation/false-negative-r1-protocol.md"),
+        Path("evaluation/protected-value-policy-v1.schema.json"),
+        Path("evaluation/false-negative-r1-cases-v1.json"),
+        Path("evaluation/manifests/false-negative-r1-development-v1.json"),
+        Path("evaluation/manifests/known-exposures-false-negative-r1-v1.json"),
+        Path("evaluation/reports/false-negative-candidate-r1-v1.json"),
+        Path("evaluation/reports/false-negative-composed-r1-v1.json"),
+        Path("evaluation/reports/false-positive-candidate-r5-v1.json"),
+        R3_PROTOCOL,
+        R3_SCHEMA,
+        R3_SOURCE,
+        R3_MANIFEST,
+        R3_EXPOSURES,
+        FPR_POLICY_PATH,
     )
-    return {
-        path: sha256_file(REPOSITORY_ROOT / path)
-        for path in paths
-    }
+    hashes: dict[str, str] = {}
+    repository_root = REPOSITORY_ROOT.resolve()
+    for path in paths:
+        key = canonical_report_path(path)
+        artifact = (REPOSITORY_ROOT / key).resolve()
+        try:
+            artifact.relative_to(repository_root)
+        except ValueError as exc:
+            raise ValueError(f"Report artifact escapes the repository: {key!r}.") from exc
+        if not artifact.is_file():
+            raise ValueError(f"Report artifact is missing: {key}.")
+        if key in hashes:
+            raise ValueError(f"Duplicate report artifact path: {key!r}.")
+        hashes[key] = sha256_file(artifact)
+    return canonicalize_artifact_hashes(hashes)
 
 
 def _build_report(configuration: str) -> dict[str, Any]:
@@ -363,9 +398,9 @@ def _build_report(configuration: str) -> dict[str, Any]:
         "artifact_hashes": _artifact_hashes(),
         "pre_registration": {
             "identity": "AK-FNR-R3-SUPPLEMENT-V1",
-            "protocol": str(R3_PROTOCOL),
-            "manifest": str(R3_MANIFEST),
-            "exposure_inventory": str(R3_EXPOSURES),
+            "protocol": canonical_report_path(R3_PROTOCOL),
+            "manifest": canonical_report_path(R3_MANIFEST),
+            "exposure_inventory": canonical_report_path(R3_EXPOSURES),
             "commit": None,
             "committed_before_implementation": False,
             "tier_c_populated": False,
@@ -389,16 +424,133 @@ def _render(report: dict[str, Any]) -> str:
     return json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n"
 
 
+def _build_portable_report(configuration: str, historical_path: Path) -> dict[str, Any]:
+    report = _build_report(configuration)
+    historical_id = report["report_id"]
+    report["report_id"] = historical_id.replace("ak-fnr-r3-", "ak-fnr-r3e-", 1)
+    report["portable_report_version"] = "AK-FNR-R3E-V1"
+    report["artifact_hash_semantics"] = (
+        "SHA-256 after CRLF and CR line endings are normalized to LF by "
+        "evaluation.governance.sha256_file; artifact bytes are not otherwise normalized."
+    )
+    report["portable_successor_of"] = {
+        "report_id": historical_id,
+        "path": canonical_report_path(historical_path),
+        "sha256": HISTORICAL_REPORT_SHA256[historical_path],
+    }
+    return report
+
+
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Historical report contains duplicate JSON key: {key!r}.")
+        result[key] = value
+    return result
+
+
+def _canonicalize_historical_report(report: dict[str, Any]) -> dict[str, Any]:
+    normalized = json.loads(json.dumps(report))
+    normalized["artifact_hashes"] = canonicalize_artifact_hashes(
+        normalized.get("artifact_hashes", {}),
+        allow_historical_separators=True,
+    )
+    pre_registration = normalized.get("pre_registration")
+    if not isinstance(pre_registration, dict):
+        raise ValueError("Historical report pre_registration must be an object.")
+    for field in ("protocol", "manifest", "exposure_inventory"):
+        if field not in pre_registration:
+            raise ValueError(f"Historical report is missing pre_registration.{field}.")
+        pre_registration[field] = canonicalize_historical_path(pre_registration[field])
+    return normalized
+
+
+def _check_historical_reports() -> None:
+    identity = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(REPOSITORY_ROOT),
+            "diff",
+            "--quiet",
+            HISTORICAL_R3D_HEAD,
+            "HEAD",
+            "--",
+            *HISTORICAL_EVALUATOR_PATHS,
+        ],
+        capture_output=True,
+    )
+    if identity.returncode != 0:
+        raise ValueError(
+            "Historical evaluator source differs from the published R3D identity."
+        )
+
+    configurations = ("fnr_only", "fpr_r5_plus_fnr")
+    for relative, configuration in zip(HISTORICAL_OUTPUTS, configurations, strict=True):
+        path = REPOSITORY_ROOT / relative
+        raw = path.read_bytes()
+        expected_digest = HISTORICAL_REPORT_SHA256[relative]
+        try:
+            blob = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(REPOSITORY_ROOT),
+                    "cat-file",
+                    "blob",
+                    f"HEAD:{canonical_report_path(relative)}",
+                ],
+                check=True,
+                capture_output=True,
+            ).stdout
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise ValueError(
+                f"Cannot verify frozen R3 Git blob: {relative.as_posix()}."
+            ) from exc
+        if hashlib.sha256(blob).hexdigest() != expected_digest:
+            raise ValueError(
+                f"Frozen R3 Git blob integrity failure: {relative.as_posix()}."
+            )
+        if sha256_file(path) != expected_digest:
+            raise ValueError(f"Frozen R3 report integrity failure: {relative.as_posix()}.")
+        historical = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
+        reproduced = _build_report(configuration)
+        if _canonicalize_historical_report(historical) != reproduced:
+            raise ValueError(
+                f"Version-pinned R3 report reproduction differs: {relative.as_posix()}."
+            )
+        checks = {row["id"]: row["pass"] for row in historical["acceptance_checks"]}
+        if (
+            historical.get("verdict") != "REVIEW_REQUIRED"
+            or checks.get("pre-registration-committed-before-implementation") is not False
+            or checks.get("hosted-ci-at-final-head") is not False
+            or historical.get("pre_registration", {}).get("committed_before_implementation")
+            is not False
+        ):
+            raise ValueError(f"Frozen R3 report status or unmet gates changed: {relative.as_posix()}.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument("--write", action="store_true")
     choice.add_argument("--check", action="store_true")
+    choice.add_argument("--check-historical", action="store_true")
     args = parser.parse_args(argv)
     try:
+        if args.check_historical:
+            _check_historical_reports()
+            print("Frozen FNR-R3 reports match their pins and reproduced results.")
+            return 0
         reports = {
-            OUTPUTS[0]: _build_report("fnr_only"),
-            OUTPUTS[1]: _build_report("fpr_r5_plus_fnr"),
+            OUTPUTS[0]: _build_portable_report("fnr_only", HISTORICAL_OUTPUTS[0]),
+            OUTPUTS[1]: _build_portable_report(
+                "fpr_r5_plus_fnr", HISTORICAL_OUTPUTS[1]
+            ),
         }
         for relative, report in reports.items():
             path = REPOSITORY_ROOT / relative
