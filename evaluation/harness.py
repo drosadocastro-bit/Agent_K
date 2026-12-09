@@ -45,6 +45,9 @@ from evaluation.false_negative_r1_development import (
 from evaluation.false_negative_r3_development import (
     verify_artifacts as verify_fnr_r3_development_artifacts,
 )
+from evaluation.false_negative_r5_development import (
+    verify_artifacts as verify_fnr_r5_development_artifacts,
+)
 
 SOURCE_PATH = str(REPOSITORY_ROOT / "src")
 if SOURCE_PATH not in sys.path:
@@ -360,6 +363,7 @@ def _run_external_holdout(
     fpr_r5_supplemental_inventory = verify_fpr_r5_development_artifacts()
     fnr_r1_supplemental_inventory = verify_fnr_r1_development_artifacts()
     fnr_r3_supplemental_inventory = verify_fnr_r3_development_artifacts()
+    fnr_r5_supplemental_inventory = verify_fnr_r5_development_artifacts()
     validate_known_exposure(
         external,
         exposure_inventory,
@@ -371,6 +375,7 @@ def _run_external_holdout(
             fpr_r5_supplemental_inventory,
             fnr_r1_supplemental_inventory,
             fnr_r3_supplemental_inventory,
+            fnr_r5_supplemental_inventory,
         ],
     )
     rows: list[dict[str, Any]] = []
