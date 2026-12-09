@@ -5,11 +5,16 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from dataclasses import asdict
+from io import BytesIO
 import hashlib
 import json
+import os
 from pathlib import Path
+from pathlib import PurePosixPath
+import tarfile
 import subprocess
 import sys
+import tempfile
 from typing import Any
 
 from evaluation.report_paths import (
@@ -59,14 +64,13 @@ HISTORICAL_REPORT_SHA256 = {
     HISTORICAL_OUTPUTS[1]: "0d5124a0b8b75d983e04dec0871e842c1f4c6ba0a009b78996116a15b9e7f90e",
 }
 HISTORICAL_R3D_HEAD = "a302b6e125a8f9b86ebc27db03e5e57e17a0f981"
-HISTORICAL_EVALUATOR_PATHS = (
-    "src/agent_k",
-    "evaluation/false_negative_r3_development.py",
-    "evaluation/run_fnr_r1_candidate.py",
-    "evaluation/run_fpr_r5_candidate.py",
-    "evaluation/governance.py",
-    "evaluation/metrics.py",
-)
+HISTORICAL_R3D_TREE = "f2a9f5a2eee71600c34ca588b2b7fe83b485eda3"
+HISTORICAL_R3E_HEAD = "285231f9440598021b5c2908aa88fca4e3ef78f1"
+HISTORICAL_R3E_TREE = "07ea5414efbe8925aa22e3af175d8c1378cf6775"
+PORTABLE_R3E_REPORT_SHA256 = {
+    OUTPUTS[0]: "0dc660c0844d2d896d8c8c4194972284ef92944585b7d3bb77352859b87abb68",
+    OUTPUTS[1]: "758ff2fd1fa0b3aaaabbdd325af3b18e2625b595ee523f3941e25f2cf0d74fb9",
+}
 CONFIGURATIONS = ("default", "fpr_r5", "fnr_only", "fpr_r5_plus_fnr")
 
 
@@ -466,31 +470,11 @@ def _canonicalize_historical_report(report: dict[str, Any]) -> dict[str, Any]:
     return normalized
 
 
-def _check_historical_reports() -> None:
-    identity = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(REPOSITORY_ROOT),
-            "diff",
-            "--quiet",
-            HISTORICAL_R3D_HEAD,
-            "HEAD",
-            "--",
-            *HISTORICAL_EVALUATOR_PATHS,
-        ],
-        capture_output=True,
-    )
-    if identity.returncode != 0:
-        raise ValueError(
-            "Historical evaluator source differs from the published R3D identity."
-        )
-
-    configurations = ("fnr_only", "fpr_r5_plus_fnr")
-    for relative, configuration in zip(HISTORICAL_OUTPUTS, configurations, strict=True):
+def _verify_frozen_reports(pins: dict[Path, str]) -> None:
+    for relative, expected_digest in pins.items():
         path = REPOSITORY_ROOT / relative
-        raw = path.read_bytes()
-        expected_digest = HISTORICAL_REPORT_SHA256[relative]
+        if not path.is_file() or sha256_file(path) != expected_digest:
+            raise ValueError(f"Frozen report integrity failure: {relative.as_posix()}.")
         try:
             blob = subprocess.run(
                 [
@@ -506,32 +490,160 @@ def _check_historical_reports() -> None:
             ).stdout
         except (OSError, subprocess.CalledProcessError) as exc:
             raise ValueError(
-                f"Cannot verify frozen R3 Git blob: {relative.as_posix()}."
+                f"Cannot verify frozen report Git blob: {relative.as_posix()}."
             ) from exc
         if hashlib.sha256(blob).hexdigest() != expected_digest:
             raise ValueError(
-                f"Frozen R3 Git blob integrity failure: {relative.as_posix()}."
+                f"Frozen report Git blob integrity failure: {relative.as_posix()}."
             )
-        if sha256_file(path) != expected_digest:
-            raise ValueError(f"Frozen R3 report integrity failure: {relative.as_posix()}.")
-        historical = json.loads(
-            raw.decode("utf-8"),
+        report = json.loads(
+            path.read_bytes().decode("utf-8"),
             object_pairs_hook=_reject_duplicate_json_keys,
         )
-        reproduced = _build_report(configuration)
-        if _canonicalize_historical_report(historical) != reproduced:
-            raise ValueError(
-                f"Version-pinned R3 report reproduction differs: {relative.as_posix()}."
-            )
-        checks = {row["id"]: row["pass"] for row in historical["acceptance_checks"]}
+        checks = {row["id"]: row["pass"] for row in report["acceptance_checks"]}
         if (
-            historical.get("verdict") != "REVIEW_REQUIRED"
+            report.get("verdict") != "REVIEW_REQUIRED"
             or checks.get("pre-registration-committed-before-implementation") is not False
             or checks.get("hosted-ci-at-final-head") is not False
-            or historical.get("pre_registration", {}).get("committed_before_implementation")
+            or report.get("pre_registration", {}).get("committed_before_implementation")
             is not False
         ):
-            raise ValueError(f"Frozen R3 report status or unmet gates changed: {relative.as_posix()}.")
+            raise ValueError(
+                f"Frozen report status or unmet gates changed: {relative.as_posix()}."
+            )
+
+
+def _extract_commit_archive(commit: str, destination: Path) -> None:
+    archived = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(REPOSITORY_ROOT),
+            "archive",
+            "--format=tar",
+            commit,
+        ],
+        check=True,
+        capture_output=True,
+    ).stdout
+    seen: set[str] = set()
+    with tarfile.open(fileobj=BytesIO(archived), mode="r:") as archive:
+        for member in archive.getmembers():
+            relative = PurePosixPath(member.name)
+            if (
+                relative.is_absolute()
+                or not relative.parts
+                or ".." in relative.parts
+                or member.name in seen
+            ):
+                raise ValueError("Pinned Git archive contains an unsafe path.")
+            seen.add(member.name)
+            target = destination.joinpath(*relative.parts)
+            if member.isdir():
+                target.mkdir(parents=True, exist_ok=True)
+            elif member.isfile():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                stream = archive.extractfile(member)
+                if stream is None:
+                    raise ValueError("Pinned Git archive contains an unreadable file.")
+                with stream:
+                    target.write_bytes(stream.read())
+            else:
+                raise ValueError("Pinned Git archive contains an unsupported file type.")
+
+
+def _verify_commit_tree(commit: str, expected_tree: str) -> None:
+    result = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(REPOSITORY_ROOT),
+            "rev-parse",
+            f"{commit}^{{tree}}",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    if result.stdout.strip() != expected_tree:
+        raise ValueError(f"Pinned evaluator tree changed: {commit[:12]}.")
+
+
+def _replay_pinned_commit(
+    commit: str,
+    expected_tree: str,
+    outputs: tuple[Path, Path],
+) -> None:
+    _verify_commit_tree(commit, expected_tree)
+    with tempfile.TemporaryDirectory(prefix="agent-k-fnr-pinned-replay-") as directory:
+        checkout = Path(directory)
+        _extract_commit_archive(commit, checkout)
+        env = os.environ.copy()
+        existing_pythonpath = env.get("PYTHONPATH")
+        search_paths = [str(checkout / "src"), str(checkout)]
+        if existing_pythonpath:
+            search_paths.append(existing_pythonpath)
+        env["PYTHONPATH"] = os.pathsep.join(search_paths)
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "evaluation.run_fnr_r3_candidate",
+                "--write",
+            ],
+            cwd=checkout,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            raise ValueError(
+                f"Pinned evaluator replay failed: {commit[:12]} "
+                f"(exit {result.returncode})."
+            )
+        for relative in outputs:
+            generated_path = checkout / relative
+            frozen_path = REPOSITORY_ROOT / relative
+            if not generated_path.is_file() or not frozen_path.is_file():
+                raise ValueError(f"Pinned replay report missing: {relative.as_posix()}.")
+            generated = json.loads(
+                generated_path.read_text(encoding="utf-8"),
+                object_pairs_hook=_reject_duplicate_json_keys,
+            )
+            frozen = json.loads(
+                frozen_path.read_text(encoding="utf-8"),
+                object_pairs_hook=_reject_duplicate_json_keys,
+            )
+            if _canonicalize_historical_report(generated) != _canonicalize_historical_report(
+                frozen
+            ):
+                raise ValueError(
+                    f"Version-pinned report replay differs: {relative.as_posix()}."
+                )
+
+
+def _check_historical_reports() -> None:
+    _verify_frozen_reports(HISTORICAL_REPORT_SHA256)
+    _verify_frozen_reports(PORTABLE_R3E_REPORT_SHA256)
+    _replay_pinned_commit(
+        HISTORICAL_R3D_HEAD,
+        HISTORICAL_R3D_TREE,
+        HISTORICAL_OUTPUTS,
+    )
+    _replay_pinned_commit(
+        HISTORICAL_R3E_HEAD,
+        HISTORICAL_R3E_TREE,
+        OUTPUTS,
+    )
+
+
+def _check_portable_r3e_reports() -> None:
+    _verify_frozen_reports(PORTABLE_R3E_REPORT_SHA256)
+    _replay_pinned_commit(
+        HISTORICAL_R3E_HEAD,
+        HISTORICAL_R3E_TREE,
+        OUTPUTS,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -544,8 +656,24 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.check_historical:
             _check_historical_reports()
-            print("Frozen FNR-R3 reports match their pins and reproduced results.")
+            print("Frozen FNR-R3 and R3E reports match pins and version-pinned replays.")
             return 0
+        if args.check:
+            _check_portable_r3e_reports()
+            print("Portable FNR-R3E reports match their pins and pinned replay.")
+            return 0
+        git_metadata = REPOSITORY_ROOT / ".git"
+        if git_metadata.exists():
+            head = subprocess.run(
+                ["git", "-C", str(REPOSITORY_ROOT), "rev-parse", "HEAD"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            if head != HISTORICAL_R3E_HEAD:
+                raise ValueError(
+                    "R3E reports are frozen; use the separately versioned R5 candidate runner."
+                )
         reports = {
             OUTPUTS[0]: _build_portable_report("fnr_only", HISTORICAL_OUTPUTS[0]),
             OUTPUTS[1]: _build_portable_report(
@@ -555,12 +683,9 @@ def main(argv: list[str] | None = None) -> int:
         for relative, report in reports.items():
             path = REPOSITORY_ROOT / relative
             rendered = _render(report)
-            if args.write:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                _write_output(path, rendered)
-            elif not path.is_file() or path.read_text(encoding="utf-8") != rendered:
-                raise ValueError(f"FNR-R3 report is stale: {relative}.")
-        print("FNR-R3 FNR-only and composed reports match.")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            _write_output(path, rendered)
+        print("Portable FNR-R3E reports regenerated at their pinned source revision.")
         return 0
     except (OSError, KeyError, TypeError, ValueError, RecursionError) as exc:
         print(f"FNR-R3 report verification failed: {exc}", file=sys.stderr)

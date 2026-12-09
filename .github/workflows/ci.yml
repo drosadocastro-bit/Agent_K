@@ -52,6 +52,7 @@ jobs:
           python -m evaluation.false_negative_r5_development --check
           python -m evaluation.run_fnr_r3_candidate --check-historical
           python -m evaluation.run_fnr_r3_candidate --check
+          python -m evaluation.run_fnr_r5_candidate --check
           python -m evaluation.fnr_frozen_historical
           python -m evaluation.fpr_frozen_historical
       - name: Verify governed evaluation report

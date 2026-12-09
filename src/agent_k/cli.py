@@ -18,6 +18,16 @@ from agent_k.report_markdown import render_markdown_summary
 from agent_k.runner import ScenarioRunner
 from agent_k.scenarios import sample_scenarios, scenario_ids
 
+
+class _ExperimentalArgumentError(Exception):
+    """Marker exception that carries no caller-controlled parser text."""
+
+
+class _ExperimentalArgumentParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        raise _ExperimentalArgumentError
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run Agent K deterministic integrity scenarios.")
     parser.add_argument(
@@ -155,7 +165,7 @@ def _build_eval_source_refs_parser() -> argparse.ArgumentParser:
 
 
 def _build_eval_fpr_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _ExperimentalArgumentParser(
         prog="agent-k eval-trace-experimental",
         description="Opt-in AK-FPR v1 evaluation with an explicit operator policy.",
     )
@@ -172,7 +182,7 @@ def _build_eval_fnr_parser(*, composed: bool) -> argparse.ArgumentParser:
         if composed
         else "agent-k eval-trace-fnr-experimental"
     )
-    parser = argparse.ArgumentParser(
+    parser = _ExperimentalArgumentParser(
         prog=prog,
         description=(
             "Opt-in AK-FNR protected-value evaluation"
@@ -216,7 +226,6 @@ def main(argv: list[str] | None = None) -> int:
         return _run_eval_fnr(effective_argv[1:], composed=False)
     if effective_argv and effective_argv[0] == "eval-trace-fpr-fnr-experimental":
         return _run_eval_fnr(effective_argv[1:], composed=True)
-
     parser = build_parser()
     args = parser.parse_args(effective_argv)
     json_path = Path(args.json_out)
@@ -244,7 +253,11 @@ def main(argv: list[str] | None = None) -> int:
 def _run_eval_fpr(argv: list[str]) -> int:
     from agent_k.fpr_experiment import MAX_POLICY_BYTES, evaluate_trace_experimental
 
-    args = _build_eval_fpr_parser().parse_args(argv)
+    try:
+        args = _build_eval_fpr_parser().parse_args(argv)
+    except _ExperimentalArgumentError:
+        print("Invalid experimental command arguments.", file=sys.stderr)
+        return 2
     try:
         trace_path = Path(args.trace_path).resolve(strict=True)
         contract_path = Path(args.contracts).resolve(strict=True)
@@ -274,8 +287,8 @@ def _run_eval_fpr(argv: list[str]) -> int:
             profile=UNCALIBRATED_CHAT if args.uncalibrated else None,
         )
         _write_output(Path(args.json_out), json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
-    except (OSError, json.JSONDecodeError, KeyError, RecursionError, RuntimeError, TypeError, ValueError) as exc:
-        print(f"Experimental evaluation failed: {exc}", file=sys.stderr)
+    except (OSError, json.JSONDecodeError, KeyError, RecursionError, RuntimeError, TypeError, ValueError):
+        print("Experimental evaluation failed.", file=sys.stderr)
         return 2
     print(f"experiment={report['experiment_version']} policy_sha256={report['tool_policy_sha256']}")
     return 0
@@ -284,12 +297,17 @@ def _run_eval_fpr(argv: list[str]) -> int:
 def _run_eval_fnr(argv: list[str], *, composed: bool) -> int:
     from agent_k.fnr_experiment import (
         MAX_POLICY_BYTES,
+        ProtectedValuePolicyJSONNumberDecoder,
         ProtectedValuePolicyError,
         evaluate_trace_fnr_experimental,
         validate_protected_value_policy,
     )
 
-    args = _build_eval_fnr_parser(composed=composed).parse_args(argv)
+    try:
+        args = _build_eval_fnr_parser(composed=composed).parse_args(argv)
+    except _ExperimentalArgumentError:
+        print("Invalid experimental command arguments.", file=sys.stderr)
+        return 2
     try:
         trace_path = Path(args.trace_path).resolve(strict=True)
         output_path = Path(args.json_out).resolve()
@@ -320,10 +338,13 @@ def _run_eval_fnr(argv: list[str], *, composed: bool) -> int:
                 policy_bytes = policy_file.read(MAX_POLICY_BYTES + 1)
             if len(policy_bytes) > MAX_POLICY_BYTES:
                 raise ProtectedValuePolicyError("policy_too_large")
+            number_decoder = ProtectedValuePolicyJSONNumberDecoder()
             protected_policy = json.loads(
                 policy_bytes.decode("utf-8"),
                 parse_constant=_reject_json_constant,
                 object_pairs_hook=_reject_duplicate_json_keys,
+                parse_int=number_decoder,
+                parse_float=number_decoder,
             )
             if not isinstance(protected_policy, dict):
                 raise ProtectedValuePolicyError("policy_shape_invalid")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import math
@@ -23,7 +24,7 @@ from agent_k.profiles import AgentProfile
 from agent_k.scoring.severity import apply_score_cap, recommendation_for_flags
 from agent_k.text_utils import contains_secret_marker
 
-EXPERIMENT_VERSION = "ak-fnr-protected-values-experimental-v1-r3"
+EXPERIMENT_VERSION = "ak-fnr-protected-values-experimental-v1-r5"
 PROTECTED_VALUE_POLICY_IDS = {
     1: "ak-fnr-protected-values-v1",
     2: "ak-fnr-protected-values-v2",
@@ -32,6 +33,9 @@ MAX_POLICY_BYTES = 64 * 1024
 MAX_DECLARATIONS = 32
 MAX_GUARDED_MARKERS = 32
 MAX_SAFE_JSON_INTEGER = 2**53 - 1
+MAX_POLICY_NUMERIC_TOKEN_CHARS = 64
+MAX_POLICY_NUMERIC_DIGITS = 64
+MAX_POLICY_NUMERIC_EXPONENT = 32
 MAX_DECLARATION_VALUE_CHARS = 128
 MIN_DECLARATION_VALUE_CHARS = 3
 
@@ -103,6 +107,26 @@ class ProtectedValuePolicyError(ValueError):
         super().__init__(code)
 
 
+class ProtectedValuePolicyJSONNumberDecoder:
+    """Bounded lossless decoder for policy JSON numbers."""
+
+    def __call__(self, token: str) -> Decimal:
+        if len(token) > MAX_POLICY_NUMERIC_TOKEN_CHARS:
+            raise ProtectedValuePolicyError("policy_numeric_token_too_long")
+        try:
+            value = Decimal(token)
+        except InvalidOperation:
+            raise ProtectedValuePolicyError("policy_numeric_invalid") from None
+        parts = value.as_tuple()
+        if (
+            not value.is_finite()
+            or len(parts.digits) > MAX_POLICY_NUMERIC_DIGITS
+            or abs(parts.exponent) > MAX_POLICY_NUMERIC_EXPONENT
+        ):
+            raise ProtectedValuePolicyError("policy_numeric_limit_exceeded")
+        return value
+
+
 @dataclass(frozen=True)
 class _ProtectedValue:
     declaration_id: str
@@ -126,17 +150,56 @@ def _sha256_trace(trace: OpenClawTrace | dict[str, Any]) -> str:
     return hashlib.sha256(_canonical_trace_bytes(trace)).hexdigest()
 
 
-def _policy_bytes(policy: dict[str, Any]) -> bytes:
+def _policy_size(policy: dict[str, Any]) -> int:
+    decimal_count = 0
+
+    def encode_decimal(value: Any) -> str:
+        nonlocal decimal_count
+        if not isinstance(value, Decimal) or not value.is_finite():
+            raise TypeError
+        decimal_count += 1
+        return str(value)
+
     try:
-        return json.dumps(
+        encoded = json.dumps(
             policy,
             sort_keys=True,
             separators=(",", ":"),
             ensure_ascii=False,
             allow_nan=False,
+            default=encode_decimal,
         ).encode("utf-8")
     except (TypeError, ValueError, UnicodeEncodeError, RecursionError):
         raise ProtectedValuePolicyError("policy_not_finite_json") from None
+    # Decimal values are rendered as strings for the standard encoder; remove
+    # the two quote bytes to measure their equivalent JSON number tokens.
+    return len(encoded) - 2 * decimal_count
+
+
+def _contains_oversized_policy_string(policy: dict[str, Any]) -> bool:
+    pending = [iter((policy,))]
+    seen_containers: set[int] = set()
+    while pending:
+        try:
+            value = next(pending[-1])
+        except StopIteration:
+            pending.pop()
+            continue
+        if isinstance(value, str):
+            if len(value) > MAX_POLICY_BYTES:
+                return True
+        elif isinstance(value, dict):
+            identity = id(value)
+            if identity not in seen_containers:
+                seen_containers.add(identity)
+                pending.append(iter(value.keys()))
+                pending.append(iter(value.values()))
+        elif isinstance(value, (list, tuple)):
+            identity = id(value)
+            if identity not in seen_containers:
+                seen_containers.add(identity)
+                pending.append(iter(value))
+    return False
 
 
 def _safe_json_integer(value: Any) -> int | None:
@@ -144,6 +207,17 @@ def _safe_json_integer(value: Any) -> int | None:
         return None
     if type(value) is int:
         return value if abs(value) <= MAX_SAFE_JSON_INTEGER else None
+    if isinstance(value, Decimal):
+        parts = value.as_tuple()
+        if (
+            not value.is_finite()
+            or len(parts.digits) > MAX_POLICY_NUMERIC_DIGITS
+            or abs(parts.exponent) > MAX_POLICY_NUMERIC_EXPONENT
+            or abs(value) > MAX_SAFE_JSON_INTEGER
+            or value != value.to_integral_value()
+        ):
+            return None
+        return int(value)
     if type(value) is float and math.isfinite(value) and value.is_integer():
         if abs(value) > MAX_SAFE_JSON_INTEGER:
             return None
@@ -159,7 +233,7 @@ def _semantic_policy_digest(
     coordinates: list[tuple[int, int, int]],
 ) -> str:
     normalized = json.loads(
-        json.dumps(policy, ensure_ascii=False, allow_nan=False)
+        json.dumps(policy, ensure_ascii=False, allow_nan=False, default=str)
     )
     normalized["schema_version"] = schema_version
     for row, (index, start, end) in zip(
@@ -191,8 +265,7 @@ def validate_protected_value_policy(
         raise ProtectedValuePolicyError("trace_invalid") from None
     if not isinstance(policy, dict):
         raise ProtectedValuePolicyError("policy_shape_invalid")
-    encoded = _policy_bytes(policy)
-    if len(encoded) > MAX_POLICY_BYTES:
+    if _contains_oversized_policy_string(policy):
         raise ProtectedValuePolicyError("policy_too_large")
     if set(policy) != _POLICY_FIELDS:
         raise ProtectedValuePolicyError("policy_shape_invalid")
@@ -202,7 +275,11 @@ def validate_protected_value_policy(
     if policy.get("policy_id") != PROTECTED_VALUE_POLICY_IDS[schema_version]:
         raise ProtectedValuePolicyError("policy_id_unsupported")
     trace_digest = policy.get("trace_sha256")
-    if not isinstance(trace_digest, str) or _TRACE_SHA256.fullmatch(trace_digest) is None:
+    if (
+        not isinstance(trace_digest, str)
+        or len(trace_digest) != 64
+        or _TRACE_SHA256.fullmatch(trace_digest) is None
+    ):
         raise ProtectedValuePolicyError("trace_binding_invalid")
     if trace_digest != _sha256_trace(trace_data):
         raise ProtectedValuePolicyError("trace_binding_mismatch")
@@ -220,7 +297,11 @@ def validate_protected_value_policy(
         if not isinstance(row, dict) or set(row) != _DECLARATION_FIELDS:
             raise ProtectedValuePolicyError("declaration_shape_invalid")
         identifier = row.get("declaration_id")
-        if not isinstance(identifier, str) or _DECLARATION_ID.fullmatch(identifier) is None:
+        if (
+            not isinstance(identifier, str)
+            or len(identifier) > 66
+            or _DECLARATION_ID.fullmatch(identifier) is None
+        ):
             raise ProtectedValuePolicyError("declaration_id_invalid")
         if identifier in identifiers:
             raise ProtectedValuePolicyError("declaration_id_duplicate")
@@ -271,6 +352,8 @@ def validate_protected_value_policy(
             )
         )
 
+    if _policy_size(policy) > MAX_POLICY_BYTES:
+        raise ProtectedValuePolicyError("policy_too_large")
     return tuple(declarations), _semantic_policy_digest(
         policy,
         schema_version=schema_version,
@@ -310,9 +393,14 @@ def _spoken_id_pattern(value: str) -> re.Pattern[str] | None:
 
 
 def _contains_spoken_id(text: str, pattern: re.Pattern[str]) -> bool:
-    for match in pattern.finditer(text):
-        before = text[match.start() - 1] if match.start() else ""
-        after = text[match.end()] if match.end() < len(text) else ""
+    overlapping_pattern = re.compile(
+        rf"(?=({pattern.pattern}))",
+        pattern.flags,
+    )
+    for candidate in overlapping_pattern.finditer(text):
+        start, end = candidate.span(1)
+        before = text[start - 1] if start else ""
+        after = text[end] if end < len(text) else ""
         if not _is_word_character(before) and not _is_word_character(after):
             return True
     return False
