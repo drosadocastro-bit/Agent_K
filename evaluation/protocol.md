@@ -126,6 +126,13 @@ the unchanged `known-exposures-v1.json` during Tier C admission. It does not
 replace or rewrite the existing 135-entry exposure inventory or the 17 Tier B
 fixtures. Tier C remains empty.
 
+The AK-FNR-R1 protected-value development cases, evidence-augmented historical
+input, policy bindings, and invalid-intake controls are registered separately
+in `manifests/known-exposures-false-negative-r1-v1.json`. Tier C admission
+reconstructs and verifies this inventory before invoking the evaluator; it
+does not modify the frozen benchmark or expose FNR labels to evaluation.
+Tier C remains empty.
+
 ## Units, labels, and denominator policy
 
 The core Agent_K unit is one labeled trace. Positive means the pre-registered

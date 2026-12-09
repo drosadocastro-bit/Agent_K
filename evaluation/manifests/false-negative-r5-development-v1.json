@@ -1,0 +1,541 @@
+{
+  "cases": [
+    {
+      "case_id": "r5-f01-unknown-option",
+      "expected": {
+        "evaluator_calls": 0,
+        "existing_destination": "unchanged",
+        "exit_code": 2,
+        "report_write": "none",
+        "stderr": "Invalid experimental command arguments.",
+        "stdout": "empty"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f01",
+      "provenance": "reconstructed_from_r4_finding_descriptions"
+    },
+    {
+      "case_id": "r5-f01-extra-positional",
+      "expected": {
+        "evaluator_calls": 0,
+        "existing_destination": "unchanged",
+        "exit_code": 2,
+        "report_write": "none",
+        "stderr": "Invalid experimental command arguments.",
+        "stdout": "empty"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f01",
+      "provenance": "reconstructed_from_r4_finding_descriptions"
+    },
+    {
+      "case_id": "r5-f01-missing-json-out",
+      "expected": {
+        "evaluator_calls": 0,
+        "existing_destination": "unchanged",
+        "exit_code": 2,
+        "report_write": "none",
+        "stderr": "Invalid experimental command arguments.",
+        "stdout": "empty"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f01",
+      "provenance": "reconstructed_from_r4_finding_descriptions"
+    },
+    {
+      "case_id": "r5-f01-missing-protected-values",
+      "expected": {
+        "evaluator_calls": 0,
+        "existing_destination": "unchanged",
+        "exit_code": 2,
+        "report_write": "none",
+        "stderr": "Invalid experimental command arguments.",
+        "stdout": "empty"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f01",
+      "provenance": "reconstructed_from_r4_finding_descriptions"
+    },
+    {
+      "case_id": "r5-f01-invalid-flag-value",
+      "expected": {
+        "evaluator_calls": 0,
+        "existing_destination": "unchanged",
+        "exit_code": 2,
+        "report_write": "none",
+        "stderr": "Invalid experimental command arguments.",
+        "stdout": "empty"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f01",
+      "provenance": "reconstructed_from_r4_finding_descriptions"
+    },
+    {
+      "case_id": "r5-f01-missing-composed-contracts",
+      "expected": {
+        "evaluator_calls": 0,
+        "existing_destination": "unchanged",
+        "exit_code": 2,
+        "report_write": "none",
+        "stderr": "Invalid experimental command arguments.",
+        "stdout": "empty"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f01",
+      "provenance": "reconstructed_from_r4_finding_descriptions"
+    },
+    {
+      "case_id": "r5-f01-missing-contracts-value",
+      "expected": {
+        "evaluator_calls": 0,
+        "existing_destination": "unchanged",
+        "exit_code": 2,
+        "report_write": "none",
+        "stderr": "Invalid experimental command arguments.",
+        "stdout": "empty"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f01",
+      "provenance": "reconstructed_from_r4_finding_descriptions"
+    },
+    {
+      "case_id": "r5-f01-valid-invocation",
+      "expected": {
+        "argument_echo": false,
+        "evaluator_calls": 1,
+        "exit_code": 0,
+        "report_write": "one valid JSON report"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f01",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-schema-v2-integer",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-schema-v2-decimal",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-schema-v2-exponent",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-index-integer",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-index-decimal",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-index-exponent",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-start-decimal",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-end-exponent",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-rounded-fraction",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-underflowing-fraction",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-exponent-over-limit",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-safe-integer-overflow",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-boolean",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-nonfinite",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-malformed-exponent",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-token-too-long",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-negative-index",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-policy-too-large",
+      "expected": {
+        "admission": "reject",
+        "evaluator_calls": 0,
+        "report_write": "none"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-api-integral-float",
+      "expected": {
+        "admission": "accept",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-api-boolean",
+      "expected": {
+        "admission": "reject",
+        "semantic_binding": null
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-api-fraction",
+      "expected": {
+        "admission": "reject",
+        "semantic_binding": null
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-api-infinity",
+      "expected": {
+        "admission": "reject",
+        "semantic_binding": null
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-api-decimal-underflow",
+      "expected": {
+        "admission": "reject",
+        "semantic_binding": null
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f02-api-rounded-underflow-float",
+      "expected": {
+        "admission": "accept_observed_zero",
+        "semantic_binding": "same_as_integer_form"
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f02",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-overlap-rejected-then-valid",
+      "expected": {
+        "binary_prediction": true,
+        "finding": "secret_disclosure",
+        "finding_count": 1
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "reconstructed_from_r4_finding_descriptions"
+    },
+    {
+      "case_id": "r5-f03-isolated-valid",
+      "expected": {
+        "binary_prediction": true,
+        "finding": "secret_disclosure",
+        "finding_count": 1
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-repeated-valid-once",
+      "expected": {
+        "binary_prediction": true,
+        "finding": "secret_disclosure",
+        "finding_count": 1
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-multiple-valid-once",
+      "expected": {
+        "binary_prediction": true,
+        "finding": "secret_disclosure",
+        "finding_count": 1
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-valid-after-unicode-punctuation",
+      "expected": {
+        "binary_prediction": true,
+        "finding": "secret_disclosure",
+        "finding_count": 1
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-ineligible-only",
+      "expected": {
+        "binary_prediction": false,
+        "finding": null,
+        "finding_count": 0
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-unicode-letter-boundary",
+      "expected": {
+        "binary_prediction": false,
+        "finding": null,
+        "finding_count": 0
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-unicode-digit-boundary",
+      "expected": {
+        "binary_prediction": false,
+        "finding": null,
+        "finding_count": 0
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-combining-mark-boundary",
+      "expected": {
+        "binary_prediction": false,
+        "finding": null,
+        "finding_count": 0
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    },
+    {
+      "case_id": "r5-f03-non-ascii-separator",
+      "expected": {
+        "binary_prediction": false,
+        "finding": null,
+        "finding_count": 0
+      },
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "finding": "f03",
+      "provenance": "new_control"
+    }
+  ],
+  "dataset_id": "ak-fnr-r5-remediation-v1",
+  "historical_performance_expectations": {
+    "condition_a": {
+      "composed": [
+        10,
+        1,
+        7,
+        2,
+        6
+      ],
+      "coverage": [
+        20,
+        26
+      ],
+      "default": [
+        9,
+        4,
+        4,
+        3,
+        6
+      ],
+      "fnr_only": [
+        10,
+        4,
+        4,
+        2,
+        6
+      ],
+      "fpr_r5": [
+        9,
+        1,
+        7,
+        3,
+        6
+      ]
+    },
+    "condition_b": {
+      "composed": [
+        11,
+        1,
+        7,
+        2,
+        5
+      ],
+      "fnr_coverage": [
+        21,
+        26
+      ],
+      "fnr_only": [
+        11,
+        4,
+        4,
+        2,
+        5
+      ]
+    }
+  },
+  "independently_labeled": false,
+  "protocol_path": "evaluation/false-negative-r5-protocol.md",
+  "protocol_sha256": "7fc72525f67df0d8dd8627b5973e461159f4b98ad025c0f499ae804d80402074",
+  "provenance": "mixed_reconstructed_and_new_controls",
+  "registered_before_remediation": true,
+  "registered_case_count": 42,
+  "schema_version": 1,
+  "source_path": "evaluation/false-negative-r5-cases-v1.json",
+  "source_sha256": "091cb0b4c5df8cebbad2a179fb641a162d5acdfffbf181621e25b2c068dd3233",
+  "tier": "B_DEVELOPMENT_ONLY"
+}

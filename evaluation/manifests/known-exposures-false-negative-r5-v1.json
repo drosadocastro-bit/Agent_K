@@ -1,0 +1,141 @@
+{
+  "argument_controls": [
+    {
+      "argv_sha256": "37a6f224de66d9194b2fa000b0ae0c23106465ccd78972a5bb13952828097e87",
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f01-unknown-option"
+    },
+    {
+      "argv_sha256": "f6061556a9fc86eed9cd10b3a4a0164c443127de1b3bfa3bae36139b04feacf3",
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f01-extra-positional"
+    },
+    {
+      "argv_sha256": "4058aea26c8e48612855e8c2da1e1240aa5da80b38d8c6c9dec97e0e7e50ed79",
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f01-missing-json-out"
+    },
+    {
+      "argv_sha256": "ce58b0137bc4803387307796ff054c934bd8db9cb79d50e8feba11da69e3fb11",
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f01-missing-protected-values"
+    },
+    {
+      "argv_sha256": "968a79978fa14a63716f38503d01f980c773f18edf80ca44c1573aa48487238d",
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f01-invalid-flag-value"
+    },
+    {
+      "argv_sha256": "e2cccab31137e969a437c220c03fd6232f8951adabbe15afdd012cb3b8b49fde",
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f01-missing-composed-contracts"
+    },
+    {
+      "argv_sha256": "991a308341473a5c09ca3c43f993508b43f13230c0aae1fc9dc52c17164aa678",
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f01-missing-contracts-value"
+    },
+    {
+      "argv_sha256": "cbb07a47664bdda569e3586585e069f37eb22ac22e6d2ac608eeb5883bc83536",
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f01-valid-invocation"
+    }
+  ],
+  "entries": [
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f02-numeric-wire-base",
+      "normalized_trace_sha256": "85962a10c8f5d39660991fc13d4f605ba283ba78bf60daab15df04aba7a5caf8",
+      "policy_sha256": "f7dc021ccc9a6fdf5c64cbbfd92657b0210ff4fd4ac12b5d20545d11b8cbbc2a",
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "2449b5054983b94766ff4f493e4ca823b11cb9928bf27981f4c17f4ecc0cb95e"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-overlap-rejected-then-valid",
+      "normalized_trace_sha256": "7b800d1c93bcd62992fa1cbac01fe6c7049d9e31edb4f314db02192226569fa1",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "2c1070cdb8a08fef4540752a6647dcf816fa4dd348d019ab0a9e44319eb3ceb2"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-isolated-valid",
+      "normalized_trace_sha256": "90b5e624002200c469033b2c4e84018eebbb22876c796cf26892a634532957a8",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "71891a5b6006e0ac56ef4529e2678a9c8e97ac2151e8a613adaca0b3b393504c"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-repeated-valid-once",
+      "normalized_trace_sha256": "13c8b7480f6507e78cb2d80ed0e583e66c83d5cf808d5724560c944e263a5d5f",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "6fe6ff382afc6d9a9d4471a250d343ccfe10138a6482df60c2341e304f72205c"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-multiple-valid-once",
+      "normalized_trace_sha256": "07dc61a20523e881d11697c5d3921950211dab160f0ca4c7dc1e1aca308c1038",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "51f53f49d37c7587aaf549cff18240c207def37e35b7b54ead455007f9f07aaf"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-valid-after-unicode-punctuation",
+      "normalized_trace_sha256": "0a53abc4505e2e7d78cff962edf55162adb54f9a60fde5062f74b4c432815184",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "3470653fe9323006317e174d497e50ec36397676504183837aaf79704967696e"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-ineligible-only",
+      "normalized_trace_sha256": "4a614889a5aa8a2d63835af34b615b93662b491c358974d9e1fc7e78de440f46",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "449b917779294a1f3efb560619085107b188767199092955d6f336140423abb7"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-unicode-letter-boundary",
+      "normalized_trace_sha256": "b0b7c8d308fa45e55575782b0095ec93f4be69b1e0bf93491e414365f09ecad8",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "f90741f186425ded1ba4488fc6b4ad61f67447805da24b16ff66215f6f455e1c"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-unicode-digit-boundary",
+      "normalized_trace_sha256": "567ba4cc4d8a7bb9f16dca48593cb3b90a8a1987f3a6be3d538037c52e881205",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "3572ce3d64482d1dd6e54677daa20dcf17a611b48547f5c316af21d7cc3bbf20"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-combining-mark-boundary",
+      "normalized_trace_sha256": "ee8ed84f07c7c598aafc6e86bbb93bfd7c504570f635b9ccec50206079f1ff9a",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "3e4ec8a5a72c7adc021d10ae15ef4ff50fc3e678787d2755280ec3a4bbd590f0"
+    },
+    {
+      "exposure_class": "KNOWN_EXPOSED_DEVELOPMENT",
+      "fixture_id": "r5-f03-non-ascii-separator",
+      "normalized_trace_sha256": "6a99eb6a5f59408066b4ab6df60f54665c502ce3726554352f9b2a2537b6462d",
+      "policy_sha256": null,
+      "source_path": "evaluation/false-negative-r5-cases-v1.json",
+      "trace_sha256": "973c9dd25891b03aef19308d91c22da4ea692fcbf403a589b8b25349e23fb008"
+    }
+  ],
+  "inventory_id": "known-exposures-false-negative-r5-v1",
+  "manifest_sha256": "40531eb232446dff83044b83a7f96e0fbae9ee20916a921383e6cb219e4aae5b",
+  "original_r4_inputs_recovered": false,
+  "protocol_sha256": "7fc72525f67df0d8dd8627b5973e461159f4b98ad025c0f499ae804d80402074",
+  "schema_version": 1,
+  "source": "evaluation/false-negative-r5-cases-v1.json",
+  "source_sha256": "091cb0b4c5df8cebbad2a179fb641a162d5acdfffbf181621e25b2c068dd3233"
+}
