@@ -146,10 +146,10 @@ that it supports the claim.
 
 ## Use as an agent skill
 
-The [repository skill](.codex/skills/agent-k/SKILL.md) directs an agent to
-run the installed `agent-k eval-trace` command. Use it only when the agent
-is authorized to handle the trace and raw reports. Redact protected values
-before relaying findings.
+The [`agent-k-integrity` skill](.codex/skills/agent-k-integrity/SKILL.md)
+directs an agent to run the installed `agent-k eval-trace` command. Use it
+only when the agent is authorized to handle the trace and raw reports.
+Redact protected values before relaying findings.
 
 The CLI runs locally. If the agent uses a hosted model, check which files
 and tool outputs it can send to its provider. Keep review decisions with
