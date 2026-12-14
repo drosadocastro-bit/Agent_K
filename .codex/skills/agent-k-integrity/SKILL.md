@@ -35,15 +35,16 @@ never sends data over the network. This skill only runs the installed
 
 ## Opt-in K Baseline replay
 
-From an Agent_K source checkout, run the recorded evidence-under-pressure
-fixture pack with:
+From the root of an Agent_K source checkout, run the
+[K Baseline replay script](../../../examples/k_baseline/run.py).
 
 `python examples/k_baseline/run.py`
 
 This offline replay evaluates three saved traces with `eval-trace` and reports
 its integrity results separately from the packet/claim assertions. It makes no
 model calls and is not a live-agent performance test. See
-`examples/k_baseline/README.md` for the sequence and limitations.
+the [K Baseline guide](../../../examples/k_baseline/README.md) for the
+sequence and limitations.
 
 ## How to describe the result
 
