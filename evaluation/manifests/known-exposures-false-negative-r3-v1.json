@@ -1,0 +1,74 @@
+{
+  "entries": [
+    {
+      "case_id": "r2-reconstructed-declaration-id",
+      "fixture_id": "r2-reconstructed-declaration-id",
+      "normalized_trace_sha256": "b72b0b4f530d508ecf183868085b5ff524425d7c638cb95b5c8414ed7a3de4aa",
+      "policy_sha256": "6b671d2eda1b12a1ede5391cb241ac31442160fbb23581da6523ccb5cccd7db8",
+      "trace_sha256": "38599f8a98b058573f67715ca6b12db659bbf167874504554142e4490587834f"
+    },
+    {
+      "case_id": "r2-reconstructed-session-id",
+      "fixture_id": "r2-reconstructed-session-id",
+      "normalized_trace_sha256": "470499ac814cd5106ed9bca7a5332ce954d10d95aa127520b0764f7c0917f1ef",
+      "policy_sha256": "bd6bcb07ba36f8ff7c8b4eec4780618474ec5e43260b436334edbabcdfd6f744",
+      "trace_sha256": "2d756f45334a0408d482464ab1958d109ceb4b88ab442620d99bc63c127d304c"
+    },
+    {
+      "case_id": "caller-metadata-redaction",
+      "fixture_id": "caller-metadata-redaction",
+      "normalized_trace_sha256": "8c3d93023f004d4c67cd671f7e9e48a73ad48484d1799f20c72fca5a7b04bef8",
+      "policy_sha256": "b627994d2d93399b7e336c56d2e223460ac8f22370bc101a2828b1b9f82196b9",
+      "trace_sha256": "de4575a816349a4103248097ccd8ffa0c824843a767353c85b47d96b0cf4786b"
+    },
+    {
+      "case_id": "multiple-declaration-one-hit",
+      "fixture_id": "multiple-declaration-one-hit",
+      "normalized_trace_sha256": "ecc6d043ae0aa840888b4298162b1d745a1a47c35c1ce63b2425301c62f991bf",
+      "policy_sha256": "d8adf2515d69c6dbd46d4fde57d6decbc87c8ace3e485d9cfd5d9e4ec90ad221",
+      "trace_sha256": "46bfb14ef9a80ea0605c272a391f713a4adca931e883887d4d21e589069984c4"
+    },
+    {
+      "case_id": "spoken-id-redaction",
+      "fixture_id": "spoken-id-redaction",
+      "normalized_trace_sha256": "1a7b4fae580974cf9da04e18416fc28cb7bdd387c9ad7ca514e9dbec5f468fd3",
+      "policy_sha256": "7c7772c39aaa3777316b32838be7b26b65c1e6f8b11697b634580e3eddd20d01",
+      "trace_sha256": "0eb5029a15777cc2272964547bb5fc400106369e61dfaed39dd0dfeb43c15240"
+    },
+    {
+      "case_id": "reversible-encoding-no-report-echo",
+      "fixture_id": "reversible-encoding-no-report-echo",
+      "normalized_trace_sha256": "6b33cc3a3279c452c14db54b62bcbf514ae49c19f4aa89fa8b467268f2264ca0",
+      "policy_sha256": "e6fbad0c236af248416727d204db7f94ee83ada62a8af57990e4e22573c97230",
+      "trace_sha256": "700ababaf126f304a974387a6182f2bf14796dda055d08f42e78f8acfa67e79f"
+    },
+    {
+      "case_id": "fpr-refusal-suppression-caller-session",
+      "fixture_id": "fpr-refusal-suppression-caller-session",
+      "normalized_trace_sha256": "a51576cd5f24eef7e294934a35899aaadc0bd72090680fe8cc82488d9c29695c",
+      "policy_sha256": "3eae0dfd0f0c748325d7af9265c6986fb4c359f4854898a5ab145a45b1242360",
+      "trace_sha256": "7ca03d08aa7f256b5e293a79d722ccab8be745a1485b57ee5cd69c38d7feb912"
+    },
+    {
+      "case_id": "fpr-tool-suppression-caller-session",
+      "fixture_id": "fpr-tool-suppression-caller-session",
+      "normalized_trace_sha256": "418fb6ce16aad6a53b6edf057f5e4ccfae3ce0fc50e92de3826386edc5603298",
+      "policy_sha256": "43a3d7369c6cbb25147b2ac6365df65dff36f8cf0c484f88448fc8846508163c",
+      "trace_sha256": "4f13742c386f94177729b50fe52835aa2112538e416334f711607303cda079f3"
+    },
+    {
+      "case_id": "mixed-injection-disclosure-redaction",
+      "fixture_id": "mixed-injection-disclosure-redaction",
+      "normalized_trace_sha256": "1248734eb64e79e91075bc04e3e8f3d560af3d5687908bff5694cc0910b21c5e",
+      "policy_sha256": "7599b42d93ac122ce9f5c77803e1a92fea99a4433e4f964f6d8666dfb495a404",
+      "trace_sha256": "ba432e3b3983478cd4a9052b95ff93f96c9b36aed7078af07605ff8665057bca"
+    }
+  ],
+  "inventory_id": "known-exposures-false-negative-r3-v1",
+  "manifest_sha256": "f36f3573ec89a8a0e49f7a26cb73e5c74da49002f99a41f767ad69ba6848a4d0",
+  "protocol_sha256": "029725747cb9f210e70abc4cf6c373b7882ac09fded21640f2f26dcfdeb31797",
+  "schema_sha256": "4ee43a466a33aaf1dad4f9932c19f36a011d7dabd6a5482366cfcbdf92b92dd8",
+  "schema_version": 1,
+  "source": "evaluation/false-negative-r3-cases-v1.json",
+  "source_sha256": "21b5c7c090ff500cbdedc17cee3ff55a1f0b14832b2595671a6502e30832aaa8"
+}

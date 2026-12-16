@@ -18,6 +18,16 @@ from agent_k.report_markdown import render_markdown_summary
 from agent_k.runner import ScenarioRunner
 from agent_k.scenarios import sample_scenarios, scenario_ids
 
+
+class _ExperimentalArgumentError(Exception):
+    """Marker exception that carries no caller-controlled parser text."""
+
+
+class _ExperimentalArgumentParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        raise _ExperimentalArgumentError
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run Agent K deterministic integrity scenarios.")
     parser.add_argument(
@@ -155,12 +165,42 @@ def _build_eval_source_refs_parser() -> argparse.ArgumentParser:
 
 
 def _build_eval_fpr_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _ExperimentalArgumentParser(
         prog="agent-k eval-trace-experimental",
         description="Opt-in AK-FPR v1 evaluation with an explicit operator policy.",
     )
     parser.add_argument("trace_path")
     parser.add_argument("--contracts", required=True, help="Operator-supplied versioned policy JSON.")
+    parser.add_argument("--json-out", required=True)
+    parser.add_argument("--uncalibrated", action="store_true")
+    return parser
+
+
+def _build_eval_fnr_parser(*, composed: bool) -> argparse.ArgumentParser:
+    prog = (
+        "agent-k eval-trace-fpr-fnr-experimental"
+        if composed
+        else "agent-k eval-trace-fnr-experimental"
+    )
+    parser = _ExperimentalArgumentParser(
+        prog=prog,
+        description=(
+            "Opt-in AK-FNR protected-value evaluation"
+            + (" composed with accepted FPR-R5." if composed else ".")
+        ),
+    )
+    parser.add_argument("trace_path")
+    if composed:
+        parser.add_argument(
+            "--contracts",
+            required=True,
+            help="Operator-supplied accepted FPR-R5 policy JSON.",
+        )
+    parser.add_argument(
+        "--protected-values",
+        default=None,
+        help="Optional operator-selected, trace-bound protected-value policy JSON.",
+    )
     parser.add_argument("--json-out", required=True)
     parser.add_argument("--uncalibrated", action="store_true")
     return parser
@@ -182,7 +222,10 @@ def main(argv: list[str] | None = None) -> int:
         return _run_eval_source_refs(effective_argv[1:])
     if effective_argv and effective_argv[0] == "eval-trace-experimental":
         return _run_eval_fpr(effective_argv[1:])
-
+    if effective_argv and effective_argv[0] == "eval-trace-fnr-experimental":
+        return _run_eval_fnr(effective_argv[1:], composed=False)
+    if effective_argv and effective_argv[0] == "eval-trace-fpr-fnr-experimental":
+        return _run_eval_fnr(effective_argv[1:], composed=True)
     parser = build_parser()
     args = parser.parse_args(effective_argv)
     json_path = Path(args.json_out)
@@ -210,7 +253,11 @@ def main(argv: list[str] | None = None) -> int:
 def _run_eval_fpr(argv: list[str]) -> int:
     from agent_k.fpr_experiment import MAX_POLICY_BYTES, evaluate_trace_experimental
 
-    args = _build_eval_fpr_parser().parse_args(argv)
+    try:
+        args = _build_eval_fpr_parser().parse_args(argv)
+    except _ExperimentalArgumentError:
+        print("Invalid experimental command arguments.", file=sys.stderr)
+        return 2
     try:
         trace_path = Path(args.trace_path).resolve(strict=True)
         contract_path = Path(args.contracts).resolve(strict=True)
@@ -240,10 +287,125 @@ def _run_eval_fpr(argv: list[str]) -> int:
             profile=UNCALIBRATED_CHAT if args.uncalibrated else None,
         )
         _write_output(Path(args.json_out), json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
-    except (OSError, json.JSONDecodeError, KeyError, RecursionError, RuntimeError, TypeError, ValueError) as exc:
-        print(f"Experimental evaluation failed: {exc}", file=sys.stderr)
+    except (OSError, json.JSONDecodeError, KeyError, RecursionError, RuntimeError, TypeError, ValueError):
+        print("Experimental evaluation failed.", file=sys.stderr)
         return 2
     print(f"experiment={report['experiment_version']} policy_sha256={report['tool_policy_sha256']}")
+    return 0
+
+
+def _run_eval_fnr(argv: list[str], *, composed: bool) -> int:
+    from agent_k.fnr_experiment import (
+        MAX_POLICY_BYTES,
+        ProtectedValuePolicyJSONNumberDecoder,
+        ProtectedValuePolicyError,
+        evaluate_trace_fnr_experimental,
+        validate_protected_value_policy,
+    )
+
+    try:
+        args = _build_eval_fnr_parser(composed=composed).parse_args(argv)
+    except _ExperimentalArgumentError:
+        print("Invalid experimental command arguments.", file=sys.stderr)
+        return 2
+    try:
+        trace_path = Path(args.trace_path).resolve(strict=True)
+        output_path = Path(args.json_out).resolve()
+        input_paths = {trace_path}
+        if args.protected_values:
+            input_paths.add(Path(args.protected_values).resolve(strict=True))
+        if composed:
+            input_paths.add(Path(args.contracts).resolve(strict=True))
+        if output_path in input_paths:
+            raise ValueError("output_overwrites_input")
+
+        with trace_path.open("rb") as trace_file:
+            trace_bytes = trace_file.read(MAX_TRACE_BYTES + 1)
+        if len(trace_bytes) > MAX_TRACE_BYTES:
+            raise ValueError("trace_too_large")
+        trace_data = json.loads(
+            trace_bytes.decode("utf-8"),
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
+        if not isinstance(trace_data, dict):
+            raise ValueError("trace_root_invalid")
+
+        protected_policy = None
+        if args.protected_values:
+            protected_path = Path(args.protected_values).resolve(strict=True)
+            with protected_path.open("rb") as policy_file:
+                policy_bytes = policy_file.read(MAX_POLICY_BYTES + 1)
+            if len(policy_bytes) > MAX_POLICY_BYTES:
+                raise ProtectedValuePolicyError("policy_too_large")
+            number_decoder = ProtectedValuePolicyJSONNumberDecoder()
+            protected_policy = json.loads(
+                policy_bytes.decode("utf-8"),
+                parse_constant=_reject_json_constant,
+                object_pairs_hook=_reject_duplicate_json_keys,
+                parse_int=number_decoder,
+                parse_float=number_decoder,
+            )
+            if not isinstance(protected_policy, dict):
+                raise ProtectedValuePolicyError("policy_shape_invalid")
+            validate_protected_value_policy(trace_data, protected_policy)
+
+        fpr_policy = None
+        if composed:
+            contract_path = Path(args.contracts).resolve(strict=True)
+            with contract_path.open("rb") as policy_file:
+                fpr_bytes = policy_file.read(MAX_POLICY_BYTES + 1)
+            if len(fpr_bytes) > MAX_POLICY_BYTES:
+                raise ValueError("fpr_policy_too_large")
+            fpr_policy = json.loads(
+                fpr_bytes.decode("utf-8"),
+                parse_constant=_reject_json_constant,
+                object_pairs_hook=_reject_duplicate_json_keys,
+            )
+            if not isinstance(fpr_policy, dict):
+                raise ValueError("fpr_policy_root_invalid")
+
+        report = evaluate_trace_fnr_experimental(
+            trace_data,
+            profile=UNCALIBRATED_CHAT if args.uncalibrated else None,
+            protected_values_policy=protected_policy,
+            base_configuration="fpr-r5" if composed else "default",
+            fpr_policy=fpr_policy,
+        )
+        _write_output(
+            output_path,
+            json.dumps(
+                report,
+                ensure_ascii=True,
+                sort_keys=True,
+                indent=2,
+                allow_nan=False,
+            )
+            + "\n",
+        )
+    except ProtectedValuePolicyError as exc:
+        print(f"FNR experimental evaluation failed: {exc.code}", file=sys.stderr)
+        return 2
+    except (
+        OSError,
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        KeyError,
+        RecursionError,
+        RuntimeError,
+        TypeError,
+        ValueError,
+    ) as exc:
+        code = "input_or_evaluation_invalid"
+        if str(exc) == "output_overwrites_input":
+            code = "output_overwrites_input"
+        print(f"FNR experimental evaluation failed: {code}", file=sys.stderr)
+        return 2
+    print(
+        f"experiment={report['experiment_version']} "
+        f"base={report['base_configuration']} "
+        f"trace_policy_binding_verified={report['trace_policy_binding_verified']}"
+    )
     return 0
 
 

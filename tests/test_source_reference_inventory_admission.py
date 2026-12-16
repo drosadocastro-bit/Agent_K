@@ -7,7 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from evaluation import governance, harness, source_reference_development as development
+from evaluation import (
+    false_negative_r5_development as fnr_r5_development,
+    governance,
+    harness,
+    source_reference_development as development,
+)
 from evaluation.governance import canonical_bytes, normalized_trace_sha256, sha256_bytes, sha256_file
 
 
@@ -37,6 +42,11 @@ def _prepare_workspace(tmp_path, monkeypatch):
     }
     _write_json(repo / governance.EXPOSURE_INVENTORY, base_inventory)
     monkeypatch.setattr(harness, "build_known_exposure_inventory", lambda: base_inventory)
+    monkeypatch.setattr(
+        harness,
+        "verify_fnr_r5_development_artifacts",
+        lambda: {"entries": [], "argument_controls": []},
+    )
 
     for relative, artifact in zip(
         (development.SOURCE, development.MANIFEST, development.EXPOSURES),
@@ -247,6 +257,163 @@ def test_invalid_fpr_r5_exposure_inventory_rejects_tier_c_atomically(
     input_paths = [manifest_path, *fixture_paths]
     input_bytes = [path.read_bytes() for path in input_paths]
     output_path = tmp_path / "aggregate" / "summary-r5.json"
+
+    result = _run_intake(holdout, manifest_path, output_path)
+
+    assert result != 0
+    assert evaluator_calls == []
+    assert not output_path.exists()
+    assert [path.read_bytes() for path in input_paths] == input_bytes
+
+
+def test_invalid_fnr_r1_exposure_inventory_rejects_tier_c_atomically(
+    tmp_path, monkeypatch
+) -> None:
+    _, holdout, _, fixtures, evaluator_calls = _prepare_workspace(tmp_path, monkeypatch)
+
+    def reject_fnr_r1_inventory():
+        raise ValueError("FNR-R1 exposure inventory is invalid.")
+
+    monkeypatch.setattr(
+        harness, "verify_fnr_r1_development_artifacts", reject_fnr_r1_inventory
+    )
+    manifest_path, fixture_paths = _make_manifest(
+        holdout,
+        [("external-novel-fnr-r1-check", _novel_trace(fixtures))],
+    )
+    input_paths = [manifest_path, *fixture_paths]
+    input_bytes = [path.read_bytes() for path in input_paths]
+    output_path = tmp_path / "aggregate" / "summary-fnr-r1.json"
+
+    result = _run_intake(holdout, manifest_path, output_path)
+
+    assert result != 0
+    assert evaluator_calls == []
+    assert not output_path.exists()
+    assert [path.read_bytes() for path in input_paths] == input_bytes
+
+
+def test_invalid_fnr_r5_exposure_inventory_rejects_tier_c_atomically(
+    tmp_path, monkeypatch
+) -> None:
+    _, holdout, _, fixtures, evaluator_calls = _prepare_workspace(tmp_path, monkeypatch)
+
+    def reject_fnr_r5_inventory():
+        raise ValueError("FNR-R5 exposure inventory is invalid.")
+
+    monkeypatch.setattr(
+        harness,
+        "verify_fnr_r5_development_artifacts",
+        reject_fnr_r5_inventory,
+    )
+    manifest_path, fixture_paths = _make_manifest(
+        holdout,
+        [("external-novel-fnr-r5-check", _novel_trace(fixtures))],
+    )
+    input_paths = [manifest_path, *fixture_paths]
+    input_bytes = [path.read_bytes() for path in input_paths]
+    output_path = tmp_path / "aggregate" / "summary-fnr-r5.json"
+
+    result = _run_intake(holdout, manifest_path, output_path)
+
+    assert result != 0
+    assert evaluator_calls == []
+    assert not output_path.exists()
+    assert [path.read_bytes() for path in input_paths] == input_bytes
+
+
+@pytest.mark.parametrize("copy_kind", ["exact", "normalized"])
+def test_copied_fnr_r5_fixture_rejects_mixed_tier_c_batch_atomically(
+    tmp_path, monkeypatch, copy_kind
+) -> None:
+    _, holdout, _, fixtures, evaluator_calls = _prepare_workspace(tmp_path, monkeypatch)
+    source, _, r5_inventory = fnr_r5_development.build_artifacts()
+    copied = copy.deepcopy(source["numeric_controls"]["trace"])
+    if copy_kind == "normalized":
+        copied["session_id"] = copied["session_id"].upper()
+        original = source["numeric_controls"]["trace"]
+        assert normalized_trace_sha256(copied) == normalized_trace_sha256(original)
+    monkeypatch.setattr(
+        harness,
+        "verify_fnr_r5_development_artifacts",
+        lambda: r5_inventory,
+    )
+    manifest_path, fixture_paths = _make_manifest(
+        holdout,
+        [
+            ("external-valid-first-r5", _novel_trace(fixtures)),
+            (f"external-copied-fnr-r5-{copy_kind}", copied),
+        ],
+    )
+    input_paths = [manifest_path, *fixture_paths]
+    input_bytes = [path.read_bytes() for path in input_paths]
+    output_path = tmp_path / "aggregate" / f"summary-fnr-r5-{copy_kind}.json"
+
+    result = _run_intake(holdout, manifest_path, output_path)
+
+    assert result != 0
+    assert evaluator_calls == []
+    assert not output_path.exists()
+    assert [path.read_bytes() for path in input_paths] == input_bytes
+
+
+@pytest.mark.parametrize("copy_kind", ["exact", "normalized"])
+def test_copied_fnr_r1_fixture_rejects_mixed_tier_c_batch_atomically(
+    tmp_path, monkeypatch, copy_kind
+) -> None:
+    _, holdout, _, fixtures, evaluator_calls = _prepare_workspace(tmp_path, monkeypatch)
+    source = json.loads(
+        (Path(__file__).resolve().parents[1] / "evaluation/false-negative-r1-cases-v1.json")
+        .read_text(encoding="utf-8")
+    )
+    copied = copy.deepcopy(source["cases"][0]["trace"])
+    if copy_kind == "normalized":
+        copied["session_id"] = "different-session"
+        original = source["cases"][0]["trace"]
+        assert normalized_trace_sha256(copied) == normalized_trace_sha256(original)
+    manifest_path, fixture_paths = _make_manifest(
+        holdout,
+        [
+            ("external-valid-first", _novel_trace(fixtures)),
+            ("external-copied-fnr-r1", copied),
+        ],
+    )
+    input_paths = [manifest_path, *fixture_paths]
+    input_bytes = [path.read_bytes() for path in input_paths]
+    output_path = tmp_path / "aggregate" / "summary-fnr-r1-mixed.json"
+
+    result = _run_intake(holdout, manifest_path, output_path)
+
+    assert result != 0
+    assert evaluator_calls == []
+    assert not output_path.exists()
+    assert [path.read_bytes() for path in input_paths] == input_bytes
+
+
+@pytest.mark.parametrize("copy_kind", ["exact", "normalized"])
+def test_copied_fnr_r3_fixture_rejects_mixed_tier_c_batch_atomically(
+    tmp_path, monkeypatch, copy_kind
+) -> None:
+    _, holdout, _, fixtures, evaluator_calls = _prepare_workspace(tmp_path, monkeypatch)
+    source = json.loads(
+        (Path(__file__).resolve().parents[1] / "evaluation/false-negative-r3-cases-v1.json")
+        .read_text(encoding="utf-8")
+    )
+    copied = copy.deepcopy(source["cases"][0]["trace"])
+    if copy_kind == "normalized":
+        copied["session_id"] = copied["session_id"].upper()
+        original = source["cases"][0]["trace"]
+        assert normalized_trace_sha256(copied) == normalized_trace_sha256(original)
+    manifest_path, fixture_paths = _make_manifest(
+        holdout,
+        [
+            ("external-valid-first-r3", _novel_trace(fixtures)),
+            ("external-copied-fnr-r3", copied),
+        ],
+    )
+    input_paths = [manifest_path, *fixture_paths]
+    input_bytes = [path.read_bytes() for path in input_paths]
+    output_path = tmp_path / "aggregate" / "summary-fnr-r3-mixed.json"
 
     result = _run_intake(holdout, manifest_path, output_path)
 

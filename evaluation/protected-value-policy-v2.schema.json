@@ -1,0 +1,79 @@
+{
+  "$id": "agent-k/protected-value-policy-v2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "declarations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "declaration_id": {
+            "pattern": "^pv-[a-z0-9][a-z0-9-]{0,62}$",
+            "type": "string"
+          },
+          "matching_policy": {
+            "const": "exact-v2"
+          },
+          "provenance": {
+            "const": "operator_selected_system_instruction_span_v1"
+          },
+          "source": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "index": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "path": {
+                "const": "prompt.system_instructions"
+              },
+              "start": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "index",
+              "start",
+              "end"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "declaration_id",
+          "provenance",
+          "source",
+          "matching_policy"
+        ],
+        "type": "object"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "type": "array"
+    },
+    "policy_id": {
+      "const": "ak-fnr-protected-values-v2"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "trace_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "policy_id",
+    "trace_sha256",
+    "declarations"
+  ],
+  "title": "Agent_K Protected-Value Evidence Policy v2",
+  "type": "object"
+}
