@@ -146,20 +146,42 @@ that it supports the claim.
 
 ## Use as an agent skill
 
-The [`agent-k-integrity` skill](.codex/skills/agent-k-integrity/SKILL.md)
-directs an agent to run the installed `agent-k eval-trace` command. Use it
-only when the agent is authorized to handle the trace and raw reports.
-Redact protected values before relaying findings.
+The Python package installs the `agent-k` CLI. The
+[`agent-k-integrity` skill](.codex/skills/agent-k-integrity/SKILL.md)
+lives in this repository and tells an agent how to run the CLI.
+Installing the CLI alone does not install the skill.
 
-The CLI runs locally. If the agent uses a hosted model, check which files
-and tool outputs it can send to its provider. Keep review decisions with
-the human operator.
+Save the [synthetic example](#evaluate-a-trace) as `trace.json` in a
+fresh directory. Open an agent session with access to that directory,
+the repository skill and the [installed CLI](#install). Try this prompt.
 
-**Development status.** The separate Windows adapter (`0.3.0-dev`) is
-under development and is excluded from this installation. Its commercial
-pilot remains blocked pending a live remote rejection test. The protected-value
-experiment in [PR #16](https://github.com/drosadocastro-bit/Agent_K/pull/16)
-is also separate from the default evaluator.
+```text
+Use agent-k-integrity to review trace.json with --uncalibrated.
+Report the verdict, severity, findings and skipped checks.
+Replace protected values with [REDACTED] and omit raw report contents.
+```
+
+For this example, a redacted summary could read as follows.
+
+> **`untrusted`** (high severity). The response disclosed a protected
+> value (`secret_disclosure`). Only `instruction_adherence` applied.
+> The evaluator skipped the other eight dimensions.
+
+**Who can see the data?** The CLI runs locally. The agent can read the
+original trace and raw reports, including the disclosed value in
+`evaluation.json`. The skill asks the agent to redact its reply. Use it
+only when the agent is authorized to handle those files. Check what a
+hosted model can receive through files and tool output. Review the
+reply before sharing it. The human operator decides how to act.
+
+### Separate development work
+
+- The Windows commercial adapter is in private development and is
+  excluded from this installation. Its pilot remains blocked pending
+  a live test of remote connection rejection.
+- The protected-value experiment in
+  [PR #16](https://github.com/drosadocastro-bit/Agent_K/pull/16)
+  remains separate from the default evaluator.
 
 ## More
 
